@@ -48,8 +48,8 @@ class UserLocationAdmin(admin.ModelAdmin):
 # centres d'intérêt
 @admin.register(Interet)
 class InteretAdmin(admin.ModelAdmin):
-    list_display = ['icone', 'nom', 'slug', 'is_official', 'created_at']
-    list_filter = ['is_official']
+    list_display = ['nom', 'categorie', 'slug', 'is_official', 'created_at']
+    list_filter = ['is_official', 'categorie']
     search_fields = ['nom']
     prepopulated_fields = {'slug': ('nom',)}
     ordering = ['-is_official', 'nom']

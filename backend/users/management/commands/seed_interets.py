@@ -1,48 +1,33 @@
 from django.core.management.base import BaseCommand
+from django.utils.text import slugify
+
+from events.models import Categorie
+from users.interets_par_categorie import INTERETS_PAR_CATEGORIE
 from users.models import Interet
 
 
 class Command(BaseCommand):
-    help = "Seed la base de données avec les centres d'intérêt officiels d'Eventu"
+    help = "Crée les centres d'intérêt officiels d'Eventu, rangés par catégorie d'événements"
 
     def handle(self, *args, **options):
-        interets_officiels = [
-            {"nom": "Musique", "icone": "🎷"},
-            {"nom": "Food", "icone": "🍽️"},
-            {"nom": "Spectacle", "icone": "🎭"},
-            {"nom": "Sport", "icone": "⚽"},
-            {"nom": "Culture", "icone": "📚"},
-            {"nom": "Art", "icone": "🎨"},
-            {"nom": "Bien-être", "icone": "🧘"},
-            {"nom": "Tech", "icone": "💻"},
-            {"nom": "Gaming", "icone": "🎮"},
-            {"nom": "Cinéma", "icone": "🎬"},
-            {"nom": "Voyage", "icone": "✈️"},
-            {"nom": "Mode", "icone": "👗"},
-            {"nom": "Danse", "icone": "💃"},
-            {"nom": "Photographie", "icone": "📸"},
-            {"nom": "Lecture", "icone": "📖"},
-            {"nom": "Fitness", "icone": "🏋️‍♂️"},
-            {"nom": "Nature", "icone": "🌿"},
-            {"nom": "Animaux", "icone": "🐾"},
-            {"nom": "Science", "icone": "🔬"},
-            {"nom": "Histoire", "icone": "🏺"},
-        ]
-        created_count = 0
-        for data in interets_officiels:
-            obj, created = Interet.objects.get_or_create(
-                nom=data["nom"],
-                defaults={
-                    "icone": data["icone"],
-                    "is_official": True,
-                },
-            )
-            if created:
-                created_count += 1
-                self.stdout.write(self.style.SUCCESS(f"✓ {obj.icone} {obj.nom}"))
-            else:
-                self.stdout.write(f"  Existe déjà : {obj.nom}")
+        crees, ignores = 0, []
+        for nom_categorie, interets in INTERETS_PAR_CATEGORIE.items():
+            categorie = Categorie.objects.filter(nom__iexact=nom_categorie).first()
+            if categorie is None:
+                ignores.append(nom_categorie)
+                continue
+            for nom in interets:
+                obj, created = Interet.objects.update_or_create(
+                    nom=nom,
+                    defaults={"categorie": categorie, "is_official": True, "slug": slugify(nom)},
+                )
+                if created:
+                    crees += 1
+                    self.stdout.write(self.style.SUCCESS(f"✓ {categorie.nom} › {obj.nom}"))
+                else:
+                    self.stdout.write(f"  Existe déjà : {categorie.nom} › {obj.nom}")
 
-        self.stdout.write(
-            self.style.SUCCESS(f"\n✅ {created_count} intérêts créés sur {len(interets_officiels)}")
-        )
+        self.stdout.write(self.style.SUCCESS(f"\n{crees} centre(s) d'intérêt créé(s)."))
+        if ignores:
+            self.stdout.write(self.style.WARNING(
+                "Catégories introuvables (créez-les d'abord) : " + ", ".join(ignores)))

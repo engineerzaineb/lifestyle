@@ -403,10 +403,8 @@ export default function Profile() {
           {interets.length > 0 ? (
             <div className={styles.interetsGrid}>
               {interets.map((interet) => (
-                <span key={interet.id} className={styles.interetChip}>
-                  {interet.icone && (
-                    <span className={styles.interetIcon}>{interet.icone}</span>
-                  )}
+                <span key={interet.id} className={styles.interetChip}
+                      title={interet.categorie ? interet.categorie.nom : "Centre d'intérêt personnel"}>
                   {interet.nom}
                 </span>
               ))}

@@ -189,3 +189,18 @@
   border-radius: var(--radius-md);
   font-size: 13px;
 }
+
+/* Regroupement des centres d'intérêt par catégorie */
+.groupe {
+  margin-bottom: 14px;
+}
+
+.groupeTitre {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #374151;
+}

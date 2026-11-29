@@ -56,7 +56,7 @@ export default function EditInterestsModal({ currentInterets = [], onClose, onSa
               Mes <span className={styles.titleEm}>centres d'intérêt</span>
             </h2>
             <p className={styles.subtitle}>
-              Ajoutez ou retirez des catégories pour affiner vos recommandations.
+              Ajoutez ou retirez des centres d'intérêt pour affiner vos recommandations.
             </p>
           </div>
           <button

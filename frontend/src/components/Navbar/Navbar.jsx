@@ -107,13 +107,14 @@ function GuestActions() {
 
 
 function ConnectedActions({ user, userMenuOpen, setUserMenuOpen, onLogout }) {
-  const isOrganizer = user.is_organisateur;
   const isAdmin = user.role === "admin";
+  // L'administrateur peut faire tout ce que fait l'organisateur (le serveur l'autorise déjà)
+  const peutOrganiser = user.is_organisateur || isAdmin;
 
   return (
     <>
-      {/* Bouton Créer pour les organisateurs */}
-      {isOrganizer && (
+      {/* Bouton Créer pour les organisateurs et l'administrateur */}
+      {peutOrganiser && (
         <Link to="/organizer/create" className={styles.createBtn}>
           <Plus size={13} />
           Créer
@@ -148,6 +149,8 @@ function UserMenu({ user, isOpen, setIsOpen, onLogout }) {
   const fullName = `${user.prenom} ${user.nom}`;
   const isOrganizer = user.is_organisateur;
   const isAdmin = user.role === "admin";
+  // L'administrateur a aussi accès aux pages de l'organisateur
+  const peutOrganiser = isOrganizer || isAdmin;
 
   // Avatar et badge selon le statut
   let avatarClass = styles.avatarUser;
@@ -201,8 +204,8 @@ function UserMenu({ user, isOpen, setIsOpen, onLogout }) {
               Mes favoris
             </Link>
 
-            {/* Liens organisateur (si is_organisateur) */}
-            {isOrganizer && (
+            {/* Liens organisateur (organisateur ou administrateur) */}
+            {peutOrganiser && (
               <>
                 <Link to="/dashboard" className={styles.dropdownLink}>
                   <Sparkles size={14} />
@@ -216,10 +219,13 @@ function UserMenu({ user, isOpen, setIsOpen, onLogout }) {
                   <FileText size={14} />
                   Brouillons
                 </Link>
-                <Link to="/organizer/abonnement" className={styles.dropdownLink}>
-                  <Package size={14} />
-                  Mon abonnement
-                </Link>
+                {/* Les packs ne concernent que les organisateurs : le serveur refuse la souscription à l'administrateur */}
+                {!isAdmin && (
+                  <Link to="/organizer/abonnement" className={styles.dropdownLink}>
+                    <Package size={14} />
+                    Mon abonnement
+                  </Link>
+                )}
                 <Link to="/controle" className={styles.dropdownLink}>
                   <ScanLine size={14} />
                   Contrôle des billets

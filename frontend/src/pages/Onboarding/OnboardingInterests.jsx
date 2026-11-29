@@ -78,7 +78,7 @@ const getRedirectPath = () => {
             Quels sont vos <span className={styles.titleEm}>centres d'intérêt</span> ?
           </h1>
           <p className={styles.subtitle}>
-            Sélectionnez au moins 3 catégories pour qu'on puisse vous proposer des événements qui vous correspondent.
+            Sélectionnez au moins 3 centres d'intérêt pour qu'on puisse vous proposer des événements qui vous correspondent.
           </p>
         </div>
 

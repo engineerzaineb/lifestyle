@@ -560,7 +560,7 @@ class EventViewSet(viewsets.ModelViewSet):
         # (filtrage par catégorie + boost ville, pas de score pondéré)
         user = request.user
         now = timezone.now()
-        user_cat_ids = list(user.interets.values_list('id', flat=True))
+        user_cat_ids = list(user.interets.exclude(categorie__isnull=True).values_list('categorie_id', flat=True).distinct())
 
         # Base : events publiés, validés et à venir
         base_qs = Event.objects.filter(
@@ -676,7 +676,7 @@ class EventViewSet(viewsets.ModelViewSet):
         # Pas encore d'actions => on retombe sur les intérêts déclarés
         # à l'inscription (comportement de la fonction recommandations classique).
         if not scores:
-            user_cat_ids = list(user.interets.values_list('id', flat=True))
+            user_cat_ids = list(user.interets.exclude(categorie__isnull=True).values_list('categorie_id', flat=True).distinct())
         else:
             # Catégories triées par affinité décroissante
             user_cat_ids = [cid for cid, _ in sorted(
@@ -768,7 +768,7 @@ class EventViewSet(viewsets.ModelViewSet):
         # (.exclude au lieu de .filter) pour élargir ses horizons.
         user = request.user
         now = timezone.now()
-        user_cat_ids = list(user.interets.values_list('id', flat=True))
+        user_cat_ids = list(user.interets.exclude(categorie__isnull=True).values_list('categorie_id', flat=True).distinct())
 
         base_qs = Event.objects.filter(
             statut='publie',

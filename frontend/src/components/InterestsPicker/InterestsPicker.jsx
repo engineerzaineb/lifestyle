@@ -77,6 +77,18 @@ export default function InterestsPicker({
 
   const totalSelected = selectedIds.length + customInterets.length;
 
+  // Regroupe les centres d'intérêt par catégorie (ordre déjà trié par le serveur)
+  const groupes = [];
+  for (const interet of interets) {
+    const cat = interet.categorie || { id: 0, nom: "Autres", icone: null };
+    let groupe = groupes.find((g) => g.categorie.id === cat.id);
+    if (!groupe) {
+      groupe = { categorie: cat, interets: [] };
+      groupes.push(groupe);
+    }
+    groupe.interets.push(interet);
+  }
+
   if (isLoading) {
     return <div className={styles.loading}>Chargement des centres d'intérêt...</div>;
   }
@@ -95,23 +107,30 @@ export default function InterestsPicker({
         </span>
       </div>
 
-      {/* Grille des intérêts officiels */}
-      <div className={styles.grid}>
-        {interets.map((interet) => {
-          const isSelected = selectedIds.includes(interet.id);
-          return (
-            <button
-              key={interet.id}
-              type="button"
-              onClick={() => toggleInteret(interet.id)}
-              className={`${styles.chip} ${isSelected ? styles.selected : ""}`}
-            >
-              <span className={styles.chipIcon}><CategoryIcon name={interet.icone} /></span>
-              <span className={styles.chipLabel}>{interet.nom}</span>
-            </button>
-          );
-        })}
-      </div>
+      {/* Centres d'intérêt officiels, regroupés par catégorie */}
+      {groupes.map(({ categorie, interets: liste }) => (
+        <div key={categorie.id} className={styles.groupe}>
+          <p className={styles.groupeTitre}>
+            <span className={styles.chipIcon}><CategoryIcon name={categorie.icone} /></span>
+            {categorie.nom}
+          </p>
+          <div className={styles.grid}>
+            {liste.map((interet) => {
+              const isSelected = selectedIds.includes(interet.id);
+              return (
+                <button
+                  key={interet.id}
+                  type="button"
+                  onClick={() => toggleInteret(interet.id)}
+                  className={`${styles.chip} ${isSelected ? styles.selected : ""}`}
+                >
+                  <span className={styles.chipLabel}>{interet.nom}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      ))}
 
       {/* Section "Ajouter un autre intérêt" */}
       <div className={styles.customSection}>

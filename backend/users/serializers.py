@@ -26,10 +26,19 @@ def valider_date_naissance(value):
 
 
 # Serializer pour un centre d'intérêt
-class InteretSerializer(serializers.ModelSerializer):
+class CategorieDInteretSerializer(serializers.ModelSerializer):
+    """Catégorie d'un centre d'intérêt (pour regrouper les intérêts à l'écran)."""
     class Meta:
         model = Categorie
-        fields = ['id', 'nom', 'slug', 'icone', 'couleur']
+        fields = ['id', 'nom', 'icone', 'couleur']
+
+
+class InteretSerializer(serializers.ModelSerializer):
+    categorie = CategorieDInteretSerializer(read_only=True)
+
+    class Meta:
+        model = Interet
+        fields = ['id', 'nom', 'slug', 'is_official', 'categorie']
 
 
 # Serializer pour une entrée d'historique de position

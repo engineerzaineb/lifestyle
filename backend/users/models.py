@@ -52,11 +52,11 @@ class User(AbstractBaseUser, PermissionsMixin):
     current_longitude = models.DecimalField(max_digits=11, decimal_places=6, null=True, blank=True)
     last_location_update = models.DateTimeField(null=True, blank=True)
     
-    # centres d'intérêt 
+    # centres d'intérêt : sujets précis (Jazz, Yoga…), chacun rangé dans une catégorie d'événements
     interets = models.ManyToManyField(
-        'events.Categorie',
+        'users.Interet',
         blank=True,
-        related_name='users_interesses',
+        related_name='utilisateurs',
     )
 
     is_active = models.BooleanField(default=True)
@@ -139,7 +139,17 @@ class UserLocation(models.Model):
 
 # Modèle pour les centres d'intéret 
 class Interet(models.Model):
+    """Centre d'intérêt : un sujet précis qui attire l'utilisateur (Jazz, Stand-up, Yoga…).
+    Il appartient à une catégorie d'événements (Musique, Spectacle, Bien-être…), qui sert aux recommandations.
+    Un intérêt saisi par un utilisateur est « non officiel » et n'a pas de catégorie."""
     nom = models.CharField(max_length=50, unique=True)
+    categorie = models.ForeignKey(
+        'events.Categorie',
+        on_delete=models.CASCADE,
+        null=True, blank=True,
+        related_name='interets',
+        help_text="Catégorie d'événements à laquelle appartient cet intérêt (vide pour un intérêt saisi par un utilisateur)",
+    )
     slug = models.SlugField(max_length=60, unique=True, blank=True)
     icone = models.CharField(max_length=10, blank=True, help_text="Emoji représentatif")
     is_official = models.BooleanField(

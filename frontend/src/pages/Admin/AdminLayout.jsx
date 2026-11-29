@@ -1,6 +1,6 @@
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import {
-  LayoutDashboard, Inbox, Calendar, Users, Tag, Package, History, Bell, ArrowLeft, Shield, LogOut,
+  LayoutDashboard, Inbox, Calendar, Users, Tag, Package, History, Bell, ArrowLeft, Shield, LogOut, CalendarPlus,
 } from "lucide-react";
 import { useAuth } from "../../context/useAuth";
 import { useSync } from "../../context/useSync";
@@ -16,6 +16,8 @@ const MENU_ITEMS = [
   { to: "/admin/packs", label: "Packs", icon: Package },
   { to: "/admin/journal", label: "Journal d'activité", icon: History },
   { to: "/admin/notifications", label: "Notifications", icon: Bell, compteur: "notifications" },
+  // L'administrateur peut aussi créer ses propres événements (page de l'organisateur)
+  { to: "/organizer/create", label: "Créer un événement", icon: CalendarPlus },
 ];
 
 export default function AdminLayout() {

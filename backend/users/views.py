@@ -134,9 +134,10 @@ class MyLocationsView(generics.ListAPIView):
     def get_queryset(self):
         # Retourne les 50 dernières positions du user
         return UserLocation.objects.filter(user=self.request.user)[:50]
-# liste les intérets officiels
+# liste les centres d'intérêt officiels, rangés par catégorie validée
 class InteretListView(generics.ListAPIView):
-    queryset = Categorie.objects.filter(is_validee=True).order_by('nom')
+    queryset = (Interet.objects.filter(is_official=True, categorie__is_validee=True)
+                .select_related('categorie').order_by('categorie__nom', 'nom'))
     serializer_class = InteretSerializer
     permission_classes = [permissions.AllowAny]
     pagination_class = None
@@ -154,23 +155,22 @@ class UpdateUserInteretsView(APIView):
         interet_ids = serializer.validated_data.get('interet_ids', [])
         custom_interets = serializer.validated_data.get('custom_interets', [])
 
-        # ajouter les Intérets officiels = catégories validées choisies
+        # centres d'intérêt officiels choisis (chacun rangé dans une catégorie validée)
         if interet_ids:
-            categories = Categorie.objects.filter(id__in=interet_ids, is_validee=True)
-            user.interets.set(categories)
+            interets = Interet.objects.filter(id__in=interet_ids, is_official=True)
+            user.interets.set(interets)
         else:
             user.interets.clear()
 
-        # intérets personnalisés → nouvelle catégorie (en attente d'admin)
+        # centres d'intérêt saisis par l'utilisateur → intérêts non officiels, sans catégorie
         for nom_custom in custom_interets:
             nom_custom = nom_custom.strip()
             if not nom_custom:
                 continue
-            cat, _ = Categorie.objects.get_or_create(
-                nom__iexact=nom_custom,
-                defaults={'nom': nom_custom.title(), 'is_validee': False, 'proposee_par': user},
-            )
-            user.interets.add(cat)
+            interet = Interet.objects.filter(nom__iexact=nom_custom).first()
+            if interet is None:
+                interet = Interet.objects.create(nom=nom_custom[:50].title(), is_official=False)
+            user.interets.add(interet)
 
         return Response(UserSerializer(user).data, status=status.HTTP_200_OK)
 class ChangePasswordView(APIView):
