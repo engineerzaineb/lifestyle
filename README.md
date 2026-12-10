@@ -45,6 +45,16 @@ python manage.py runserver
 
 Backend : http://127.0.0.1:8000
 
+## Tests de sécurité
+
+Dans `backend` (environnement virtuel activé) :
+
+```bash
+python manage.py test events users paiements
+```
+
+Ils vérifient les droits d'accès (événements, réservations, billets, pages d'administration), la limite de tentatives de connexion, la connexion Google et Facebook, le webhook Stripe et la taille des images.
+
 ## 3. Frontend
 
 Dans un deuxième terminal :

@@ -1,5 +1,6 @@
 from django.contrib import admin
-from django.urls import path, include
+from django.urls import path, include, re_path
+from django.views.static import serve
 from django.conf import settings
 from django.conf.urls.static import static
 from events.views_share import share_event
@@ -13,6 +14,10 @@ urlpatterns = [
     
 ]
 
-# Servir les fichiers media en développement
+# Servir les fichiers media (images des événements, logos)
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+else:
+    # Démonstration avec DEBUG=False (tunnel ngrok) : Django sert encore les images,
+    # mais n'affiche plus le détail des erreurs aux visiteurs.
+    urlpatterns += [re_path(r'^media/(?P<path>.*)$', serve, {'document_root': settings.MEDIA_ROOT})]

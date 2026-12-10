@@ -5,6 +5,7 @@ from .models import Event, Categorie, Tag, TypeBillet, Reservation, ReservationI
 from .fidelite import remise_fidelite_pct
 from .models import Notification, notifier, q_places_occupees
 from .reservations import confirmer_reservation, delai_paiement
+from .validators import verifier_taille_image
 from django.utils import timezone
 
 
@@ -200,10 +201,15 @@ class EventDetailSerializer(TracabiliteEventMixin, serializers.ModelSerializer):
             'vues', 'inscriptions', 'revenue','is_favori',
             'public_enfants', 'public_jeunes', 'public_adultes',
         ] + CHAMPS_TRACABILITE_EVENT
+        # statut en lecture seule : il ne change que par is_draft ou par les actions
+        # dédiées (soumettre, valider, refuser, annuler), jamais directement par l'API.
         read_only_fields = CHAMPS_TRACABILITE_EVENT + [
-            'capacite', 'prix', 'is_valide', 'motif_refus',
+            'statut', 'capacite', 'prix', 'is_valide', 'motif_refus',
             'created_at', 'updated_at', 'organisateur',
         ]
+
+    def validate_image(self, value):
+        return verifier_taille_image(value)
 
     def get_vues(self, obj):
         return obj.vues_count
@@ -472,8 +478,11 @@ class ReservationCreateSerializer(serializers.Serializer):
         except Event.DoesNotExist:
             raise serializers.ValidationError({'event_id': 'Événement introuvable.'})
 
-        if event.statut != 'publie':
+        # Seul un événement publié ET validé par l'administrateur, et pas encore passé, se réserve
+        if event.statut != 'publie' or not event.is_valide:
             raise serializers.ValidationError({'event_id': "Cet événement n'est pas ouvert à la réservation."})
+        if event.date_evenement and event.date_evenement < timezone.now():
+            raise serializers.ValidationError({'event_id': "Cet événement est déjà passé."})
 
         items = attrs.get('items', [])
         if not items:

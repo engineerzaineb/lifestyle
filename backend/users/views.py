@@ -1,5 +1,6 @@
 from rest_framework import generics, permissions, status
 from rest_framework.response import Response
+from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenObtainPairView
@@ -25,6 +26,8 @@ from .emails import send_password_reset_email, send_password_changed_email
 
 # vue d'inscription 
 class RegisterView(generics.CreateAPIView):
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'inscription'
     queryset = User.objects.all()
     serializer_class = RegisterSerializer
     permission_classes = [permissions.AllowAny]
@@ -54,6 +57,8 @@ class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
 
 # vue de login personnalisée
 class CustomTokenObtainPairView(TokenObtainPairView):
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'connexion'
     serializer_class = CustomTokenObtainPairSerializer
 
 
@@ -175,6 +180,8 @@ class UpdateUserInteretsView(APIView):
         return Response(UserSerializer(user).data, status=status.HTTP_200_OK)
 class ChangePasswordView(APIView):
     """POST /api/auth/me/password/  body: { old_password, new_password }"""
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'mot_de_passe'
     permission_classes = [permissions.IsAuthenticated]
 
     def post(self, request):
@@ -187,6 +194,8 @@ class ChangePasswordView(APIView):
 class PasswordResetRequestView(APIView):
     """POST /api/auth/password-reset/  body: { email }
     Réponse toujours identique, que le compte existe ou non."""
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'mot_de_passe'
     permission_classes = [permissions.AllowAny]
 
     def post(self, request):
@@ -210,6 +219,8 @@ class PasswordResetRequestView(APIView):
 class PasswordResetConfirmView(APIView):
     """POST /api/auth/password-reset/confirm/
     body: { uid, token, new_password }"""
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'mot_de_passe'
     permission_classes = [permissions.AllowAny]
 
     def post(self, request):

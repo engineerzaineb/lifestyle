@@ -1,6 +1,7 @@
 from rest_framework import serializers
 from rest_framework_simplejwt.tokens import RefreshToken
 from django.contrib.auth.password_validation import validate_password
+from events.validators import verifier_taille_image
 from .models import User, UserLocation, Interet
 from .models import DemandeOrganisateur
 from .models import JournalActivite
@@ -250,6 +251,9 @@ class DemandeOrganisateurCreateSerializer(serializers.ModelSerializer):
             'adresse', 'telephone_pro', 'description', 'site_web', 'reseaux_sociaux', 'logo',
             'categories_prevues', 'nouvelles_categories',
         ]
+
+    def validate_logo(self, value):
+        return verifier_taille_image(value)
 
     def create(self, validated_data):
         from django.utils.text import slugify

@@ -1391,7 +1391,7 @@ class EventViewSet(viewsets.ModelViewSet):
         detail=True,
         methods=['post'],
         url_path='valider',
-        permission_classes=[permissions.IsAdminUser]
+        permission_classes=[IsAdminRole]
     )
     def valider(self, request, pk=None):
         event = self.get_object()
@@ -1419,7 +1419,7 @@ class EventViewSet(viewsets.ModelViewSet):
         detail=True,
         methods=['post'],
         url_path='refuser',
-        permission_classes=[permissions.IsAdminUser]
+        permission_classes=[IsAdminRole]
     )
     def refuser(self, request, pk=None):
         event = self.get_object()

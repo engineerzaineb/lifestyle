@@ -20,6 +20,7 @@ import requests
 from django.conf import settings
 from rest_framework.views import APIView
 from rest_framework.response import Response
+from rest_framework.throttling import ScopedRateThrottle
 from rest_framework import status, permissions
 from rest_framework_simplejwt.tokens import RefreshToken
 
@@ -69,7 +70,7 @@ def _google_access_token(token, expected_client_id):
     info = info.json()
 
     # Sécurité : le jeton doit avoir été émis pour NOTRE application (client_id)
-    if expected_client_id and expected_client_id not in (info.get('aud'), info.get('azp')):
+    if not expected_client_id or expected_client_id not in (info.get('aud'), info.get('azp')):
         return None, Response({'detail': "Ce token n'a pas été émis pour cette application."},
                               status=status.HTTP_401_UNAUTHORIZED)
 
@@ -100,6 +101,8 @@ class GoogleLoginView(APIView):
     - id_token (par défaut) : obtenu par Google One Tap ou le bouton officiel.
     Vérifie le jeton auprès de Google puis renvoie { access, refresh, user }.
     """
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'connexion'
     permission_classes = [permissions.AllowAny]
 
     def post(self, request):
@@ -108,9 +111,16 @@ class GoogleLoginView(APIView):
             return Response({'detail': 'Token Google manquant.'},
                             status=status.HTTP_400_BAD_REQUEST)
 
+        # Sans client_id, impossible de vérifier à qui le jeton a été émis : on refuse.
+        google_cfg = settings.SOCIALACCOUNT_PROVIDERS.get('google', {}).get('APP', {})
+        expected_client_id = google_cfg.get('client_id')
+        if not expected_client_id:
+            return Response({'detail': "La connexion Google n'est pas configurée sur le serveur "
+                                       "(GOOGLE_CLIENT_ID manquant)."},
+                            status=status.HTTP_503_SERVICE_UNAVAILABLE)
+
         if request.data.get('type') == 'access_token':
-            google_cfg = settings.SOCIALACCOUNT_PROVIDERS.get('google', {}).get('APP', {})
-            data, erreur = _google_access_token(token, google_cfg.get('client_id'))
+            data, erreur = _google_access_token(token, expected_client_id)
             if erreur:
                 return erreur
             if not data.get('email'):
@@ -141,9 +151,7 @@ class GoogleLoginView(APIView):
         data = resp.json()
 
         # Sécurité : le token doit bien être émis pour NOTRE application (client_id)
-        google_cfg = settings.SOCIALACCOUNT_PROVIDERS.get('google', {}).get('APP', {})
-        expected_client_id = google_cfg.get('client_id')
-        if expected_client_id and data.get('aud') != expected_client_id:
+        if data.get('aud') != expected_client_id:
             return Response({'detail': "Ce token n'a pas été émis pour cette application."},
                             status=status.HTTP_401_UNAUTHORIZED)
 
@@ -164,6 +172,8 @@ class FacebookLoginView(APIView):
     """POST /api/auth/social/facebook/   body: { "token": "<access_token Facebook>" }
     Vérifie l'access_token auprès de Facebook puis renvoie { access, refresh, user }.
     """
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'connexion'
     permission_classes = [permissions.AllowAny]
 
     def post(self, request):
@@ -176,19 +186,23 @@ class FacebookLoginView(APIView):
         #    (sinon, un jeton obtenu par une autre application serait accepté).
         fb_cfg = settings.SOCIALACCOUNT_PROVIDERS.get('facebook', {}).get('APP', {})
         app_id, app_secret = fb_cfg.get('client_id'), fb_cfg.get('secret')
-        if app_id and app_secret:
-            try:
-                verif = requests.get(
-                    'https://graph.facebook.com/debug_token',
-                    params={'input_token': token, 'access_token': f'{app_id}|{app_secret}'},
-                    timeout=10,
-                ).json().get('data', {})
-            except (requests.RequestException, ValueError):
-                return Response({'detail': 'Impossible de contacter Facebook.'},
-                                status=status.HTTP_502_BAD_GATEWAY)
-            if not verif.get('is_valid') or str(verif.get('app_id')) != str(app_id):
-                return Response({'detail': 'Token Facebook invalide pour cette application.'},
-                                status=status.HTTP_401_UNAUTHORIZED)
+        # Sans la clé secrète, impossible de vérifier à qui le jeton a été émis : on refuse.
+        if not (app_id and app_secret):
+            return Response({'detail': "La connexion Facebook n'est pas configurée sur le serveur "
+                                       "(FACEBOOK_APP_ID ou FACEBOOK_APP_SECRET manquant)."},
+                            status=status.HTTP_503_SERVICE_UNAVAILABLE)
+        try:
+            verif = requests.get(
+                'https://graph.facebook.com/debug_token',
+                params={'input_token': token, 'access_token': f'{app_id}|{app_secret}'},
+                timeout=10,
+            ).json().get('data', {})
+        except (requests.RequestException, ValueError):
+            return Response({'detail': 'Impossible de contacter Facebook.'},
+                            status=status.HTTP_502_BAD_GATEWAY)
+        if not verif.get('is_valid') or str(verif.get('app_id')) != str(app_id):
+            return Response({'detail': 'Token Facebook invalide pour cette application.'},
+                            status=status.HTTP_401_UNAUTHORIZED)
 
         # 2) On demande l'email + le nom à l'API Graph en présentant l'access_token
         try:

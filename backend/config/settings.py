@@ -117,6 +117,16 @@ REST_FRAMEWORK = {
     ),
     'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
     'PAGE_SIZE': 20,
+    # Limite de tentatives (contre les robots qui essaient des milliers de mots de passe).
+    # Appliquée aux vues qui déclarent un throttle_scope (connexion, inscription, mot de passe).
+    'DEFAULT_THROTTLE_RATES': {
+        'connexion': '10/min',
+        'inscription': '5/min',
+        'mot_de_passe': '5/min',
+    },
+    # Derrière le tunnel (ngrok -> Vite -> Django), la vraie adresse IP est la dernière
+    # de l'en-tête X-Forwarded-For ajoutée par le tunnel.
+    'NUM_PROXIES': 1 if config('DERRIERE_PROXY', default=False, cast=bool) else None,
 }
 
 # Configuration JWT
