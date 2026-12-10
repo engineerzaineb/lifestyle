@@ -263,11 +263,12 @@
 /* Boutons OAuth (placeholder pour plus tard) */
 .oauthGrid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
+  grid-template-columns: 1fr;
+  gap: 10px;
 }
 
 .oauthBtn {
+  min-height: 40px;
   padding: 10px 14px;
   background: var(--color-surface);
   border: 1px solid var(--color-border);

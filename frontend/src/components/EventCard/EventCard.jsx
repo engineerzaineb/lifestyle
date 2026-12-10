@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import {
   Calendar, MapPin, Users, Heart, Zap, Flame, ArrowRight,
   Music, Utensils, Theater, Trophy, BookOpen, Palette,
-  Sparkles, Award
+  Sparkles, Award, Drama, Film, Moon
 } from "lucide-react";
 import styles from "./EventCard.module.css";
 import { toggleFavori } from "../../services/favoriService";
@@ -21,6 +21,10 @@ const CATEGORY_MAP = {
   art: { icon: Palette, color: "#84CC16" },
   "bien-etre": { icon: Sparkles, color: "#16A34A" },
   tech: { icon: Award, color: "#0891B2" },
+  theatre: { icon: Drama, color: "#A855F7" },
+  famille: { icon: Users, color: "#F59E0B" },
+  cinema: { icon: Film, color: "#6366F1" },
+  nightlife: { icon: Moon, color: "#7C3AED" },
 };
 
 export default function EventCard({
@@ -34,7 +38,7 @@ export default function EventCard({
   // Récupère icône + couleur de la catégorie
   const cat = event.categorie ? CATEGORY_MAP[event.categorie.slug] : null;
   const CatIcon = cat?.icon || Sparkles;
-  const catColor = cat?.color || "var(--color-primary)";
+  const catColor = cat?.color || event.categorie?.couleur || "#4F46E5";
 
   // Format de la date
   const dateObj = event.date_evenement ? new Date(event.date_evenement) : null;

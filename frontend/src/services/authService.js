@@ -46,11 +46,12 @@ export async function register(userData) {
 
 /**
  * Connexion sociale Google.
- * @param {string} token - l'id_token obtenu côté client via Google
+ * @param {string} token - le jeton obtenu côté client via Google
+ * @param {string} type - "access_token" (fenêtre de choix du compte) ou "id_token"
  * @returns {object} { access, refresh, user }
  */
-export async function loginWithGoogle(token) {
-  const { data } = await api.post("/auth/social/google/", { token });
+export async function loginWithGoogle(token, type = "id_token") {
+  const { data } = await api.post("/auth/social/google/", { token, type });
   return data;
 }
 

@@ -532,7 +532,7 @@ function FormulaireDemand({
             type="text"
             value={form.nom_organisation}
             onChange={(e) => updateField("nom_organisation", e.target.value)}
-            placeholder="Ex: Yasmine Events"
+            placeholder="Ex: Mariem Events"
             className={`${styles.input} ${errors.nom_organisation ? styles.inputError : ""}`}
           />
           {errors.nom_organisation && <p className={styles.errMsg}>{errors.nom_organisation}</p>}

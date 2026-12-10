@@ -298,7 +298,7 @@ function Step1Form({
             icon={User}
             value={formData.prenom}
             onChange={(v) => onFieldChange("prenom", v)}
-            placeholder="Yasmine"
+            placeholder="Mariem"
             error={errors.prenom}
             autoFocus
           />
@@ -308,7 +308,7 @@ function Step1Form({
             icon={User}
             value={formData.nom}
             onChange={(v) => onFieldChange("nom", v)}
-            placeholder="Ben Ali"
+            placeholder="Omri"
             error={errors.nom}
           />
         </div>
@@ -321,7 +321,7 @@ function Step1Form({
           icon={Mail}
           value={formData.email}
           onChange={(v) => onFieldChange("email", v)}
-          placeholder="yasmine@exemple.tn"
+          placeholder="mariem@exemple.tn"
           error={errors.email}
         />
 

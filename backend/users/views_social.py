@@ -51,9 +51,54 @@ def _get_or_create_user(email, prenom='', nom=''):
     return user
 
 
+def _google_access_token(token, expected_client_id):
+    """Vérifie un access_token Google (fenêtre de choix du compte) et renvoie
+    (données du profil, None) ou (None, Response d'erreur)."""
+    try:
+        info = requests.get(
+            'https://oauth2.googleapis.com/tokeninfo',
+            params={'access_token': token},
+            timeout=10,
+        )
+    except requests.RequestException:
+        return None, Response({'detail': 'Impossible de contacter Google.'},
+                              status=status.HTTP_502_BAD_GATEWAY)
+    if info.status_code != 200:
+        return None, Response({'detail': 'Token Google invalide.'},
+                              status=status.HTTP_401_UNAUTHORIZED)
+    info = info.json()
+
+    # Sécurité : le jeton doit avoir été émis pour NOTRE application (client_id)
+    if expected_client_id and expected_client_id not in (info.get('aud'), info.get('azp')):
+        return None, Response({'detail': "Ce token n'a pas été émis pour cette application."},
+                              status=status.HTTP_401_UNAUTHORIZED)
+
+    # Profil de l'utilisateur : email, prénom, nom
+    try:
+        profil = requests.get(
+            'https://openidconnect.googleapis.com/v1/userinfo',
+            headers={'Authorization': f'Bearer {token}'},
+            timeout=10,
+        )
+    except requests.RequestException:
+        return None, Response({'detail': 'Impossible de contacter Google.'},
+                              status=status.HTTP_502_BAD_GATEWAY)
+    if profil.status_code != 200:
+        return None, Response({'detail': 'Token Google invalide.'},
+                              status=status.HTTP_401_UNAUTHORIZED)
+    data = profil.json()
+    if str(data.get('email_verified')).lower() != 'true':
+        return None, Response({'detail': "L'adresse e-mail Google n'est pas vérifiée."},
+                              status=status.HTTP_400_BAD_REQUEST)
+    return data, None
+
+
 class GoogleLoginView(APIView):
-    """POST /api/auth/social/google/   body: { "token": "<id_token Google>" }
-    Vérifie l'id_token auprès de Google puis renvoie { access, refresh, user }.
+    """POST /api/auth/social/google/
+    body : { "token": "<jeton Google>", "type": "access_token" | "id_token" }
+    - access_token : obtenu par la fenêtre Google de choix du compte (bouton Eventu) ;
+    - id_token (par défaut) : obtenu par Google One Tap ou le bouton officiel.
+    Vérifie le jeton auprès de Google puis renvoie { access, refresh, user }.
     """
     permission_classes = [permissions.AllowAny]
 
@@ -62,6 +107,21 @@ class GoogleLoginView(APIView):
         if not token:
             return Response({'detail': 'Token Google manquant.'},
                             status=status.HTTP_400_BAD_REQUEST)
+
+        if request.data.get('type') == 'access_token':
+            google_cfg = settings.SOCIALACCOUNT_PROVIDERS.get('google', {}).get('APP', {})
+            data, erreur = _google_access_token(token, google_cfg.get('client_id'))
+            if erreur:
+                return erreur
+            if not data.get('email'):
+                return Response({'detail': 'Email introuvable dans le compte Google.'},
+                                status=status.HTTP_400_BAD_REQUEST)
+            user = _get_or_create_user(
+                email=data['email'],
+                prenom=data.get('given_name', ''),
+                nom=data.get('family_name', ''),
+            )
+            return Response(_jwt_response_for(user), status=status.HTTP_200_OK)
 
         # Vérification de l'id_token auprès de Google (endpoint officiel tokeninfo)
         try:

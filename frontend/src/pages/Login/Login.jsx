@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import {
   Mail, Lock, Eye, EyeOff, ArrowRight, Check, AlertCircle
@@ -31,6 +31,23 @@ function chargerSdkFacebook() {
   s.async = true;
   s.defer = true;
   document.body.appendChild(s);
+}
+
+// Le script Google Identity Services est chargé une seule fois pour toute l'application.
+let chargementGoogle = null;
+function chargerGoogle() {
+  if (window.google?.accounts?.id) return Promise.resolve();
+  if (!chargementGoogle) {
+    chargementGoogle = new Promise((resolve, reject) => {
+      const s = document.createElement("script");
+      s.src = "https://accounts.google.com/gsi/client";
+      s.async = true;
+      s.onload = resolve;
+      s.onerror = () => { chargementGoogle = null; reject(new Error("gsi")); };
+      document.body.appendChild(s);
+    });
+  }
+  return chargementGoogle;
 }
 
 export default function Login() {
@@ -123,7 +140,48 @@ export default function Login() {
     else navigate("/home");
   };
 
-  // Connexion Google via Google Identity Services (chargé dynamiquement).
+  // Connexion Google : notre bouton « Continuer avec Google ».
+  // Au clic, Google ouvre sa fenêtre de connexion avec le choix du compte
+  // (« Utiliser un autre compte » compris). Aucune adresse n'est affichée sur la page.
+  // Le script Google est chargé dès l'ouverture de la page : la fenêtre doit
+  // s'ouvrir directement au clic, sinon le navigateur la bloque.
+  const googleClientRef = useRef(null);
+  useEffect(() => {
+    if (!GOOGLE_CLIENT_ID) return;
+    let actif = true;
+    chargerGoogle()
+      .then(() => {
+        if (!actif) return;
+        googleClientRef.current = window.google.accounts.oauth2.initTokenClient({
+          client_id: GOOGLE_CLIENT_ID,
+          scope: "openid email profile",
+          prompt: "select_account",
+          callback: async (resp) => {
+            if (resp.error || !resp.access_token) {
+              setGlobalError("Connexion Google annulée.");
+              return;
+            }
+            try {
+              const data = await loginWithGoogle(resp.access_token, "access_token");
+              finishSocialLogin(data);
+            } catch {
+              setGlobalError("Échec de la connexion Google.");
+            }
+          },
+          error_callback: (err) => {
+            setGlobalError(
+              err?.type === "popup_closed"
+                ? "Connexion Google annulée."
+                : "Impossible d'ouvrir la fenêtre Google. Autorisez les fenêtres pop-up pour ce site."
+            );
+          },
+        });
+      })
+      .catch(() => { if (actif) setGlobalError("Impossible de charger Google."); });
+    return () => { actif = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const handleGoogleLogin = () => {
     setGlobalError("");
     if (!GOOGLE_CLIENT_ID) {
@@ -132,32 +190,11 @@ export default function Login() {
       );
       return;
     }
-    const start = () => {
-      /* global google */
-      google.accounts.id.initialize({
-        client_id: GOOGLE_CLIENT_ID,
-        callback: async (resp) => {
-          try {
-            const data = await loginWithGoogle(resp.credential);
-            finishSocialLogin(data);
-          } catch {
-            setGlobalError("Échec de la connexion Google.");
-          }
-        },
-      });
-      google.accounts.id.prompt(); // ouvre la fenêtre Google
-    };
-    // Charge le SDK Google une seule fois
-    if (window.google?.accounts?.id) {
-      start();
-    } else {
-      const s = document.createElement("script");
-      s.src = "https://accounts.google.com/gsi/client";
-      s.async = true;
-      s.onload = start;
-      s.onerror = () => setGlobalError("Impossible de charger Google.");
-      document.body.appendChild(s);
+    if (!googleClientRef.current) {
+      setGlobalError("Google est encore en cours de chargement. Réessayez dans un instant.");
+      return;
     }
+    googleClientRef.current.requestAccessToken();
   };
 
   // Connexion Facebook : nécessite le SDK Facebook + App ID (côté entreprise).
@@ -300,14 +337,14 @@ export default function Login() {
             className={styles.oauthBtn}
             onClick={handleGoogleLogin}
           >
-            <GoogleIcon /> Google
+            <GoogleIcon /> Continuer avec Google
           </button>
           <button
             type="button"
             className={styles.oauthBtn}
             onClick={handleFacebookLogin}
           >
-            <FacebookIcon /> Facebook
+            <FacebookIcon /> Continuer avec Facebook
           </button>
         </div>
 
