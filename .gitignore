@@ -213,3 +213,6 @@ backend/db.sqlite3
 
 *.env
 node_modules/
+
+# Fichiers envoyés par les utilisateurs (images des événements, logos…)
+backend/media/
