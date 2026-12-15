@@ -1483,7 +1483,9 @@ class CategorieViewSet(viewsets.ModelViewSet):
             if statut == 'validee':
                 qs = qs.filter(is_validee=True)
             elif statut == 'en_attente':
-                qs = qs.filter(is_validee=False)
+                qs = qs.filter(is_validee=False, date_refus__isnull=True)
+            elif statut == 'refusee':
+                qs = qs.filter(is_validee=False, date_refus__isnull=False)
             return qs
         return qs.filter(is_validee=True)
 
@@ -1532,7 +1534,7 @@ class CategorieViewSet(viewsets.ModelViewSet):
     # GET /api/categories/en-attente/
     @action(detail=False, methods=['get'], url_path='en-attente')
     def en_attente(self, request):
-        cats = Categorie.objects.filter(is_validee=False).order_by('-created_at')
+        cats = Categorie.objects.filter(is_validee=False, date_refus__isnull=True).order_by('-created_at')
         serializer = self.get_serializer(cats, many=True)
         return Response(serializer.data)
 

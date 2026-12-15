@@ -218,3 +218,26 @@ class ImagesDesEvenements(DonneesDeTest):
         faux = SimpleUploadedFile('virus.png', b'pas une image', content_type='image/png')
         r = self.client.post(f'/api/events/{self.publie.id}/image/', {'image': faux}, format='multipart')
         self.assertEqual(r.status_code, 400)
+
+
+class CategoriesEnAttente(DonneesDeTest):
+    """Le badge « Catégories » de l'administrateur ne compte que les propositions à traiter."""
+
+    def test_categorie_refusee_mais_utilisee_nest_plus_en_attente(self):
+        prop = Categorie.objects.create(nom='Cirque', is_validee=False, proposee_par=self.orga)
+        self.publie.categorie = prop
+        self.publie.save(update_fields=['categorie'])
+        self.client.force_authenticate(self.admin)
+        stats = lambda: self.client.get('/api/auth/admin/stats/').data['categories']['en_attente']
+        self.assertEqual(stats(), 1)
+        r = self.client.post(f'/api/categories/{prop.id}/refuser/', {'motif': 'Doublon'}, format='json')
+        self.assertEqual(r.status_code, 200)
+        self.assertFalse(r.data['deleted'])            # gardée car un événement l'utilise
+        self.assertEqual(stats(), 0)                    # mais plus comptée comme « à traiter »
+        noms = [c['nom'] for c in self.client.get('/api/categories/en-attente/').data]
+        self.assertNotIn('Cirque', noms)
+
+    def test_proposition_non_traitee_reste_en_attente(self):
+        Categorie.objects.create(nom='Cirque', is_validee=False, proposee_par=self.orga)
+        self.client.force_authenticate(self.admin)
+        self.assertEqual(self.client.get('/api/auth/admin/stats/').data['categories']['en_attente'], 1)

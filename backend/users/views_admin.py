@@ -173,7 +173,9 @@ class AdminStatsView(APIView):
             },
             'categories': {
                 'total': Categorie.objects.count(),
-                'en_attente': Categorie.objects.filter(is_validee=False).count(),
+                # proposées et pas encore traitées (une catégorie refusée mais gardée pour ses
+                # événements a aussi is_validee=False : on l'exclut grâce à sa date de refus)
+                'en_attente': Categorie.objects.filter(is_validee=False, date_refus__isnull=True).count(),
             },
             'reservations': {
                 'confirmees': Reservation.objects.filter(
