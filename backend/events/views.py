@@ -2,6 +2,10 @@ import re
 from datetime import timedelta, datetime, time
 from rest_framework import viewsets, permissions, status
 from rest_framework.decorators import action
+from rest_framework import serializers as drf_serializers
+from rest_framework.parsers import MultiPartParser, FormParser
+from django.core.exceptions import ValidationError as DjangoValidationError
+from .validators import verifier_taille_image
 from rest_framework.response import Response
 from django_filters.rest_framework import DjangoFilterBackend
 from django.utils import timezone
@@ -1222,6 +1226,25 @@ class EventViewSet(viewsets.ModelViewSet):
     # POST /api/events/{id}/duplicate/
     # Crée une copie d'un événement (en brouillon, date remise à blanc)
     # Réservé au propriétaire ou à un admin (via has_object_permission).
+    # POST /api/events/{id}/image/  (fichier « image », envoi multipart) ; DELETE pour la retirer.
+    # L'image est envoyée à part, après la création ou la modification de l'événement,
+    # car un fichier ne peut pas voyager dans les données JSON du formulaire.
+    @action(detail=True, methods=['post', 'delete'], url_path='image',
+            parser_classes=[MultiPartParser, FormParser])
+    def image(self, request, pk=None):
+        event = self.get_object()  # déclenche has_object_permission (propriétaire ou admin)
+        if request.method == 'DELETE':
+            event.image.delete(save=True)
+            return Response(EventDetailSerializer(event, context={'request': request}).data)
+        try:
+            fichier = verifier_taille_image(drf_serializers.ImageField().to_internal_value(request.FILES.get('image')))
+        except drf_serializers.ValidationError as e:
+            return Response({'image': e.detail}, status=status.HTTP_400_BAD_REQUEST)
+        except DjangoValidationError as e:   # fichier qui n'est pas une vraie image
+            return Response({'image': e.messages}, status=status.HTTP_400_BAD_REQUEST)
+        event.image.save(fichier.name, fichier, save=True)
+        return Response(EventDetailSerializer(event, context={'request': request}).data)
+
     @action(
         detail=True,
         methods=['post'],

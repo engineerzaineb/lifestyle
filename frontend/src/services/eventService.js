@@ -106,20 +106,41 @@ export async function fetchSimilarEvents(eventId) {
   return data;
 }
 
+// L'image (fichier) ne peut pas voyager dans les données JSON : on la retire du formulaire,
+// puis on l'envoie à part, en multipart, une fois l'événement enregistré.
+function separerImage(eventData) {
+  const reste = { ...(eventData || {}) };
+  const cover = reste.cover;
+  delete reste.cover;
+  delete reste.coverPreview;
+  return { reste, fichier: cover instanceof File ? cover : null };
+}
+
+export async function envoyerImage(id, fichier) {
+  const fd = new FormData();
+  fd.append("image", fichier);
+  const { data } = await api.post(`/events/${id}/image/`, fd, {
+    headers: { "Content-Type": "multipart/form-data" },
+  });
+  return data;
+}
+
 // Crée un événement (organisateur)
 
 export async function createEvent(eventData) {
   if (USE_MOCK) return { id: Date.now(), ...eventData };
-  const { data } = await api.post("/events/", eventData);
-  return data;
+  const { reste, fichier } = separerImage(eventData);
+  const { data } = await api.post("/events/", reste);
+  return fichier ? envoyerImage(data.id, fichier) : data;
 }
 
 // Met à jour un événement
 
 export async function updateEvent(id, eventData) {
   if (USE_MOCK) return { id, ...eventData };
-  const { data } = await api.patch(`/events/${id}/`, eventData);
-  return data;
+  const { reste, fichier } = separerImage(eventData);
+  const { data } = await api.patch(`/events/${id}/`, reste);
+  return fichier ? envoyerImage(id, fichier) : data;
 }
 
 // Supprime un événement
@@ -149,14 +170,16 @@ export async function fetchMyBrouillons() {
 
 export async function createBrouillon(brouillonData) {
   if (USE_MOCK) return { id: Date.now(), ...brouillonData };
-  const payload = { ...brouillonData, statut: "brouillon", is_draft: true };
+  const { reste, fichier } = separerImage(brouillonData);
+  const payload = { ...reste, statut: "brouillon", is_draft: true };
   const { data } = await api.post("/events/", payload);
-  return data;
+  return fichier ? envoyerImage(data.id, fichier) : data;
 }
 
 // Met à jour un brouillon
 export async function updateBrouillon(id, brouillonData) {
   if (USE_MOCK) return { id, ...brouillonData };
-  const { data } = await api.patch(`/events/${id}/`, brouillonData);
-  return data;
+  const { reste, fichier } = separerImage(brouillonData);
+  const { data } = await api.patch(`/events/${id}/`, reste);
+  return fichier ? envoyerImage(id, fichier) : data;
 }

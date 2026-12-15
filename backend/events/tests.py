@@ -164,3 +164,57 @@ class TailleDesImages(DonneesDeTest):
     def test_image_legere_acceptee(self):
         legere = SimpleUploadedFile('affiche.png', b'0' * 1024, content_type='image/png')
         self.assertIs(verifier_taille_image(legere), legere)
+
+
+def petite_image_png():
+    import io
+    from PIL import Image
+    buf = io.BytesIO()
+    Image.new('RGB', (40, 30), (236, 72, 153)).save(buf, 'PNG')
+    return SimpleUploadedFile('affiche.png', buf.getvalue(), content_type='image/png')
+
+
+class ImagesDesEvenements(DonneesDeTest):
+    """Envoi de l'image d'un événement (POST /api/events/<id>/image/) et champ cover."""
+
+    def setUp(self):
+        import tempfile
+        from django.test import override_settings
+        super().setUp()
+        self._media = tempfile.mkdtemp()
+        self._override = override_settings(MEDIA_ROOT=self._media)
+        self._override.enable()
+
+    def tearDown(self):
+        import shutil
+        self._override.disable()
+        shutil.rmtree(self._media, ignore_errors=True)
+
+    def test_proprietaire_envoie_une_image(self):
+        self.client.force_authenticate(self.orga)
+        r = self.client.post(f'/api/events/{self.publie.id}/image/', {'image': petite_image_png()},
+                             format='multipart')
+        self.assertEqual(r.status_code, 200, r.data)
+        self.publie.refresh_from_db()
+        self.assertTrue(self.publie.image)
+        self.assertTrue(r.data['cover'].startswith('http'))
+
+    def test_cover_dans_la_liste_et_le_detail(self):
+        self.publie.image.save('affiche.png', petite_image_png(), save=True)
+        liste = self.client.get('/api/events/').data
+        evenements = liste['results'] if isinstance(liste, dict) else liste
+        ev = next(e for e in evenements if e['id'] == self.publie.id)
+        self.assertIn('/media/events/', ev['cover'])
+        self.assertIn('/media/events/', self.client.get(f'/api/events/{self.publie.id}/').data['cover'])
+
+    def test_autre_organisateur_refuse(self):
+        self.client.force_authenticate(self.orga2)
+        r = self.client.post(f'/api/events/{self.publie.id}/image/', {'image': petite_image_png()},
+                             format='multipart')
+        self.assertEqual(r.status_code, 403)
+
+    def test_fichier_qui_nest_pas_une_image_refuse(self):
+        self.client.force_authenticate(self.orga)
+        faux = SimpleUploadedFile('virus.png', b'pas une image', content_type='image/png')
+        r = self.client.post(f'/api/events/{self.publie.id}/image/', {'image': faux}, format='multipart')
+        self.assertEqual(r.status_code, 400)

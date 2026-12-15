@@ -89,6 +89,13 @@ class TypeBilletSerializer(serializers.ModelSerializer):
         return data
 
 
+def url_couverture(obj, request):
+    """Image de couverture : le fichier envoyé (adresse complète), sinon le lien externe collé."""
+    if obj.image:
+        return request.build_absolute_uri(obj.image.url) if request else obj.image.url
+    return obj.image_url or None
+
+
 class EventListSerializer(TracabiliteEventMixin, serializers.ModelSerializer):
     """Pour la liste des événements (vue allégée)."""
     categorie = CategorieSerializer(read_only=True)
@@ -98,6 +105,7 @@ class EventListSerializer(TracabiliteEventMixin, serializers.ModelSerializer):
     has_bon_plan = serializers.BooleanField(read_only=True)
     reduction_max = serializers.IntegerField(read_only=True)
     image_url = serializers.SerializerMethodField()
+    cover = serializers.SerializerMethodField()
     is_favori = serializers.SerializerMethodField()
 
     # Stats organisateur
@@ -112,21 +120,17 @@ class EventListSerializer(TracabiliteEventMixin, serializers.ModelSerializer):
             'lieu', 'ville', 'statut',
             'categorie', 'capacite_totale', 'prix_min',
             'has_bon_plan', 'reduction_max',
-            'organisateur_nom', 'image_url', 'created_at',
+            'organisateur_nom', 'image_url', 'cover', 'created_at',
             'motif_refus',
             'vues', 'inscriptions', 'revenue','is_favori',
         ] + CHAMPS_TRACABILITE_EVENT
 
     def get_image_url(self, obj):
         # Priorité au fichier uploadé ; sinon on renvoie le lien externe collé.
-        if obj.image:
-            request = self.context.get('request')
-            if request:
-                return request.build_absolute_uri(obj.image.url)
-            return obj.image.url
-        if obj.image_url:
-            return obj.image_url
-        return None
+        return url_couverture(obj, self.context.get('request'))
+
+    def get_cover(self, obj):
+        return url_couverture(obj, self.context.get('request'))
 
     def get_vues(self, obj):
         return obj.vues_count
@@ -178,6 +182,7 @@ class EventDetailSerializer(TracabiliteEventMixin, serializers.ModelSerializer):
     organisateur_nom = serializers.CharField(source='organisateur_nom_complet', read_only=True)
     capacite_totale = serializers.IntegerField(read_only=True)
     places_restantes = serializers.IntegerField(read_only=True)
+    cover = serializers.SerializerMethodField()
     prix_min = serializers.DecimalField(max_digits=10, decimal_places=2, read_only=True)
 
     # Stats organisateur
@@ -190,7 +195,7 @@ class EventDetailSerializer(TracabiliteEventMixin, serializers.ModelSerializer):
         model = Event
         fields = [
             'id', 'titre', 'description', 'date_evenement',
-            'lieu', 'ville', 'statut', 'image', 'image_url',
+            'lieu', 'ville', 'statut', 'image', 'image_url', 'cover',
             'categorie', 'tags', 'types_billets',
             'capacite','places_restantes', 'prix', 'capacite_totale', 'prix_min',
             'organisateur', 'organisateur_nom', 'is_valide', 'motif_refus',
@@ -210,6 +215,9 @@ class EventDetailSerializer(TracabiliteEventMixin, serializers.ModelSerializer):
 
     def validate_image(self, value):
         return verifier_taille_image(value)
+
+    def get_cover(self, obj):
+        return url_couverture(obj, self.context.get('request'))
 
     def get_vues(self, obj):
         return obj.vues_count
