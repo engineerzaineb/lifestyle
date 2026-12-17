@@ -184,7 +184,7 @@ export default function EditEvent() {
       toast.success("Événement supprimé");
       navigate("/organizer");
     } catch (err) {
-      toast.error("Erreur lors de la suppression");
+      toast.error(err.response?.data?.detail || "Erreur lors de la suppression");
     }
   };
 

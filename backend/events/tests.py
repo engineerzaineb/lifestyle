@@ -10,7 +10,7 @@ from rest_framework import serializers
 from rest_framework.test import APITestCase
 
 from users.models import User
-from .models import Billet, Categorie, Event, Reservation, TypeBillet
+from .models import Billet, Categorie, Event, Notification, Reservation, TypeBillet
 from .reservations import generer_code_billet
 from .serializers import EventDetailSerializer
 from .validators import verifier_taille_image
@@ -241,3 +241,34 @@ class CategoriesEnAttente(DonneesDeTest):
         Categorie.objects.create(nom='Cirque', is_validee=False, proposee_par=self.orga)
         self.client.force_authenticate(self.admin)
         self.assertEqual(self.client.get('/api/auth/admin/stats/').data['categories']['en_attente'], 1)
+
+
+class SuppressionDesEvenements(DonneesDeTest):
+
+    def test_admin_supprime_un_evenement_sans_reservation(self):
+        self.client.force_authenticate(self.admin)
+        r = self.client.delete(f'/api/events/{self.en_attente.id}/')
+        self.assertEqual(r.status_code, 204)
+        self.assertFalse(Event.objects.filter(pk=self.en_attente.id).exists())
+        # L'organisateur est prévenu que l'administration a supprimé son événement
+        self.assertTrue(Notification.objects.filter(
+            user=self.orga, titre__contains="supprimé par l'administration").exists())
+
+    def test_suppression_refusee_si_reservations(self):
+        self.reservation(self.user, self.publie)
+        messages = {}
+        for qui in (self.admin, self.orga):
+            self.client.force_authenticate(qui)
+            r = self.client.delete(f'/api/events/{self.publie.id}/')
+            self.assertEqual(r.status_code, 400)
+            self.assertIn('réservations', r.data['detail'])
+            messages[qui.role if qui == self.admin else 'orga'] = r.data['detail']
+        self.assertTrue(Event.objects.filter(pk=self.publie.id).exists())
+        # Seul l'organisateur reçoit le conseil d'annuler son événement
+        self.assertIn("annuler", messages['orga'])
+        self.assertNotIn("annuler", messages['admin'])
+
+    def test_organisateur_supprime_son_evenement_sans_notification(self):
+        self.client.force_authenticate(self.orga)
+        self.assertEqual(self.client.delete(f'/api/events/{self.brouillon.id}/').status_code, 204)
+        self.assertFalse(Notification.objects.filter(user=self.orga).exists())

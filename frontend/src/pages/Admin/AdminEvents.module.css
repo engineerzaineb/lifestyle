@@ -182,8 +182,31 @@
   color: white;
 }
 
+/* Action destructive secondaire : à gauche du pied de la fenêtre */
+.btnSupprimer {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-right: auto;
+  padding: 8px 12px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  font-weight: 600;
+  color: #DC2626;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.btnSupprimer:hover:not(:disabled) {
+  background: #FEF2F2;
+  border-color: #FECACA;
+}
+
 .btnValider:disabled,
-.btnRefuser:disabled {
+.btnRefuser:disabled,
+.btnSupprimer:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }

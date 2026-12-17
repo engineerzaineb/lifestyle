@@ -9,7 +9,8 @@ from .validators import verifier_taille_image
 from rest_framework.response import Response
 from django_filters.rest_framework import DjangoFilterBackend
 from django.utils import timezone
-from django.db.models import Q, F, Exists, OuterRef, Case, When, Value, IntegerField, Count
+from django.db import transaction
+from django.db.models import Q, F, Exists, OuterRef, Case, When, Value, IntegerField, Count, ProtectedError
 from django.contrib.postgres.search import SearchVector, SearchQuery, SearchRank
 from .models import Event, Categorie, Tag, TypeBillet, EventView, Reservation, Favori, SearchHistory, notifier, notifier_admins
 from .serializers import (
@@ -487,11 +488,43 @@ class EventViewSet(viewsets.ModelViewSet):
 
     # À chaque modification d'un event PUBLIÉ, on prévient les participants
     # si un détail important a changé (date/heure, lieu, ville).
-    # Suppression : on garde une trace (titre, statut) dans le journal
+    # Suppression (organisateur propriétaire ou admin).
+    # Un événement qui a des réservations ne peut pas être supprimé : la base
+    # protège les réservations, les billets et les paiements. On renvoie alors
+    # un message clair au lieu d'une erreur 500.
+    def destroy(self, request, *args, **kwargs):
+        event = self.get_object()
+        if event.reservations.exists():
+            return Response({'detail': self._message_suppression_refusee(event)},
+                            status=status.HTTP_400_BAD_REQUEST)
+        try:
+            self.perform_destroy(event)
+        except ProtectedError:
+            return Response({'detail': self._message_suppression_refusee(event)},
+                            status=status.HTTP_400_BAD_REQUEST)
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+    def _message_suppression_refusee(self, event):
+        message = ("Cet événement a des réservations : il ne peut pas être supprimé, "
+                   "pour garder les billets et les paiements des participants.")
+        if event.organisateur == self.request.user and event.statut in ('publie', 'en_attente'):
+            message += " Vous pouvez l'annuler : les participants seront remboursés."
+        return message
+
+    # Suppression : on garde une trace (titre, statut) dans le journal.
+    # Si c'est un admin qui supprime l'événement d'un organisateur, on prévient l'organisateur.
+    @transaction.atomic
     def perform_destroy(self, instance):
-        journaliser('evenement', 'supprime', instance, acteur=self.request.user,
-                    concerne=instance.organisateur, details={'statut': instance.statut})
+        acteur = self.request.user
+        organisateur = instance.organisateur
+        titre = instance.titre
+        journaliser('evenement', 'supprime', instance, acteur=acteur,
+                    concerne=organisateur, details={'statut': instance.statut})
         instance.delete()
+        if organisateur and organisateur != acteur:
+            notifier(organisateur,
+                     f"Votre événement « {titre} » a été supprimé par l'administration.",
+                     lien="/organizer")
 
     def perform_update(self, serializer):
         event = serializer.instance

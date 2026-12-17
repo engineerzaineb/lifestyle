@@ -52,6 +52,11 @@ export async function refuserEvent(id, motif) {
   const { data } = await api.post(`/events/${id}/refuser/`, { motif });
   return data;
 }
+
+// Supprime un événement (refusé par le serveur s'il a des réservations)
+export async function supprimerEvent(id) {
+  await api.delete(`/events/${id}/`);
+}
 //UTILISATEURS 
 
 /**

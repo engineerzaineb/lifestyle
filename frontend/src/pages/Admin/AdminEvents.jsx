@@ -1,10 +1,10 @@
 import { useState, useEffect, useRef } from "react";
 import {
   Clock, CheckCircle, XCircle, Calendar, MapPin, Tag,
-  Users, Banknote, FileText, X, Check, User,
+  Users, Banknote, FileText, X, Check, User, Trash2,
 } from "lucide-react";
 import {
-  fetchEventsAModerer, validerEvent, refuserEvent,
+  fetchEventsAModerer, validerEvent, refuserEvent, supprimerEvent,
 } from "../../services/adminService";
 import { useToastContext } from "../../components/iu/Toast/ToastProvider";
 import { useSync } from "../../context/useSync";
@@ -74,6 +74,24 @@ export default function AdminEvents() {
   };
 
   // Refuse un événement
+  // Suppression définitive (le serveur la refuse si l'événement a des réservations)
+  const handleSupprimer = async (event) => {
+    if (!window.confirm(`Supprimer définitivement « ${event.titre} » ?\n\nCette action est irréversible.`)) return;
+
+    setProcessing(true);
+    try {
+      await supprimerEvent(event.id);
+      setEvents((liste) => liste.filter((e) => e.id !== event.id));
+      setSelectedEvent(null);
+      toast.success("Événement supprimé");
+      signalerChangement();
+    } catch (err) {
+      toast.error(err.response?.data?.detail || "Suppression impossible");
+    } finally {
+      setProcessing(false);
+    }
+  };
+
   const handleRefuser = async () => {
     if (!motifRefus.trim()) {
       toast.warning("Le motif est obligatoire");
@@ -210,6 +228,7 @@ export default function AdminEvents() {
           onClose={() => setSelectedEvent(null)}
           onValider={handleValider}
           onRefuser={(e) => { setSelectedEvent(null); setRefusModal(e); }}
+          onSupprimer={handleSupprimer}
           processing={processing}
           formatDate={formatDate}
           getOrganisateurNom={getOrganisateurNom}
@@ -232,7 +251,7 @@ export default function AdminEvents() {
 }
 
 // Modal de détail complet
-function DetailModal({ event, onClose, onValider, onRefuser, processing, formatDate, getOrganisateurNom }) {
+function DetailModal({ event, onClose, onValider, onRefuser, onSupprimer, processing, formatDate, getOrganisateurNom }) {
   const formatPrix = (prix) => {
     if (prix === null || prix === undefined) return "Non renseigné";
     if (prix === 0) return "Gratuit";
@@ -282,28 +301,6 @@ function DetailModal({ event, onClose, onValider, onRefuser, processing, formatD
           </div>
         </div>
 
-        {/* Actions si en attente */}
-        {event.statut === "en_attente" && (
-          <div className={styles.modalFooter}>
-            <button
-              onClick={() => onRefuser(event)}
-              className={styles.btnRefuser}
-              disabled={processing}
-            >
-              <X size={14} />
-              Refuser
-            </button>
-            <button
-              onClick={() => onValider(event.id)}
-              className={styles.btnValider}
-              disabled={processing}
-            >
-              <Check size={14} />
-              Valider l'événement
-            </button>
-          </div>
-        )}
-
         {/* Si refusé, afficher le motif */}
         {event.statut === "refuse" && event.motif_refus && (
           <div className={styles.modalFooter}>
@@ -312,6 +309,39 @@ function DetailModal({ event, onClose, onValider, onRefuser, processing, formatD
             </div>
           </div>
         )}
+
+        {/* Actions : suppression (tous les statuts) + modération si en attente */}
+        <div className={styles.modalFooter}>
+          <button
+            onClick={() => onSupprimer(event)}
+            className={styles.btnSupprimer}
+            disabled={processing}
+          >
+            <Trash2 size={14} />
+            Supprimer l'événement
+          </button>
+          {event.statut === "en_attente" && (
+            <>
+              <button
+                onClick={() => onRefuser(event)}
+                className={styles.btnRefuser}
+                disabled={processing}
+              >
+                <X size={14} />
+                Refuser
+              </button>
+              <button
+                onClick={() => onValider(event.id)}
+                className={styles.btnValider}
+                disabled={processing}
+              >
+                <Check size={14} />
+                Valider l'événement
+              </button>
+            </>
+          )}
+        </div>
+
       </div>
     </div>
   );
