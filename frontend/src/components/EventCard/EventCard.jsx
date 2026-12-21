@@ -9,9 +9,6 @@ import styles from "./EventCard.module.css";
 import { toggleFavori } from "../../services/favoriService";
 import { useAuth } from "../../context/useAuth";
 
-
-
-// Mapping des catégories vers icônes et couleurs
 const CATEGORY_MAP = {
   musique: { icon: Music, color: "#EC4899" },
   food: { icon: Utensils, color: "#F97316" },
@@ -35,12 +32,10 @@ export default function EventCard({
 }) {
   const [liked, setLiked] = useState(event.is_favori || false);
 
-  // Récupère icône + couleur de la catégorie
   const cat = event.categorie ? CATEGORY_MAP[event.categorie.slug] : null;
   const CatIcon = cat?.icon || Sparkles;
   const catColor = cat?.color || event.categorie?.couleur || "#4F46E5";
 
-  // Format de la date
   const dateObj = event.date_evenement ? new Date(event.date_evenement) : null;
   const dateFormatted = dateObj
     ? dateObj.toLocaleDateString("fr-FR", {
@@ -52,14 +47,11 @@ export default function EventCard({
       })
     : "Date à venir";
 
-  // Format du prix
   const isFree = event.prix_min === 0;
   const priceLabel = isFree ? "Gratuit" : `${event.prix_min} DT`;
 
-  // Gestion du like
   const { isAuthenticated } = useAuth();
 
-  // Gestion du like
   const handleLike = async (e) => {
     e.preventDefault();
     e.stopPropagation();
@@ -69,14 +61,12 @@ export default function EventCard({
     setLiked(!previous);
     try {
       await toggleFavori(event.id, previous);
-      // Si on vient de RETIRER le favori, on prévient le parent
       if (previous && onUnfavorite) onUnfavorite(event.id);
     } catch {
       setLiked(previous);
     }
   };
 
-  // VARIANTE COMPACT — mini-carte (sidebar/recommandations)
   if (variant === "compact") {
     return (
       <Link
@@ -99,7 +89,6 @@ export default function EventCard({
     );
   }
 
-  // VARIANTE HORIZONTAL — carte large
   if (variant === "horizontal") {
     return (
       <Link
@@ -145,7 +134,6 @@ export default function EventCard({
     );
   }
 
-  // VARIANTE DEFAULT — carte verticale (grille standard)
   return (
     <Link to={`/event/${event.id}`} className={styles.card}>
       <Cover event={event} CatIcon={CatIcon} catColor={catColor} liked={liked} onLike={handleLike} showLikeButton={showLikeButton} isFree={isFree} />
@@ -175,7 +163,6 @@ export default function EventCard({
   );
 }
 
-//Cover — image de couverture + badges + like
 function Cover({ event, CatIcon, catColor, liked, onLike, showLikeButton, isFree }) {
   return (
     <div
@@ -194,7 +181,6 @@ function Cover({ event, CatIcon, catColor, liked, onLike, showLikeButton, isFree
         <CatIcon size={48} className={styles.coverIconFallback} strokeWidth={1.2} />
       )}
 
-      {/* Badges (priorité : HOT > BON PLAN > GRATUIT) */}
       {event.hot && (
         <div className={`${styles.badgeTopLeft} ${styles.badgeHot}`}>
           <Flame size={11} fill="white" />
@@ -213,7 +199,6 @@ function Cover({ event, CatIcon, catColor, liked, onLike, showLikeButton, isFree
         </div>
       )}
 
-      {/* Bouton like */}
       {showLikeButton && (
         <button
           onClick={onLike}
@@ -230,7 +215,6 @@ function Cover({ event, CatIcon, catColor, liked, onLike, showLikeButton, isFree
   );
 }
 
-//CategoryBadge — petit badge de catégorie
 function CategoryBadge({ categorie, CatIcon, catColor }) {
   if (!categorie) return null;
   return (
@@ -247,7 +231,6 @@ function CategoryBadge({ categorie, CatIcon, catColor }) {
   );
 }
 
-//PriceDisplay — affichage du prix avec gestion bon plan
 function PriceDisplay({ event, priceLabel }) {
   return (
     <div className={styles.price}>

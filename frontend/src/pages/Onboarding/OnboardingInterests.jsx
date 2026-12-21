@@ -17,22 +17,16 @@ export default function OnboardingInterests() {
 
   const totalSelected = selectedIds.length + customInterets.length;
 
-  // Callback du composant InterestsPicker
   const handleInterestsChange = ({ selectedIds: ids, customInterets: customs }) => {
     setSelectedIds(ids);
     setCustomInterets(customs);
   };
 
-  // Détermine la redirection finale selon le rôle
-  // Détermine la redirection après l'onboarding des intérêts
-// Tous ceux qui ont rempli leurs intérêts vont sur /home pour profiter des recommandations
 const getRedirectPath = () => {
   if (user?.role === "admin") return "/admin";
-  // Utilisateur et "les deux" (client) vont sur /home après avoir choisi leurs intérêts
   return "/home";
 };
 
-  // Valide et envoie les intérêts au backend
   const handleContinue = async () => {
     if (totalSelected < 3) {
       setError("Veuillez sélectionner au moins 3 centres d'intérêt pour de meilleures recommandations.");
@@ -48,10 +42,8 @@ const getRedirectPath = () => {
         custom_interets: customInterets,
       });
 
-      // Met à jour le user dans le context
       updateUser(updatedUser);
 
-      // Redirige vers la home appropriée
       navigate(getRedirectPath());
     } catch (err) {
       console.error("Erreur sauvegarde intérêts :", err);
@@ -60,7 +52,6 @@ const getRedirectPath = () => {
     }
   };
 
-  // Skip : passer cette étape (les intérêts pourront être ajoutés plus tard)
   const handleSkip = () => {
     navigate(getRedirectPath());
   };
@@ -68,7 +59,6 @@ const getRedirectPath = () => {
   return (
     <div className={styles.page}>
       <div className={styles.container}>
-        {/* Header */}
         <div className={styles.header}>
           <span className={styles.greeting}>
             <Sparkles size={12} style={{ display: "inline", marginRight: 4, verticalAlign: "middle" }} />
@@ -82,7 +72,6 @@ const getRedirectPath = () => {
           </p>
         </div>
 
-        {/* Erreur */}
         {error && (
           <div className={styles.errorMsg}>
             <AlertCircle size={14} />
@@ -90,7 +79,6 @@ const getRedirectPath = () => {
           </div>
         )}
 
-        {/* Composant de sélection */}
         <div className={styles.content}>
           <InterestsPicker
             selectedIds={selectedIds}
@@ -99,7 +87,6 @@ const getRedirectPath = () => {
           />
         </div>
 
-        {/* Actions */}
         <div className={styles.actions}>
           <button
             type="button"

@@ -52,8 +52,6 @@
   border-color: var(--color-primary);
 }
 
-/* ===== ONGLETS ===== */
-
 .tabs {
   display: flex;
   align-items: center;
@@ -86,8 +84,6 @@
   font-size: 12.5px;
   color: var(--color-text-muted);
 }
-
-/* ===== LISTE ===== */
 
 .list {
   background: var(--color-surface);
@@ -176,8 +172,6 @@
   color: var(--color-text-muted);
   flex-shrink: 0;
 }
-
-/* ===== ÉTATS ===== */
 
 .empty,
 .loading {

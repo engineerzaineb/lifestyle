@@ -91,7 +91,6 @@
   margin: 0;
   line-height: 1.5;
 }
-/* Cartes cliquables */
 .statCard {
   text-decoration: none;
   cursor: pointer;
@@ -113,8 +112,6 @@
   color: #d97706;
   font-weight: 600;
 }
-
-/* Ligne secondaire */
 .secondaryRow {
   display: flex;
   gap: 12px;
@@ -146,8 +143,6 @@
   font-size: 13px;
   color: var(--color-text-muted, #6b7280);
 }
-
-/* Liste des tâches */
 .welcomeContent {
   flex: 1;
 }

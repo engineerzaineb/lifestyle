@@ -2,7 +2,6 @@ import { useState, useEffect, useRef } from "react";
 import { Calendar, Users, MapPin, Star } from "lucide-react";
 import styles from "./Stats.module.css";
 
-
 export default function Stats({ items }) {
   const defaultItems = [
     { icon: Calendar, value: 12000, suffix: "+", label: "Événements", color: "primary" },
@@ -24,13 +23,11 @@ export default function Stats({ items }) {
   );
 }
 
-
 function StatItem({ item, delay }) {
   const ref = useRef(null);
   const [isVisible, setIsVisible] = useState(false);
   const [displayValue, setDisplayValue] = useState(0);
 
-  //détection de visibilité (Intersection Observer)
   useEffect(() => {
     if (!ref.current) return;
     const observer = new IntersectionObserver(
@@ -46,11 +43,10 @@ function StatItem({ item, delay }) {
     return () => observer.disconnect();
   }, []);
 
-  // Animation count-up
   useEffect(() => {
     if (!isVisible) return;
 
-    const duration = 1500; // 1.5 secondes
+    const duration = 1500;
     const steps = 60;
     const startTime = Date.now() + delay;
     const endValue = item.value;
@@ -62,7 +58,6 @@ function StatItem({ item, delay }) {
       const elapsed = now - startTime;
       const progress = Math.min(elapsed / duration, 1);
 
-      // Easing : ease-out cubique
       const eased = 1 - Math.pow(1 - progress, 3);
       const current = endValue * eased;
 
@@ -77,7 +72,6 @@ function StatItem({ item, delay }) {
     return () => clearInterval(interval);
   }, [isVisible, item.value, delay]);
 
-  // Formattage du chiffre
   const formatValue = (val) => {
     if (item.isDecimal) {
       return val.toFixed(1);
@@ -88,7 +82,6 @@ function StatItem({ item, delay }) {
     return Math.floor(val);
   };
 
-  // Mapping des classes de couleur
   const iconColorClass = {
     primary: styles.iconPrimary,
     pink: styles.iconPink,

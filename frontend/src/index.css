@@ -1,20 +1,9 @@
-/* ============================================================
-   IMPORT FONTES GOOGLE
-   ============================================================ */
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Instrument+Serif:wght@400;400i&display=swap');
-
-/* ============================================================
-   VARIABLES CSS GLOBALES
-   Modifier ICI pour changer les couleurs/fontes de toute l'app
-   ============================================================ */
 :root {
-  /* Couleur principale (indigo) */
   --color-primary: #4F46E5;
   --color-primary-hover: #4338CA;
   --color-primary-light: #EEF2FF;
   --color-primary-accent: #818CF8;
-
-  /* Couleurs d'accent */
   --color-coral: #F97316;
   --color-coral-light: #FFF7ED;
   --color-coral-text: #9A3412;
@@ -22,8 +11,6 @@
   --color-pink-light: #FCE7F3;
   --color-pink-text: #9D174D;
   --color-cyan: #06B6D4;
-
-  /* États */
   --color-success: #16A34A;
   --color-success-light: #DCFCE7;
   --color-success-text: #166534;
@@ -36,8 +23,6 @@
   --color-info: #2563EB;
   --color-info-light: #DBEAFE;
   --color-info-text: #1E40AF;
-
-  /* Backgrounds et textes */
   --color-bg: #FAFAF9;
   --color-surface: #FFFFFF;
   --color-surface-alt: #F8FAFC;
@@ -46,13 +31,9 @@
   --color-text: #0F172A;
   --color-text-muted: #64748B;
   --color-text-subtle: #94A3B8;
-
-  /* Couleurs des rôles utilisateurs */
   --color-role-utilisateur: #4F46E5;
   --color-role-client: #F97316;
   --color-role-admin: #EC4899;
-
-  /* Couleurs des catégories */
   --color-cat-musique: #EC4899;
   --color-cat-food: #F97316;
   --color-cat-spectacle: #A855F7;
@@ -61,44 +42,28 @@
   --color-cat-art: #84CC16;
   --color-cat-bien-etre: #16A34A;
   --color-cat-tech: #0891B2;
-
-  /* Fontes */
   --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-serif: 'Instrument Serif', serif;
-
-  /* Tailles d'écran */
   --breakpoint-sm: 640px;
   --breakpoint-md: 768px;
   --breakpoint-lg: 1024px;
   --breakpoint-xl: 1280px;
-
-  /* Largeurs max */
   --max-width-content: 1280px;
   --max-width-narrow: 800px;
-
-  /* Rayons */
   --radius-sm: 6px;
   --radius-md: 9px;
   --radius-lg: 12px;
   --radius-xl: 16px;
   --radius-full: 999px;
-
-  /* Ombres */
   --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
   --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.08);
   --shadow-lg: 0 14px 32px rgba(15, 23, 42, 0.10);
   --shadow-xl: 0 20px 60px rgba(15, 23, 42, 0.20);
-
-  /* Z-index */
   --z-dropdown: 50;
   --z-sticky: 100;
   --z-modal: 200;
   --z-toast: 300;
 }
-
-/* ============================================================
-   RESET CSS
-   ============================================================ */
 * {
   box-sizing: border-box;
 }
@@ -122,14 +87,10 @@ body {
   -moz-osx-font-smoothing: grayscale;
   line-height: 1.5;
 }
-
-/* Inputs et boutons héritent de la fonte */
 input, textarea, select, button {
   font-family: inherit;
   font-size: inherit;
 }
-
-/* Focus accessible */
 input:focus-visible,
 textarea:focus-visible,
 select:focus-visible,
@@ -137,42 +98,28 @@ button:focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
 }
-
-/* Liens propres par défaut */
 a {
   color: inherit;
   text-decoration: none;
 }
-
-/* Images responsives */
 img, video {
   max-width: 100%;
   height: auto;
   display: block;
 }
-
-/* Listes propres */
 ul, ol {
   list-style: none;
   padding: 0;
   margin: 0;
 }
-
-/* Headings cleaner */
 h1, h2, h3, h4, h5, h6 {
   margin: 0;
   font-weight: 600;
   line-height: 1.2;
 }
-
-/* Paragraphes propres */
 p {
   margin: 0;
 }
-
-/* ============================================================
-   ANIMATIONS GLOBALES (utilisables dans tous les modules CSS)
-   ============================================================ */
 @keyframes fadeIn {
   from { opacity: 0; }
   to { opacity: 1; }
@@ -237,12 +184,6 @@ p {
   0%, 100% { box-shadow: 0 0 20px rgba(79, 70, 229, 0.3); }
   50% { box-shadow: 0 0 40px rgba(236, 72, 153, 0.5); }
 }
-
-/* ============================================================
-   CLASSES UTILITAIRES GLOBALES
-   ============================================================ */
-
-/* Container responsive */
 .container {
   width: 100%;
   max-width: var(--max-width-content);
@@ -253,8 +194,6 @@ p {
 .container-narrow {
   max-width: var(--max-width-narrow);
 }
-
-/* Cacher visuellement (mais accessible aux lecteurs d'écran) */
 .sr-only {
   position: absolute;
   width: 1px;
@@ -266,8 +205,6 @@ p {
   white-space: nowrap;
   border: 0;
 }
-
-/* Texte serif italique (pour les titres avec emphase) */
 .text-serif {
   font-family: var(--font-serif);
 }
@@ -275,10 +212,6 @@ p {
 .text-italic {
   font-style: italic;
 }
-
-/* ============================================================
-   SCROLLBAR PERSONNALISÉE
-   ============================================================ */
 ::-webkit-scrollbar {
   width: 10px;
   height: 10px;
@@ -296,10 +229,6 @@ p {
 ::-webkit-scrollbar-thumb:hover {
   background: var(--color-text-muted);
 }
-
-/* ============================================================
-   SÉLECTION DE TEXTE
-   ============================================================ */
 ::selection {
   background: var(--color-primary-light);
   color: var(--color-primary);

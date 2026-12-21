@@ -22,7 +22,6 @@ export default function BrouillonModal({ brouillon, onClose, onSaved }) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
-  // Pré-remplir si on édite
   useEffect(() => {
     if (brouillon) {
       let date = "";
@@ -51,7 +50,6 @@ export default function BrouillonModal({ brouillon, onClose, onSaved }) {
   };
 
   const handleSave = async () => {
-    // Seul le titre est obligatoire
     if (!form.titre.trim()) {
       setError("Le titre est obligatoire pour identifier votre brouillon");
       return;
@@ -59,14 +57,12 @@ export default function BrouillonModal({ brouillon, onClose, onSaved }) {
 
     setSaving(true);
     try {
-      // On envoie is_draft pour que le backend mette statut=brouillon
       const payload = { titre: form.titre.trim(), is_draft: true };
       if (form.description.trim()) payload.description = form.description.trim();
       if (form.categorie_slug) payload.categorie_slug = form.categorie_slug;
       if (form.lieu.trim()) payload.lieu = form.lieu.trim();
       if (form.ville) payload.ville = form.ville;
 
-      // Combine date + heure si fournis
       if (form.date_evenement) {
         const heure = form.heure_evenement || "00:00";
         payload.date_evenement = `${form.date_evenement}T${heure}:00`;
@@ -95,7 +91,6 @@ export default function BrouillonModal({ brouillon, onClose, onSaved }) {
   return (
     <div className={styles.overlay} onClick={onClose}>
       <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
-        {/* Header */}
         <div className={styles.header}>
           <h2 className={styles.title}>
             {isEdit ? "Modifier le brouillon" : "Nouveau brouillon"}
@@ -105,7 +100,6 @@ export default function BrouillonModal({ brouillon, onClose, onSaved }) {
           </button>
         </div>
 
-        {/* Body scrollable */}
         <div className={styles.body}>
           <p className={styles.hint}>
             💡 Seul le titre est obligatoire. Remplissez le reste à votre rythme — vous pourrez compléter (billets, image) et publier après validation de votre demande.
@@ -113,7 +107,6 @@ export default function BrouillonModal({ brouillon, onClose, onSaved }) {
 
           {error && <div className={styles.errorBox}>{error}</div>}
 
-          {/* Titre */}
           <div className={styles.field}>
             <label className={styles.label}>
               Titre <span className={styles.req}>*</span>
@@ -132,7 +125,6 @@ export default function BrouillonModal({ brouillon, onClose, onSaved }) {
             </div>
           </div>
 
-          {/* Description */}
           <div className={styles.field}>
             <label className={styles.label}>Description</label>
             <textarea
@@ -145,7 +137,6 @@ export default function BrouillonModal({ brouillon, onClose, onSaved }) {
             />
           </div>
 
-          {/* Catégorie */}
           <div className={styles.field}>
             <label className={styles.label}>Catégorie</label>
             <div className={styles.catGrid}>
@@ -163,7 +154,6 @@ export default function BrouillonModal({ brouillon, onClose, onSaved }) {
             </div>
           </div>
 
-          {/* Date + Heure */}
           <div className={styles.row}>
             <div className={styles.field}>
               <label className={styles.label}>Date</label>
@@ -191,7 +181,6 @@ export default function BrouillonModal({ brouillon, onClose, onSaved }) {
             </div>
           </div>
 
-          {/* Lieu + Ville */}
           <div className={styles.row}>
             <div className={styles.field}>
               <label className={styles.label}>Lieu</label>
@@ -225,7 +214,6 @@ export default function BrouillonModal({ brouillon, onClose, onSaved }) {
           </div>
         </div>
 
-        {/* Footer */}
         <div className={styles.footer}>
           <button onClick={onClose} className={styles.cancelBtn} disabled={saving}>
             Annuler

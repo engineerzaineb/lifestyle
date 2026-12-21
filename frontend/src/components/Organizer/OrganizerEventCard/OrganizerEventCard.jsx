@@ -14,14 +14,12 @@ import styles from "./OrganizerEventCard.module.css";
 import ShareMenu from "../../ShareMenu/ShareMenu";
 import { resumeStatut } from "../../../utils/tracabilite";
 
-
 export default function OrganizerEventCard({ event, view = "grid", onAction }) {
   if (view === "list") {
     return <ListVariant event={event} onAction={onAction} />;
   }
   return <GridVariant event={event} onAction={onAction} />;
 }
-
 
 function GridVariant({ event, onAction }) {
   const status = getStatusDisplay(event.statut);
@@ -70,10 +68,8 @@ function GridVariant({ event, onAction }) {
           </div>
         </div>
 
-        {/* Date du dernier changement de statut (publié le, refusé le...) */}
         {resumeStatut(event) && <p className={styles.statutDate}>{resumeStatut(event)}</p>}
 
-        {/* Motif de refus : visible uniquement pour un event refusé */}
         {event.statut === "refuse" && event.motif_refus && (
           <div className={styles.refusBox}>
             <strong>Motif du refus :</strong> {event.motif_refus}
@@ -81,7 +77,6 @@ function GridVariant({ event, onAction }) {
         )}
 
         <div className={styles.footer}>
-          {/* Pas de bouton "Voir" (page publique) pour un event refusé */}
           {actions.includes("view") && event.statut !== "refuse" && (
             <Link to={`/event/${event.id}`} className={`${styles.actionBtn} ${styles.actionBtnPrimary}`}>
               <Eye size={12} />
@@ -111,7 +106,6 @@ function GridVariant({ event, onAction }) {
     </div>
   );
 }
-
 
 function ListVariant({ event, onAction }) {
   const status = getStatusDisplay(event.statut);
@@ -148,10 +142,8 @@ function ListVariant({ event, onAction }) {
           </span>
         </div>
 
-        {/* Date du dernier changement de statut (publié le, refusé le...) */}
         {resumeStatut(event) && <p className={styles.statutDate}>{resumeStatut(event)}</p>}
 
-        {/* Motif de refus : visible uniquement pour un event refusé */}
         {event.statut === "refuse" && event.motif_refus && (
           <div className={styles.refusBox}>
             <strong>Motif du refus :</strong> {event.motif_refus}

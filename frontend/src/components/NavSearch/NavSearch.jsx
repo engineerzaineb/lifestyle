@@ -4,11 +4,6 @@ import { Search } from "lucide-react";
 import { fetchSuggestions } from "../../services/eventService";
 import styles from "./NavSearch.module.css";
 
-// Barre de recherche de la navbar.
-// - affiche des suggestions en direct pendant la frappe (débounce 250 ms)
-// - Entrée ou clic sur la loupe -> va sur /discover?q=... (page Découvrir = résultats)
-// - clic sur une suggestion event -> va direct sur la fiche de l'événement
-// - clic sur une suggestion catégorie -> filtre Découvrir sur cette catégorie
 export default function NavSearch() {
   const navigate = useNavigate();
   const [q, setQ] = useState("");
@@ -16,7 +11,6 @@ export default function NavSearch() {
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
 
-  // Suggestions en direct (débounce pour ne pas spammer l'API)
   useEffect(() => {
     if (q.trim().length < 2) {
       setSugg({ events: [], categories: [] });
@@ -28,12 +22,11 @@ export default function NavSearch() {
           setSugg(data);
           setOpen(true);
         })
-        .catch(() => { /* silencieux */ });
+        .catch(() => { });
     }, 250);
     return () => clearTimeout(t);
   }, [q]);
 
-  // Ferme le panneau si on clique ailleurs
   useEffect(() => {
     function onClickOutside(e) {
       if (ref.current && !ref.current.contains(e.target)) setOpen(false);
@@ -42,7 +35,6 @@ export default function NavSearch() {
     return () => document.removeEventListener("mousedown", onClickOutside);
   }, []);
 
-  // Lance la recherche -> page Découvrir avec le terme
   const lancerRecherche = () => {
     const terme = q.trim();
     if (!terme) return;

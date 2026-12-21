@@ -1,7 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import styles from "./Header.module.css";
 
-
 export default function Header({
   eyebrow,
   title,
@@ -13,7 +12,6 @@ export default function Header({
   const ref = useRef(null);
   const [isVisible, setIsVisible] = useState(false);
 
-  // Animation au scroll : fade-up quand le composant entre dans le viewport
   useEffect(() => {
     if (!ref.current) return;
     const observer = new IntersectionObserver(
@@ -29,7 +27,6 @@ export default function Header({
     return () => observer.disconnect();
   }, []);
 
-  // Mode split : titre + action à droite
   if (action) {
     return (
       <div
@@ -49,7 +46,6 @@ export default function Header({
     );
   }
 
-  // Mode normal (centré ou aligné à gauche)
   const alignClass =
     align === "left" ? styles.alignLeft : styles.alignCenter;
 
@@ -67,7 +63,6 @@ export default function Header({
     </div>
   );
 }
-
 
 function HeaderContent({ eyebrow, title, subtitle, showStar }) {
   return (

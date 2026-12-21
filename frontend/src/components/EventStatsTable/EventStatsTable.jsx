@@ -1,10 +1,6 @@
 import { Download } from "lucide-react";
 import styles from "./EventStatsTable.module.css";
 
-/**
- * Tableau récapitulatif des stats par événement + export CSV.
- * @param {Array} rows - [{ id, titre, statut, vues, inscriptions, capacite, revenue, remplissage, conversion }]
- */
 export default function EventStatsTable({ rows = [] }) {
   const exportCSV = () => {
     const header = [
@@ -22,7 +18,6 @@ export default function EventStatsTable({ rows = [] }) {
       r.conversion,
     ].join(","));
     const csv = [header.join(","), ...lines].join("\n");
-    // BOM pour qu'Excel lise bien les accents
     const blob = new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");

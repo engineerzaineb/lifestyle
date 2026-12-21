@@ -3,7 +3,6 @@ import { Quote, Star, CheckCircle2 } from "lucide-react";
 import Header from "../Header/Header";
 import styles from "./Testimonials.module.css";
 
-
 export default function Testimonials({ showHeader = true, testimonials }) {
   const defaultTestimonials = [
     {
@@ -56,7 +55,6 @@ export default function Testimonials({ showHeader = true, testimonials }) {
   );
 }
 
-
 function TestimonialCard({ testimonial, index }) {
   const ref = useRef(null);
   const [isVisible, setIsVisible] = useState(false);
@@ -76,7 +74,6 @@ function TestimonialCard({ testimonial, index }) {
     return () => observer.disconnect();
   }, []);
 
-  // Initiales depuis le nom
   const initials = testimonial.name
     .split(" ")
     .map((n) => n[0])
@@ -84,7 +81,6 @@ function TestimonialCard({ testimonial, index }) {
     .slice(0, 2)
     .toUpperCase();
 
-  // Mapping classes
   const colorClass = {
     primary: styles.colorPrimary,
     pink: styles.colorPink,
@@ -103,20 +99,16 @@ function TestimonialCard({ testimonial, index }) {
       className={`${styles.card} ${colorClass} ${isVisible ? styles.visible : ""}`}
       style={{ transitionDelay: `${index * 100}ms` }}
     >
-      {/* Gros guillemet décoratif */}
       <Quote size={48} className={styles.quote} />
 
-      {/* Étoiles */}
       <div className={styles.stars}>
         {[...Array(5)].map((_, i) => (
           <Star key={i} size={15} fill="currentColor" />
         ))}
       </div>
 
-      {/* Texte */}
       <p className={styles.text}>"{testimonial.text}"</p>
 
-      {/* Auteur */}
       <div className={styles.author}>
         <div className={`${styles.avatar} ${avatarClass}`}>
           {initials}

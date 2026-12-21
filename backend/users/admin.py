@@ -2,7 +2,6 @@ from django.contrib import admin
 from .models import User, UserLocation, Interet, Pack, Abonnement, JournalActivite
 
 
-# affichage du modèle User dans l'admin
 @admin.register(User)
 class UserAdmin(admin.ModelAdmin):
     list_display = ['email', 'nom', 'prenom', 'role', 'ville', 'has_location', 'created_at']
@@ -35,7 +34,6 @@ class UserAdmin(admin.ModelAdmin):
     readonly_fields = ['created_at', 'last_login']
 
 
-# historique des positions
 @admin.register(UserLocation)
 class UserLocationAdmin(admin.ModelAdmin):
     list_display = ['user', 'latitude', 'longitude', 'source', 'detected_at']
@@ -45,7 +43,6 @@ class UserLocationAdmin(admin.ModelAdmin):
     readonly_fields = ['detected_at']
 
 
-# centres d'intérêt
 @admin.register(Interet)
 class InteretAdmin(admin.ModelAdmin):
     list_display = ['nom', 'categorie', 'slug', 'is_official', 'created_at']
@@ -55,7 +52,6 @@ class InteretAdmin(admin.ModelAdmin):
     ordering = ['-is_official', 'nom']
 
 
-# packs organisateurs
 @admin.register(Pack)
 class PackAdmin(admin.ModelAdmin):
     list_display = ['nom', 'prix', 'duree', 'limite_evenements', 'commission_pct', 'etiquette', 'is_actif', 'ordre']
@@ -64,7 +60,6 @@ class PackAdmin(admin.ModelAdmin):
     ordering = ['ordre', 'prix']
 
 
-# abonnements des organisateurs
 @admin.register(Abonnement)
 class AbonnementAdmin(admin.ModelAdmin):
     list_display = ['organisateur', 'pack', 'statut', 'date_debut', 'date_fin']
@@ -73,7 +68,6 @@ class AbonnementAdmin(admin.ModelAdmin):
     ordering = ['-date_debut']
 
 
-# journal d'activité (lecture seule : une trace ne se modifie pas)
 @admin.register(JournalActivite)
 class JournalActiviteAdmin(admin.ModelAdmin):
     list_display = ['created_at', 'type_cible', 'action', 'cible_nom', 'acteur_nom', 'concerne_nom']

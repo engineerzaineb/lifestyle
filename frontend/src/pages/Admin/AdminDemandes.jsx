@@ -33,7 +33,6 @@ export default function AdminDemandes() {
   const [motifRefus, setMotifRefus] = useState("");
   const [processing, setProcessing] = useState(false);
 
-  // Charge les demandes selon l'onglet actif
   const loadDemandes = (silencieux = false) => {
     if (!silencieux) setLoading(true);
     fetchDemandes(activeTab)
@@ -50,8 +49,6 @@ export default function AdminDemandes() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeTab]);
 
-  // Nouveauté ailleurs (nouvelle demande, décision d'un autre admin…) :
-  // la liste se recharge sans clignoter.
   const versionVue = useRef(version);
   useEffect(() => {
     if (version === versionVue.current) return;
@@ -60,7 +57,6 @@ export default function AdminDemandes() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [version]);
 
-  // Ouvre le détail d'une demande
   const openDetail = async (id) => {
     try {
       const detail = await fetchDemandeDetail(id);
@@ -71,7 +67,6 @@ export default function AdminDemandes() {
     }
   };
 
-  // Valide une demande
   const handleValider = async (id) => {
     setProcessing(true);
     try {
@@ -79,7 +74,7 @@ export default function AdminDemandes() {
       toast.success("Demande validée. L'utilisateur est maintenant organisateur.");
       setSelectedDemande(null);
       loadDemandes();
-      signalerChangement(); // badges, vue d'ensemble et autres listes à jour
+      signalerChangement();
     } catch (err) {
       console.error("Erreur validation:", err);
       toast.error("Erreur lors de la validation");
@@ -88,7 +83,6 @@ export default function AdminDemandes() {
     }
   };
 
-  // Refuse une demande
   const handleRefuser = async () => {
     if (!motifRefus.trim()) {
       toast.warning("Le motif est obligatoire");
@@ -102,7 +96,7 @@ export default function AdminDemandes() {
       setMotifRefus("");
       setSelectedDemande(null);
       loadDemandes();
-      signalerChangement(); // badges, vue d'ensemble et autres listes à jour
+      signalerChangement();
     } catch (err) {
       console.error("Erreur refus:", err);
       toast.error("Erreur lors du refus");
@@ -125,7 +119,6 @@ export default function AdminDemandes() {
         <p className={styles.subtitle}>Gérez les demandes pour devenir organisateur</p>
       </div>
 
-      {/* Onglets */}
       <div className={styles.tabs}>
         {TABS.map((tab) => {
           const Icon = tab.icon;
@@ -142,7 +135,6 @@ export default function AdminDemandes() {
         })}
       </div>
 
-      {/* Liste */}
       {loading ? (
         <div className={styles.loading}>Chargement...</div>
       ) : demandes.length === 0 ? (
@@ -202,7 +194,6 @@ export default function AdminDemandes() {
         </div>
       )}
 
-      {/* Modal de détail */}
       {selectedDemande && (
         <DetailModal
           demande={selectedDemande}
@@ -214,7 +205,6 @@ export default function AdminDemandes() {
         />
       )}
 
-      {/* Modal de refus */}
       {refusModal && (
         <RefusModal
           demande={refusModal}
@@ -229,7 +219,6 @@ export default function AdminDemandes() {
   );
 }
 
-// Modal de détail complet
 function DetailModal({ demande, onClose, onValider, onRefuser, processing, formatDate }) {
   return (
     <div className={styles.modalOverlay} onClick={onClose}>
@@ -277,7 +266,6 @@ function DetailModal({ demande, onClose, onValider, onRefuser, processing, forma
             </div>
           )}
 
-          {/* Brouillons du user */}
           {demande.brouillons?.length > 0 && (
             <div className={styles.detailBrouillons}>
               <p className={styles.detailLabel}>Brouillons d'événements ({demande.brouillons.length})</p>
@@ -291,7 +279,6 @@ function DetailModal({ demande, onClose, onValider, onRefuser, processing, forma
           )}
         </div>
 
-        {/* Actions si en attente */}
         {demande.statut === "en_attente" && (
           <div className={styles.modalFooter}>
             <button
@@ -313,7 +300,6 @@ function DetailModal({ demande, onClose, onValider, onRefuser, processing, forma
           </div>
         )}
 
-        {/* Si refusée, afficher le motif */}
         {demande.statut === "refuse" && demande.motif_refus && (
           <div className={styles.modalFooter}>
             <div className={styles.refusInfo}>
@@ -336,7 +322,6 @@ function DetailRow({ icon: Icon, label, value }) {
   );
 }
 
-// Modal de refus avec motif
 function RefusModal({ demande, motif, onMotifChange, onConfirm, onClose, processing }) {
   return (
     <div className={styles.modalOverlay} onClick={onClose}>

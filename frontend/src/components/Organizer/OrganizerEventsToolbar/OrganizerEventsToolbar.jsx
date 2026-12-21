@@ -2,7 +2,6 @@ import { Search, X, LayoutGrid, List } from "lucide-react";
 import { ORGANIZER_SORT_OPTIONS } from "../../../services/organizerService";
 import styles from "./OrganizerEventsToolbar.module.css";
 
-
 export default function OrganizerEventsToolbar({
   query,
   onQueryChange,
@@ -13,7 +12,6 @@ export default function OrganizerEventsToolbar({
 }) {
   return (
     <div className={styles.toolbar}>
-      {/* Recherche */}
       <div className={styles.searchWrapper}>
         <span className={styles.searchIcon}>
           <Search size={15} />
@@ -37,7 +35,6 @@ export default function OrganizerEventsToolbar({
         )}
       </div>
 
-      {/* Tri + Vue */}
       <div className={styles.controls}>
         <select
           value={sort}

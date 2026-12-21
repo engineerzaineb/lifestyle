@@ -1,16 +1,3 @@
-"""Ajoute de nouveaux événements à venir, chacun avec une image (affiche).
-
-    python manage.py seed_nouveaux_events
-    python manage.py seed_nouveaux_events --completer-images
-    python manage.py seed_nouveaux_events --organisateur moi@exemple.tn --dossier-images C:\\photos
-
-- Les dates sont calculées à partir d'aujourd'hui (de 6 à 45 jours plus tard).
-- L'image est générée aux couleurs de la catégorie, avec une icône (sans texte : l'application
-  affiche déjà le titre par-dessus). Avec --dossier-images, une photo
-  nommée comme l'événement (ex. soiree-jazz-au-vieux-port-de-bizerte.jpg) est utilisée à la place.
-- --completer-images ajoute aussi une affiche aux événements existants qui n'ont pas d'image.
-- Un événement dont le titre existe déjà n'est pas recréé.
-"""
 import io
 import os
 import random
@@ -44,7 +31,6 @@ CATEGORIES = {
     "Famille": ("Users", "#F59E0B"),
 }
 
-# (titre, catégorie, ville, lieu, jours, heure, description, tags, billets, public (enfants, jeunes, adultes))
 EVENTS = [
     ("Concert de musique andalouse : malouf et nouba", "Musique", "Testour", "Dar El Malouf", 8, 19,
      "Une soirée consacrée au malouf, la musique andalouse tunisienne, avec un ensemble de musiciens "
@@ -124,8 +110,6 @@ EVENTS = [
 ]
 
 
-# ----------------------------------------------------------------------------- affiches
-# Image sans texte : l'application affiche déjà le titre et la catégorie par-dessus.
 def _rgb(hexa):
     hexa = hexa.lstrip('#')
     return tuple(int(hexa[i:i + 2], 16) for i in (0, 2, 4))
@@ -136,7 +120,6 @@ def _melange(a, b, t):
 
 
 def _icone(d, categorie, cx, cy, s, c):
-    """Icône simple dessinée au centre (s = demi-taille), couleur c (RGBA)."""
     w = max(6, s // 9)
     if categorie == 'Musique':
         d.ellipse([cx - s * .9, cy + s * .35, cx - s * .25, cy + s * .85], fill=c)
@@ -204,7 +187,7 @@ def _icone(d, categorie, cx, cy, s, c):
         d.ellipse([cx - s * .85, cy - s * .7, cx + s * .05, cy + s * .15], fill=c)
         d.ellipse([cx - s * .05, cy - s * .7, cx + s * .85, cy + s * .15], fill=c)
         d.polygon([(cx - s * .82, cy - s * .12), (cx + s * .82, cy - s * .12), (cx, cy + s * .85)], fill=c)
-    else:  # Famille et autres : ballons
+    else:
         for (dx, dy, r) in ((-.5, -.25, .38), (.05, -.5, .42), (.55, -.2, .36)):
             x0, y0 = cx + s * dx, cy + s * dy
             d.ellipse([x0 - s * r, y0 - s * r * 1.2, x0 + s * r, y0 + s * r * 1.2], fill=c)
@@ -212,7 +195,6 @@ def _icone(d, categorie, cx, cy, s, c):
 
 
 def generer_affiche(titre, categorie, couleur):
-    """Image 1200 x 675 : dégradé aux couleurs de la catégorie, formes décoratives, icône centrale."""
     W, H = 1200, 675
     rnd = random.Random(titre)
     base = _rgb(couleur)
@@ -226,7 +208,7 @@ def generer_affiche(titre, categorie, couleur):
             for k in range(4):
                 if x + k < W:
                     px[x + k, y] = c
-    deco = Image.new('RGBA', (W, H), (255, 255, 255, 0))  # fond blanc transparent : le flou ne noircit pas les bords
+    deco = Image.new('RGBA', (W, H), (255, 255, 255, 0))
     d = ImageDraw.Draw(deco)
     for _ in range(8):
         r = rnd.randint(80, 320)
@@ -238,8 +220,6 @@ def generer_affiche(titre, categorie, couleur):
         d.ellipse([cx - r, cy - r, cx + r, cy + r], outline=(255, 255, 255, 60), width=3)
     deco = deco.filter(ImageFilter.GaussianBlur(1.5))
     img = Image.alpha_composite(img.convert('RGBA'), deco)
-    # icône centrale avec une légère ombre (reste visible quand l'image est recadrée)
-    # dessinée en grand puis réduite : bords lisses
     K = 3
     grand = Image.new('RGBA', (W * K, H * K), (0, 0, 0, 0))
     _icone(ImageDraw.Draw(grand), categorie, W * K // 2, H * K // 2, 120 * K, (255, 255, 255, 225))
@@ -255,7 +235,6 @@ def generer_affiche(titre, categorie, couleur):
 
 
 def image_pour(event, dossier=None):
-    """Photo du dossier si elle existe (nommée comme l'événement), sinon affiche générée."""
     slug = slugify(event.titre)[:80]
     if dossier:
         for ext in ('.jpg', '.jpeg', '.png', '.webp'):
@@ -268,7 +247,6 @@ def image_pour(event, dossier=None):
     return slug + '.jpg', generer_affiche(event.titre, cat.nom if cat else 'Événement', couleur)
 
 
-# ----------------------------------------------------------------------------- commande
 class Command(BaseCommand):
     help = "Ajoute de nouveaux événements à venir, avec une image (affiche) pour chacun."
 
@@ -283,7 +261,6 @@ class Command(BaseCommand):
         if dossier and not os.path.isdir(dossier):
             raise CommandError(f"Dossier introuvable : {dossier}")
 
-        # organisateur : celui demandé, sinon le premier organisateur, sinon un compte de test
         if opts.get('organisateur'):
             orga = User.objects.filter(email__iexact=opts['organisateur']).first()
             if orga is None:

@@ -1,7 +1,3 @@
-/**
- * Données mock enrichies pour les événements
- * Inclut : types_billets, organisateur, places_restantes
- */
 export const mockEvents = [
   {
     id: 1,

@@ -6,8 +6,6 @@ from django.utils.html import escape
 from .models import Event
 
 
-# Robots des réseaux sociaux : ils lisent les balises Open Graph
-# (titre, description, image) pour construire l'aperçu du lien.
 ROBOTS_PARTAGE = (
     'facebookexternalhit', 'facebot', 'meta-externalagent', 'instagram',
     'whatsapp', 'twitterbot', 'telegrambot', 'linkedinbot', 'slackbot',
@@ -24,7 +22,6 @@ def _est_robot(request):
 
 
 def _image_absolue(request, event):
-    """Image de couverture en URL absolue : fichier uploadé, sinon lien collé."""
     if event.image:
         return request.build_absolute_uri(event.image.url)
     return event.image_url or ""
@@ -36,7 +33,6 @@ def _date_fr(dt):
 
 
 def resume_partage(event):
-    """Résumé lisible de l'événement : date, lieu, prix."""
     morceaux = []
     if event.date_evenement:
         morceaux.append(f"📅 {_date_fr(event.date_evenement)}")
@@ -45,18 +41,12 @@ def resume_partage(event):
         morceaux.append(f"📍 {lieu}")
     if event.prix is not None:
         prix = event.prix
-        # 25.00 -> « 25 », 12.50 -> « 12,50 »
         prix_txt = f"{int(prix)}" if prix == int(prix) else f"{prix:.2f}".replace('.', ',')
         morceaux.append("🎟 Gratuit" if prix == 0 else f"🎟 À partir de {prix_txt} DT")
     return " · ".join(morceaux)
 
 
 def share_event(request, pk):
-    """Page de partage d'un événement.
-    - Robots (Facebook, WhatsApp, Instagram, X...) : page HTML avec les balises
-      Open Graph → l'aperçu affiche la photo, le titre, la date et le lieu.
-    - Visiteurs : redirection immédiate vers la page de l'événement."""
-    # Seuls les events publiés et validés sont partageables
     event = get_object_or_404(Event, pk=pk, statut='publie', is_valide=True)
     front_url = f"{settings.FRONTEND_URL}/event/{event.id}"
 

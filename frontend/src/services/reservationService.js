@@ -17,7 +17,6 @@ function normalizeReservation(r) {
     event: r.event ? { ...r.event, cover: r.event.image_url } : r.event,
   };
 }
-// récupere toutes les réservations de l'utilisateur connecté
 export async function fetchMyReservations() {
   if (USE_MOCK) {
     await new Promise((r) => setTimeout(r, 400));
@@ -30,7 +29,6 @@ export async function fetchMyReservations() {
   return list.map(normalizeReservation);
 }
 
-// récupere une réservation par ID
 export async function fetchReservation(id) {
   if (USE_MOCK) {
     await new Promise((r) => setTimeout(r, 300));
@@ -42,9 +40,6 @@ export async function fetchReservation(id) {
   return normalizeReservation(data);
 }
 
-
-
-// onglets de filtrage par période/statut
 export const RESERVATION_TABS = [
   { id: "all", label: "Toutes", filter: null },
   { id: "upcoming", label: "À venir", filter: "upcoming", color: "success" },
@@ -52,7 +47,6 @@ export const RESERVATION_TABS = [
   { id: "cancelled", label: "Annulées", filter: "cancelled", color: "danger" },
 ];
 
-//filtrer les réservations selon l'onglet
 export function filterByReservationTab(reservations, tabId) {
   if (!reservations) return [];
 
@@ -81,7 +75,6 @@ export function filterByReservationTab(reservations, tabId) {
   return reservations;
 }
 
-// compter les réservations par onglet
 export function countByReservationTab(reservations) {
   if (!reservations) return {};
 
@@ -93,9 +86,6 @@ export function countByReservationTab(reservations) {
   };
 }
 
-//statistiques globales
-
-// calculer les stats globales de l'utilisateur
 export function calculateUserStats(reservations) {
   if (!reservations || reservations.length === 0) {
     return {
@@ -106,7 +96,6 @@ export function calculateUserStats(reservations) {
     };
   }
 
-  // Dépenses et billets : seulement les réservations confirmées (payées ou gratuites)
   const active = reservations.filter((r) => r.statut === "confirmee");
   const upcoming = filterByReservationTab(reservations, "upcoming");
 
@@ -123,7 +112,6 @@ export function calculateUserStats(reservations) {
   };
 }
 
-
 export function getReservationStatus(reservation) {
   if (reservation.statut === "annule") return "cancelled";
   if (reservation.statut === "en_attente_paiement") return "pending";
@@ -139,7 +127,6 @@ export function getReservationStatus(reservation) {
   return "upcoming";
 }
 
-/*Label + couleur d'un statut*/
 export function getReservationStatusDisplay(status) {
   const map = {
     upcoming: { label: "À venir", color: "success" },
@@ -151,10 +138,8 @@ export function getReservationStatusDisplay(status) {
   return map[status] || map.upcoming;
 }
 
-
 export function canCancelReservation(reservation) {
   if (reservation.statut === "annule") return false;
-  // Pas encore payée : on peut toujours libérer les places
   if (reservation.statut === "en_attente_paiement") return true;
 
   const now = new Date();
@@ -164,9 +149,6 @@ export function canCancelReservation(reservation) {
   return hoursUntil > 48;
 }
 
-
-
-// Annule une réservation
 export async function cancelReservation(reservationId, reason = "") {
   if (USE_MOCK) {
     await new Promise((r) => setTimeout(r, 500));
@@ -177,7 +159,6 @@ export async function cancelReservation(reservationId, reason = "") {
   return data;
 }
 
-// Télécharge les billets en PDF (un QR code par place) et l'enregistre sur l'appareil
 export async function downloadTickets(reservationId, codeReference = "") {
   const { data } = await api.get(`/reservations/${reservationId}/tickets-pdf/`, {
     responseType: "blob",
@@ -192,8 +173,6 @@ export async function downloadTickets(reservationId, codeReference = "") {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
   return true;
 }
-
-
 
 function getMockReservations() {
   const now = Date.now();

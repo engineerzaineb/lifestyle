@@ -1,4 +1,3 @@
-"""Tests de sécurité : webhook Stripe et accès aux paiements."""
 from decimal import Decimal
 
 from django.core.cache import cache

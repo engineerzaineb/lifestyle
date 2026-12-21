@@ -1,10 +1,9 @@
-// Filtres par défaut
 export function getDefaultFilters() {
   return {
     q: "",
     categorie_slugs: [],
     villes: [],
-    publics: [],          // public cible : "enfants" | "jeunes" | "adultes"
+    publics: [],
     bon_plan: false,
     prix_min: 0,
     prix_max: 500,
@@ -14,18 +13,15 @@ export function getDefaultFilters() {
   };
 }
 
-// Les publics cibles proposés dans les filtres
 export const PUBLIC_OPTIONS = [
   { value: "enfants", label: "Enfants" },
   { value: "jeunes", label: "Jeunes" },
   { value: "adultes", label: "Adultes" },
 ];
 
-// Bornes du slider de prix
 export const PRIX_MIN_DEFAULT = 0;
 export const PRIX_MAX_DEFAULT = 500;
 
-// Options de tri
 export const SORT_OPTIONS = [
   { value: "relevance", label: "Pertinence" },
   { value: "date_asc", label: "Date (plus proche)" },
@@ -35,7 +31,6 @@ export const SORT_OPTIONS = [
   { value: "popular", label: "Plus populaire" },
 ];
 
-// Lit les filtres depuis l'URL 
 export function parseFiltersFromUrl(searchParams) {
   const filters = getDefaultFilters();
 
@@ -76,7 +71,6 @@ export function parseFiltersFromUrl(searchParams) {
   return filters;
 }
 
-// Construit l'URL pour le navigateur (historique partageable)
 export function buildUrlFromFilters(filters, sort) {
   const params = new URLSearchParams();
 
@@ -105,7 +99,6 @@ export function buildUrlFromFilters(filters, sort) {
   return params;
 }
 
-// Transforme les filtres en query params à envoyer au backend
 export function buildApiParamsFromFilters(filters, sort) {
   const params = {};
 
@@ -134,7 +127,6 @@ export function buildApiParamsFromFilters(filters, sort) {
   return params;
 }
 
-// Vérifie s'il y a des filtres actifs
 export function hasActiveFilters(filters) {
   return (
     !!filters.q ||
@@ -150,7 +142,6 @@ export function hasActiveFilters(filters) {
   );
 }
 
-// Compte les filtres actifs (pour le badge)
 export function countActiveFilters(filters) {
   let count = 0;
   if (filters.categorie_slugs?.length) count += filters.categorie_slugs.length;

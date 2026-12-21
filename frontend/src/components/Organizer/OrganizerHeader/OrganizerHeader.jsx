@@ -3,7 +3,6 @@ import { Plus } from "lucide-react";
 import { formatCompactNumber } from "../../../utils/formatters";
 import styles from "./OrganizerHeader.module.css";
 
-
 export default function OrganizerHeader({ stats }) {
   return (
     <header className={styles.header}>

@@ -1,7 +1,6 @@
 import { Search as SearchIcon, ArrowRight, X } from "lucide-react";
 import styles from "./SearchHero.module.css";
 
-
 export default function SearchHero({ query, onQueryChange, onSubmit, resultsCount }) {
   const handleSubmit = (e) => {
     e.preventDefault();

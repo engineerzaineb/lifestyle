@@ -7,7 +7,6 @@ import {
 import { formatDate } from "../../../utils/formatters";
 import styles from "./EventQuickInfo.module.css";
 
-
 export default function EventQuickInfo({ event }) {
   const urgencyMsg = getUrgencyMessage(event);
   const duration = getDurationMinutes(event);

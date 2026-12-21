@@ -16,7 +16,6 @@ const TABS = [
   { value: "en_attente", label: "Propositions", icon: Clock },
 ];
 
-// Palette proposée pour les nouvelles catégories
 const COULEURS = [
   "#4F46E5", "#EC4899", "#F59E0B", "#10B981",
   "#3B82F6", "#8B5CF6", "#EF4444", "#14B8A6",
@@ -32,7 +31,6 @@ export default function AdminCategories() {
   const [loading, setLoading] = useState(true);
   const [processing, setProcessing] = useState(false);
 
-  // null = fermé, {} = création, {id...} = édition
   const [formModal, setFormModal] = useState(null);
   const [form, setForm] = useState(EMPTY_FORM);
   const [formError, setFormError] = useState("");
@@ -51,7 +49,6 @@ export default function AdminCategories() {
     loadCategories();
   }, [loadCategories]);
 
-  // Nouvelle catégorie proposée, décision d'un autre admin… : la liste se recharge
   const { version, signalerChangement } = useSync();
   const versionVue = useRef(version);
   useEffect(() => {
@@ -94,7 +91,7 @@ export default function AdminCategories() {
       }
       setFormModal(null);
       loadCategories();
-      signalerChangement(); // badges et vue d'ensemble à jour
+      signalerChangement();
     } catch (err) {
       console.error("Erreur enregistrement catégorie:", err);
       const data = err.response?.data;
@@ -121,7 +118,7 @@ export default function AdminCategories() {
       await deleteCategorie(cat.id);
       toast.success("Catégorie supprimée");
       loadCategories();
-      signalerChangement(); // badges et vue d'ensemble à jour
+      signalerChangement();
     } catch (err) {
       console.error("Erreur suppression:", err);
       toast.error(err.response?.data?.detail || "Suppression impossible");
@@ -136,7 +133,7 @@ export default function AdminCategories() {
       await validerCategorie(cat.id);
       toast.success(`"${cat.nom}" validée`);
       loadCategories();
-      signalerChangement(); // badges et vue d'ensemble à jour
+      signalerChangement();
     } catch (err) {
       console.error("Erreur validation:", err);
       toast.error("Erreur lors de la validation");
@@ -156,7 +153,7 @@ export default function AdminCategories() {
       const res = await refuserCategorie(cat.id, motif.trim());
       toast.success(res.detail || "Proposition refusée");
       loadCategories();
-      signalerChangement(); // badges et vue d'ensemble à jour
+      signalerChangement();
     } catch (err) {
       console.error("Erreur refus:", err);
       toast.error("Erreur lors du refus");
@@ -187,7 +184,6 @@ export default function AdminCategories() {
         </button>
       </div>
 
-      {/* Onglets */}
       <div className={styles.tabs}>
         {TABS.map((tab) => {
           const Icon = tab.icon;
@@ -206,7 +202,6 @@ export default function AdminCategories() {
         })}
       </div>
 
-      {/* Liste */}
       {loading ? (
         <div className={styles.loading}>Chargement...</div>
       ) : categories.length === 0 ? (
@@ -309,7 +304,6 @@ export default function AdminCategories() {
         </div>
       )}
 
-      {/* Modale création / édition */}
       {formModal && (
         <div className={styles.modalOverlay} onClick={() => setFormModal(null)}>
           <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
@@ -381,7 +375,6 @@ export default function AdminCategories() {
                 </div>
               </div>
 
-              {/* Aperçu */}
               <div className={styles.preview}>
                 <span className={styles.previewLabel}>Aperçu</span>
                 <div className={styles.previewCard}>

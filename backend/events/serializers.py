@@ -15,7 +15,6 @@ def _nom_complet(user):
     return f"{user.prenom} {user.nom}".strip() or user.email
 
 
-# Dates et responsables du cycle de vie d'un événement (lecture seule)
 CHAMPS_TRACABILITE_EVENT = [
     'date_soumission', 'date_validation', 'date_publication', 'date_refus',
     'date_annulation', 'motif_annulation', 'valide_par_nom', 'refuse_par_nom',
@@ -90,14 +89,12 @@ class TypeBilletSerializer(serializers.ModelSerializer):
 
 
 def url_couverture(obj, request):
-    """Image de couverture : le fichier envoyé (adresse complète), sinon le lien externe collé."""
     if obj.image:
         return request.build_absolute_uri(obj.image.url) if request else obj.image.url
     return obj.image_url or None
 
 
 class EventListSerializer(TracabiliteEventMixin, serializers.ModelSerializer):
-    """Pour la liste des événements (vue allégée)."""
     categorie = CategorieSerializer(read_only=True)
     organisateur_nom = serializers.CharField(source='organisateur_nom_complet', read_only=True)
     capacite_totale = serializers.IntegerField(read_only=True)
@@ -108,7 +105,6 @@ class EventListSerializer(TracabiliteEventMixin, serializers.ModelSerializer):
     cover = serializers.SerializerMethodField()
     is_favori = serializers.SerializerMethodField()
 
-    # Stats organisateur
     vues = serializers.SerializerMethodField()
     inscriptions = serializers.SerializerMethodField()
     revenue = serializers.SerializerMethodField()
@@ -126,7 +122,6 @@ class EventListSerializer(TracabiliteEventMixin, serializers.ModelSerializer):
         ] + CHAMPS_TRACABILITE_EVENT
 
     def get_image_url(self, obj):
-        # Priorité au fichier uploadé ; sinon on renvoie le lien externe collé.
         return url_couverture(obj, self.context.get('request'))
 
     def get_cover(self, obj):
@@ -135,11 +130,9 @@ class EventListSerializer(TracabiliteEventMixin, serializers.ModelSerializer):
     def get_vues(self, obj):
         return obj.vues_count
     def get_is_favori(self, obj):
-        """True si l'utilisateur connecté a mis cet événement en favori."""
         request = self.context.get('request')
         if not request or not request.user.is_authenticated:
             return False
-        # favori_ids est injecté par la vue quand elle est dispo (évite N requêtes)
         favori_ids = getattr(request, '_favori_ids', None)
         if favori_ids is not None:
             return obj.id in favori_ids
@@ -149,7 +142,6 @@ class EventListSerializer(TracabiliteEventMixin, serializers.ModelSerializer):
         return obj.inscriptions_count
 
     def get_revenue(self, obj):
-        """Revenue exposé uniquement à l'organisateur ou à l'admin."""
         request = self.context.get('request')
         if not request or not request.user.is_authenticated:
             return None
@@ -159,7 +151,6 @@ class EventListSerializer(TracabiliteEventMixin, serializers.ModelSerializer):
 
 
 class EventDetailSerializer(TracabiliteEventMixin, serializers.ModelSerializer):
-    """Pour la création / détail / mise à jour."""
     categorie = CategorieSerializer(read_only=True)
     tags = TagSerializer(many=True, read_only=True)
     types_billets = TypeBilletSerializer(many=True, read_only=True)
@@ -185,7 +176,6 @@ class EventDetailSerializer(TracabiliteEventMixin, serializers.ModelSerializer):
     cover = serializers.SerializerMethodField()
     prix_min = serializers.DecimalField(max_digits=10, decimal_places=2, read_only=True)
 
-    # Stats organisateur
     vues = serializers.SerializerMethodField()
     inscriptions = serializers.SerializerMethodField()
     revenue = serializers.SerializerMethodField()
@@ -206,8 +196,6 @@ class EventDetailSerializer(TracabiliteEventMixin, serializers.ModelSerializer):
             'vues', 'inscriptions', 'revenue','is_favori',
             'public_enfants', 'public_jeunes', 'public_adultes',
         ] + CHAMPS_TRACABILITE_EVENT
-        # statut en lecture seule : il ne change que par is_draft ou par les actions
-        # dédiées (soumettre, valider, refuser, annuler), jamais directement par l'API.
         read_only_fields = CHAMPS_TRACABILITE_EVENT + [
             'statut', 'capacite', 'prix', 'is_valide', 'motif_refus',
             'created_at', 'updated_at', 'organisateur',
@@ -222,7 +210,6 @@ class EventDetailSerializer(TracabiliteEventMixin, serializers.ModelSerializer):
     def get_vues(self, obj):
         return obj.vues_count
     def get_is_favori(self, obj):
-        """True si l'utilisateur connecté a mis cet événement en favori."""
         request = self.context.get('request')
         if not request or not request.user.is_authenticated:
             return False
@@ -232,7 +219,6 @@ class EventDetailSerializer(TracabiliteEventMixin, serializers.ModelSerializer):
         return obj.inscriptions_count
 
     def get_revenue(self, obj):
-        """Revenue exposé uniquement à l'organisateur ou à l'admin."""
         request = self.context.get('request')
         if not request or not request.user.is_authenticated:
             return None
@@ -414,8 +400,6 @@ class EventDetailSerializer(TracabiliteEventMixin, serializers.ModelSerializer):
         return instance
 
 
-# RÉSERVATIONS
-
 class ReservationItemReadSerializer(serializers.ModelSerializer):
     type_billet_nom = serializers.CharField(source='type_billet.nom', read_only=True)
     sous_total = serializers.DecimalField(max_digits=10, decimal_places=2, read_only=True)
@@ -458,8 +442,6 @@ class ReservationReadSerializer(serializers.ModelSerializer):
         ]
 
     def get_paiement(self, obj):
-        """Dernier paiement en ligne de la réservation (aucun si l'événement est gratuit).
-        `url` permet de reprendre le paiement tant que le délai n'est pas dépassé."""
         paiements = sorted(obj.paiements.all(), key=lambda p: p.created_at, reverse=True)
         if not paiements:
             return None
@@ -486,7 +468,6 @@ class ReservationCreateSerializer(serializers.Serializer):
         except Event.DoesNotExist:
             raise serializers.ValidationError({'event_id': 'Événement introuvable.'})
 
-        # Seul un événement publié ET validé par l'administrateur, et pas encore passé, se réserve
         if event.statut != 'publie' or not event.is_valide:
             raise serializers.ValidationError({'event_id': "Cet événement n'est pas ouvert à la réservation."})
         if event.date_evenement and event.date_evenement < timezone.now():
@@ -530,9 +511,6 @@ class ReservationCreateSerializer(serializers.Serializer):
         with transaction.atomic():
             total_prix = Decimal('0')
 
-            # Verrouille les lignes TypeBillet AVANT toute lecture de stock.
-            # Toute autre réservation sur les mêmes billets devra attendre
-            # la fin de cette transaction (commit inclus) avant de continuer.
             billet_ids = [item['type_billet'] for item in items_data]
             billets = {
                 tb.id: tb
@@ -541,14 +519,12 @@ class ReservationCreateSerializer(serializers.Serializer):
                     .filter(pk__in=billet_ids)
             }
 
-            # Re-vérifie le stock sous verrou, en recalculant les places réservées directement
             for item in items_data:
                 tb = billets.get(item['type_billet'])
                 if tb is None:
                     raise serializers.ValidationError(
                         {'items': [f"Type de billet {item['type_billet']} introuvable."]}
                     )
-                # Places occupées : confirmées + en attente de paiement non expirées
                 reserved = tb.reservation_items.filter(
                     q_places_occupees()
                 ).aggregate(total=Sum('quantite'))['total'] or 0
@@ -559,13 +535,10 @@ class ReservationCreateSerializer(serializers.Serializer):
                     )
                 total_prix += tb.prix * item['quantite']
 
-            #REMISE FIDELITE 
-            # Le palier est calculé sur les réservations confirmées avant celle-ci
             pct = remise_fidelite_pct(user)
             montant_remise = (total_prix * Decimal(pct) / Decimal(100)).quantize(Decimal('0.01'))
             total_paye = total_prix - montant_remise
 
-            # Gratuit : confirmée tout de suite. Payant : places bloquées le temps du paiement.
             payant = total_paye > 0
             reservation = Reservation.objects.create(
                 user=user,
@@ -585,8 +558,6 @@ class ReservationCreateSerializer(serializers.Serializer):
                     prix_unitaire=tb.prix,
                 )
 
-        # Événement gratuit : confirmation immédiate (billets émis, organisateur prévenu).
-        # Événement payant : la confirmation viendra du paiement (webhook Stripe).
         if not payant:
             reservation, _ = confirmer_reservation(reservation)
 

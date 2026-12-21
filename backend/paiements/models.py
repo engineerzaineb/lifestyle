@@ -3,9 +3,6 @@ from django.db import models
 
 
 class Paiement(models.Model):
-    """Un paiement en ligne passé par Stripe : une réservation, ou la souscription
-    d'un organisateur à un pack. L'identifiant Stripe est conservé pour la traçabilité."""
-
     TYPE_CHOICES = (
         ('reservation', 'Réservation'),
         ('pack', 'Pack organisateur'),
@@ -33,7 +30,6 @@ class Paiement(models.Model):
     devise = models.CharField(max_length=3, default='tnd')
     statut = models.CharField(max_length=12, choices=STATUT_CHOICES, default='en_attente')
 
-    # Références Stripe
     stripe_session_id = models.CharField(max_length=255, unique=True, null=True, blank=True)
     stripe_payment_intent = models.CharField(max_length=255, blank=True)
     checkout_url = models.TextField(blank=True)

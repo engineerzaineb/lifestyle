@@ -1,16 +1,11 @@
 import { API_BASE_URL } from "./constants";
 
-// Lien de partage servi par le backend : il contient les balises Open Graph
-// (photo, titre, date, lieu) que Facebook, WhatsApp, Instagram... lisent pour
-// afficher l'aperçu, puis redirige le visiteur vers la page de l'événement.
-// VITE_API_URL peut être relatif (« /api ») : on prend alors l'adresse de la page ouverte.
 const BACKEND_ORIGIN = new URL(API_BASE_URL, window.location.origin).origin;
 
 export function lienPartageEvent(eventId) {
   return `${BACKEND_ORIGIN}/share/event/${eventId}/`;
 }
 
-// Texte détaillé : titre, date, lieu, prix
 export function textePartageEvent(event) {
   const lignes = [event.titre];
   if (event.date_evenement) {

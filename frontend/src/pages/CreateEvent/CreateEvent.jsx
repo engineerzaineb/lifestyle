@@ -18,7 +18,6 @@ import {
 import { useToastContext } from "../../components/iu/Toast/ToastProvider";
 import styles from "./CreateEvent.module.css";
 
-
 export default function CreateEvent() {
   const navigate = useNavigate();
   const toast = useToastContext();
@@ -27,7 +26,6 @@ export default function CreateEvent() {
   const [isLoading, setIsLoading] = useState(false);
   const [errors, setErrors] = useState({});
 
-  // etat du formulaire
   const [form, setForm] = useState({
     titre: "",
     description: "",
@@ -42,18 +40,14 @@ export default function CreateEvent() {
     cover: null,
     coverPreview: "",
     publishMode: "publish",
-    // Public cible (plusieurs possibles) — adultes par défaut
     public_enfants: false,
     public_jeunes: false,
     public_adultes: true,
-    // Proposition d'une nouvelle catégorie (sera validée par un admin)
     nouvelle_categorie_nom: "",
   });
 
-  // Affiche/masque le champ "nouvelle catégorie"
   const [showNouvelleCat, setShowNouvelleCat] = useState(false);
 
-  // helper pour mettre à jour un champ
   const updateField = (field, value) => {
     setForm({ ...form, [field]: value });
     if (errors[field]) {
@@ -61,12 +55,10 @@ export default function CreateEvent() {
     }
   };
 
-  // VALIDATION PAR ÉTAPE
   const validateStep1 = () => {
     const errs = {};
     if (!form.titre.trim()) errs.titre = "Titre requis";
     if (!form.description.trim()) errs.description = "Description requise";
-    // Catégorie requise : soit une existante, soit une nouvelle proposée
     if (!form.categorie_slug && !form.nouvelle_categorie_nom.trim()) {
       errs.categorie_slug = "Catégorie requise";
     }
@@ -80,12 +72,10 @@ export default function CreateEvent() {
   const validateStep2 = () => {
     const errs = {};
 
-    // Capacité totale
     if (!form.capacite_totale || parseInt(form.capacite_totale) < 1) {
       errs.capacite_totale = "Capacité requise (minimum 1)";
     }
 
-    // Validation des billets via le service
     const ticketsValidation = validateTickets(form.types_billets);
     Object.assign(errs, ticketsValidation.errors);
 
@@ -93,7 +83,6 @@ export default function CreateEvent() {
     return Object.keys(errs).length === 0;
   };
 
-  // NAVIGATION
   const handleNext = () => {
     if (step === 1 && !validateStep1()) {
       toast.error("Veuillez remplir tous les champs requis");
@@ -112,7 +101,6 @@ export default function CreateEvent() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  // TAGS
   const [tagInput, setTagInput] = useState("");
 
   const handleTagKeyDown = (e) => {
@@ -132,7 +120,6 @@ export default function CreateEvent() {
     updateField("tags", form.tags.filter((t) => t !== tag));
   };
 
-  // IMAGE
   const handleImageChange = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -151,19 +138,15 @@ export default function CreateEvent() {
     setForm({ ...form, cover: null, coverPreview: "" });
   };
 
-  // SOUMISSION
   const handleSubmit = async () => {
     setIsLoading(true);
     try {
-      // Préparation du payload avec billets formatés 
       const payload = {
         ...form,
         types_billets_data: formatTicketsForAPI(form.types_billets),
         is_draft: form.publishMode === "draft",
       };
 
-      // Nouvelle catégorie proposée : on envoie l'objet attendu par l'API
-      // ({nom, couleur}). Le backend la crée en attente de validation admin.
       if (showNouvelleCat && form.nouvelle_categorie_nom.trim()) {
         payload.nouvelle_categorie = {
           nom: form.nouvelle_categorie_nom.trim(),
@@ -172,7 +155,6 @@ export default function CreateEvent() {
         payload.categorie_slug = "";
       }
 
-      // On enlève les champs UI inutiles pour l'API
       delete payload.types_billets;
       delete payload.coverPreview;
       delete payload.publishMode;
@@ -195,7 +177,6 @@ export default function CreateEvent() {
     }
   };
 
-  // RENDER
   return (
     <div className={styles.page}>
       <div className={styles.container}>
@@ -358,7 +339,6 @@ function Step1Infos({ form, errors, updateField, tagInput, setTagInput, handleTa
           rows={5}
         />
 
-        {/* Catégorie */}
         <div>
           <label style={{ fontSize: 12, fontWeight: 600, marginBottom: 8, display: "block" }}>
             Catégorie <span style={{ color: "var(--color-danger)" }}>*</span>
@@ -370,7 +350,6 @@ function Step1Infos({ form, errors, updateField, tagInput, setTagInput, handleTa
                 type="button"
                 onClick={() => {
                   updateField("categorie_slug", slug);
-                  // on annule une éventuelle proposition en cours
                   setShowNouvelleCat(false);
                   updateField("nouvelle_categorie_nom", "");
                 }}
@@ -380,12 +359,11 @@ function Step1Infos({ form, errors, updateField, tagInput, setTagInput, handleTa
                 {cat.nom}
               </button>
             ))}
-            {/* Bouton : proposer une nouvelle catégorie */}
             <button
               type="button"
               onClick={() => {
                 setShowNouvelleCat(true);
-                updateField("categorie_slug", "");  // on déselectionne les autres
+                updateField("categorie_slug", "");
               }}
               className={`${styles.categoryBtn} ${showNouvelleCat ? styles.selected : ""}`}
             >
@@ -394,7 +372,6 @@ function Step1Infos({ form, errors, updateField, tagInput, setTagInput, handleTa
             </button>
           </div>
 
-          {/* Champ de saisie de la nouvelle catégorie */}
           {showNouvelleCat && (
             <div style={{ marginTop: 10 }}>
               <input
@@ -419,7 +396,6 @@ function Step1Infos({ form, errors, updateField, tagInput, setTagInput, handleTa
           )}
         </div>
 
-        {/* Public cible (plusieurs choix possibles) */}
         <div>
           <label style={{ fontSize: 12, fontWeight: 600, marginBottom: 8, display: "block" }}>
             Public cible <span style={{ color: "var(--color-text-subtle)", fontSize: 11, fontWeight: 400 }}>(un ou plusieurs)</span>
@@ -443,7 +419,6 @@ function Step1Infos({ form, errors, updateField, tagInput, setTagInput, handleTa
           </div>
         </div>
 
-        {/* Tags */}
         <div>
           <label style={{ fontSize: 12, fontWeight: 600, marginBottom: 8, display: "block" }}>
             Tags <span style={{ color: "var(--color-text-subtle)", fontSize: 11, fontWeight: 400 }}>(optionnel · max 8)</span>
@@ -475,7 +450,6 @@ function Step1Infos({ form, errors, updateField, tagInput, setTagInput, handleTa
           </div>
         </div>
 
-        {/* Date + Heure */}
         <div className={styles.formRow}>
           <Input
             label="Date"
@@ -497,7 +471,6 @@ function Step1Infos({ form, errors, updateField, tagInput, setTagInput, handleTa
           />
         </div>
 
-        {/* Lieu + Ville */}
         <div className={styles.formRow}>
           <Input
             label="Lieu"
@@ -538,7 +511,6 @@ function Step1Infos({ form, errors, updateField, tagInput, setTagInput, handleTa
   );
 }
 
-
 function Step2Tickets({ form, errors, updateField }) {
   return (
     <>
@@ -559,7 +531,6 @@ function Step2Tickets({ form, errors, updateField }) {
           min={1}
         />
 
-        {/* Gestion des billets via le composant TicketsManager */}
         <TicketsManager
           tickets={form.types_billets}
           onChange={(tickets) => updateField("types_billets", tickets)}
@@ -580,7 +551,6 @@ function Step3Publish({ form, updateField, handleImageChange, removeImage }) {
       <p className={styles.stepDesc}>Ajoutez une image et publiez votre événement</p>
 
       <div className={styles.formGroup}>
-        {/* Upload image */}
         <div>
           <label style={{ fontSize: 12, fontWeight: 600, marginBottom: 8, display: "block" }}>
             Image de couverture <span style={{ color: "var(--color-text-subtle)", fontSize: 11, fontWeight: 400 }}>(optionnel · max 5 MB)</span>
@@ -614,7 +584,6 @@ function Step3Publish({ form, updateField, handleImageChange, removeImage }) {
           </label>
         </div>
 
-        {/* Preview */}
         <div className={styles.previewCard}>
           <p className={styles.previewLabel}>
             <Eye size={11} style={{ display: "inline", marginRight: 4, verticalAlign: "middle" }} />
@@ -662,7 +631,6 @@ function Step3Publish({ form, updateField, handleImageChange, removeImage }) {
           </div>
         </div>
 
-        {/* Choix publication */}
         <div>
           <label style={{ fontSize: 12, fontWeight: 600, marginBottom: 10, display: "block" }}>
             Que souhaitez-vous faire ? <span style={{ color: "var(--color-danger)" }}>*</span>

@@ -1,6 +1,3 @@
-/* ============================================================
-   FAQ — section questions fréquentes (accordéon)
-   ============================================================ */
 .section {
   padding: 120px 24px;
 }
@@ -9,20 +6,12 @@
   max-width: 800px;
   margin: 0 auto;
 }
-
-/* ============================================================
-   LISTE DES ITEMS
-   ============================================================ */
 .list {
   margin-top: 56px;
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
-
-/* ============================================================
-   ITEM (un accordéon)
-   ============================================================ */
 .item {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
@@ -35,10 +24,6 @@
   border-color: var(--color-primary);
   box-shadow: 0 8px 24px rgba(79, 70, 229, 0.10);
 }
-
-/* ============================================================
-   BOUTON QUESTION
-   ============================================================ */
 .question {
   width: 100%;
   padding: 20px 24px;
@@ -68,10 +53,6 @@
 .item.open .questionText {
   color: var(--color-primary);
 }
-
-/* ============================================================
-   ICÔNE TOGGLE (chevron qui tourne)
-   ============================================================ */
 .toggleIcon {
   width: 32px;
   height: 32px;
@@ -90,10 +71,6 @@
   color: white;
   transform: rotate(180deg);
 }
-
-/* ============================================================
-   RÉPONSE (avec animation slide)
-   ============================================================ */
 .answerWrapper {
   max-height: 0;
   overflow: hidden;
@@ -111,10 +88,6 @@
   line-height: 1.7;
   margin: 0;
 }
-
-/* ============================================================
-   ZONE CONTACT EN BAS
-   ============================================================ */
 .contactCard {
   margin-top: 40px;
   padding: 24px;
@@ -184,10 +157,6 @@
 .contactBtn:hover {
   transform: translateY(-2px);
 }
-
-/* ============================================================
-   RESPONSIVE
-   ============================================================ */
 @media (max-width: 640px) {
   .section {
     padding: 80px 20px;

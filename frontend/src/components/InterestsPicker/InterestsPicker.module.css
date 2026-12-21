@@ -3,15 +3,11 @@
   flex-direction: column;
   gap: 20px;
 }
-
-/* Grille des chips d'intérêts */
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
   gap: 10px;
 }
-
-/* Chip d'intérêt */
 .chip {
   display: flex;
   align-items: center;
@@ -56,8 +52,6 @@
 .chipLabel {
   font-size: 13px;
 }
-
-/* Compteur de sélection */
 .counter {
   display: flex;
   align-items: center;
@@ -76,8 +70,6 @@
   font-weight: 700;
   color: var(--color-primary);
 }
-
-/* Section "Autres" */
 .customSection {
   background: var(--color-surface-alt);
   border-radius: var(--radius-md);
@@ -134,8 +126,6 @@
   opacity: 0.4;
   cursor: not-allowed;
 }
-
-/* Liste des intérêts custom ajoutés */
 .customList {
   display: flex;
   flex-wrap: wrap;
@@ -172,16 +162,12 @@
 .customChipRemove:hover {
   background: rgba(255, 255, 255, 0.35);
 }
-
-/* Loading state */
 .loading {
   text-align: center;
   padding: 40px 20px;
   color: var(--color-text-muted);
   font-size: 13px;
 }
-
-/* Error state */
 .error {
   padding: 12px 14px;
   background: var(--color-danger-light);
@@ -189,8 +175,6 @@
   border-radius: var(--radius-md);
   font-size: 13px;
 }
-
-/* Regroupement des centres d'intérêt par catégorie */
 .groupe {
   margin-bottom: 14px;
 }

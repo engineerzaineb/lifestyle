@@ -1,21 +1,13 @@
-"""Seul endroit qui parle à Stripe. Le reste de l'application n'appelle que ces fonctions.
-
-Les clés viennent du fichier .env (jamais du code ni du frontend) :
-  STRIPE_SECRET_KEY      clé secrète de test (sk_test_...)
-  STRIPE_WEBHOOK_SECRET  clé du webhook (whsec_...), donnée par Stripe CLI ou le tableau de bord
-  STRIPE_DEVISE          tnd par défaut ; eur ou usd possibles avec STRIPE_TAUX_CONVERSION
-"""
 from decimal import Decimal, ROUND_HALF_UP
 
 import stripe
 from django.conf import settings
 
-# Devises à trois décimales (le dinar tunisien compte en millimes)
 DEVISES_3_DECIMALES = {'tnd', 'bhd', 'jod', 'kwd', 'omr'}
 
 
 class PaiementIndisponible(Exception):
-    """Stripe n'est pas configuré ou a refusé la demande : message prêt à afficher."""
+    pass
 
 
 def est_configure():
@@ -36,9 +28,6 @@ def devise():
 
 
 def montant_stripe(montant_dt):
-    """Montant en DT -> plus petite unité de la devise attendue par Stripe.
-    TND : en millimes, arrondi à la dizaine (règle Stripe des devises à 3 décimales).
-    Autre devise : conversion avec STRIPE_TAUX_CONVERSION, puis en centimes."""
     montant_dt = Decimal(str(montant_dt))
     d = devise()
     if d in DEVISES_3_DECIMALES:
@@ -49,7 +38,6 @@ def montant_stripe(montant_dt):
 
 
 def creer_session(paiement, libelle, description, success_url, cancel_url):
-    """Crée une page de paiement Stripe Checkout. Renvoie (session_id, url)."""
     s = _client()
     metadata = {'paiement_id': str(paiement.pk), 'type': paiement.type}
     try:
@@ -82,7 +70,6 @@ def recuperer_session(session_id):
 
 
 def expirer_session(session_id):
-    """Ferme une page de paiement encore ouverte (sans effet si elle est déjà fermée)."""
     try:
         _client().checkout.Session.expire(session_id)
     except stripe.StripeError:
@@ -90,7 +77,6 @@ def expirer_session(session_id):
 
 
 def rembourser(payment_intent):
-    """Rembourse intégralement un paiement. Lève PaiementIndisponible en cas d'échec."""
     try:
         return _client().Refund.create(payment_intent=payment_intent)
     except stripe.StripeError as e:
@@ -98,8 +84,6 @@ def rembourser(payment_intent):
 
 
 def lire_webhook(payload, signature):
-    """Vérifie la signature du webhook et renvoie l'événement Stripe.
-    Lève ValueError (contenu illisible) ou stripe.SignatureVerificationError."""
     secret = getattr(settings, 'STRIPE_WEBHOOK_SECRET', '')
     if not secret:
         raise ValueError("STRIPE_WEBHOOK_SECRET manquant dans le fichier .env.")

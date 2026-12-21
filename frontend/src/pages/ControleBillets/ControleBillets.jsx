@@ -5,11 +5,6 @@ import { consulterBillet, validerBillet } from "../../services/paiementService";
 import { formatDateHeure } from "../../utils/tracabilite";
 import styles from "./ControleBillets.module.css";
 
-/**
- * Contrôle des billets à l'entrée (organisateur de l'événement).
- * Le QR code d'un billet ouvre directement /controle/<code> sur le téléphone de
- * l'organisateur ; on peut aussi taper le code imprimé sous le QR code.
- */
 export default function ControleBillets() {
   const { code: codeUrl } = useParams();
   const navigate = useNavigate();
@@ -19,7 +14,6 @@ export default function ControleBillets() {
   const [chargement, setChargement] = useState(false);
   const [message, setMessage] = useState("");
 
-  // Code présent dans l'adresse (QR code scanné) : on l'affiche tout de suite
   useEffect(() => {
     if (!codeUrl) return;
     let annule = false;
@@ -54,14 +48,13 @@ export default function ControleBillets() {
       setBillet(b);
       setMessage(b.message);
     } catch (err) {
-      if (err.response?.status === 409) setBillet(err.response.data); // déjà utilisé, annulé…
+      if (err.response?.status === 409) setBillet(err.response.data);
       else setErreur(messageErreur(err));
     } finally {
       setChargement(false);
     }
   };
 
-  // `message` n'est rempli qu'après une validation réussie : l'entrée vient d'être accordée
   const ton = !billet ? null : (message || billet.verdict === "valide") ? "valide"
     : billet.verdict === "deja_utilise" ? "attention" : "refus";
   const Icone = ton === "valide" ? CheckCircle2 : ton === "attention" ? AlertTriangle : XCircle;

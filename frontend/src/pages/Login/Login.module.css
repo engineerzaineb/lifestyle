@@ -16,8 +16,6 @@
   padding: 40px;
   box-shadow: 0 10px 40px rgba(15, 23, 42, 0.06);
 }
-
-/* Logo en haut */
 .logoWrapper {
   display: flex;
   justify-content: center;
@@ -38,8 +36,6 @@
   box-shadow: 0 8px 24px rgba(79, 70, 229, 0.3);
   animation: pulse 3s ease-in-out infinite;
 }
-
-/* Titre */
 .title {
   font-size: 28px;
   font-weight: 400;
@@ -65,8 +61,6 @@
   margin: 0 0 28px;
   line-height: 1.5;
 }
-
-/* Formulaire */
 .form {
   display: flex;
   flex-direction: column;
@@ -159,8 +153,6 @@
   margin: 2px 0 0;
   font-weight: 500;
 }
-
-/* Erreur globale */
 .globalError {
   padding: 12px 14px;
   background: var(--color-danger-light);
@@ -170,8 +162,6 @@
   border-left: 3px solid var(--color-danger);
   margin-bottom: 4px;
 }
-
-/* Checkbox "Se souvenir" */
 .remember {
   display: flex;
   align-items: center;
@@ -200,8 +190,6 @@
   border-color: var(--color-primary);
   color: white;
 }
-
-/* Bouton de connexion */
 .btnSubmit {
   padding: 12px 20px;
   background: linear-gradient(135deg, var(--color-primary), var(--color-pink));
@@ -239,8 +227,6 @@
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }
-
-/* Séparateur OU */
 .divider {
   display: flex;
   align-items: center;
@@ -259,8 +245,6 @@
   height: 1px;
   background: var(--color-border);
 }
-
-/* Boutons OAuth (placeholder pour plus tard) */
 .oauthGrid {
   display: grid;
   grid-template-columns: 1fr;
@@ -294,8 +278,6 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
-
-/* Lien vers inscription */
 .registerLink {
   text-align: center;
   margin-top: 24px;

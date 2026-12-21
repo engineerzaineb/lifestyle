@@ -3,18 +3,6 @@ import { VILLES_TUNISIE } from "../../utils/constants";
 import { useVilleDepuisPosition } from "../../hooks/useVilleDepuisPosition";
 import styles from "./VilleSelector.module.css";
 
-/**
- * VilleSelector — choix de la ville dans la liste, ou bouton facultatif
- * « Utiliser ma position » qui sélectionne la ville la plus proche.
- * La position n'est demandée qu'au clic sur ce bouton.
- *
- * Props :
- *  - value     : ville actuelle ("" si aucune)
- *  - onChange  : (ville, position|null) => void   position = { ville, distance, latitude, longitude }
- *  - onErreur  : (message) => void                 position refusée, hors Tunisie…
- *  - label     : texte affiché avant la liste
- *  - disabled  : pendant un enregistrement
- */
 export default function VilleSelector({
   value = "", onChange, onErreur, label = "Votre ville", disabled = false,
 }) {

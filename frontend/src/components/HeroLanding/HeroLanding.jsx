@@ -3,7 +3,6 @@ import { useNavigate } from "react-router-dom";
 import { Search, MapPin, ArrowRight, Sparkles, Flame} from "lucide-react";
 import styles from "./HeroLanding.module.css";
 
-
 export default function HeroLanding() {
   const [searchQuery, setSearchQuery] = useState("");
   const [city, setCity] = useState("Tunis");
@@ -23,13 +22,11 @@ export default function HeroLanding() {
 
   return (
     <section className={styles.hero}>
-      {/* Blobs animés en arrière-plan (4 blobs pour plus de profondeur) */}
       <div className={styles.blob1} />
       <div className={styles.blob2} />
       <div className={styles.blob3} />
       <div className={styles.blob4} />
 
-      {/* Emojis flottants (6 emojis répartis) */}
       <div className={`${styles.emoji} ${styles.emoji1}`}>🎷</div>
       <div className={`${styles.emoji} ${styles.emoji2}`}>🎭</div>
       <div className={`${styles.emoji} ${styles.emoji3}`}>🍷</div>
@@ -38,7 +35,6 @@ export default function HeroLanding() {
       <div className={`${styles.emoji} ${styles.emoji6}`}>🎵</div>
 
       <div className={styles.inner}>
-        {/* Badge */}
         <div className={styles.badge}>
           <span className={styles.badgeDot} />
           <span className={styles.badgeIcon}>
@@ -47,20 +43,17 @@ export default function HeroLanding() {
           <span>Plus de 12 000 événements en Tunisie</span>
         </div>
 
-        {/* Titre */}
         <h1 className={styles.title}>
           Vivez ce qui vous fait
           <br />
           <em className={styles.titleHighlight}>vraiment vibrer</em>
         </h1>
 
-        {/* Sous-titre */}
         <p className={styles.subtitle}>
           Concerts, restos, festivals, ateliers… Découvrez les meilleurs bons plans
           près de chez vous, sélectionnés pour vous par notre IA.
         </p>
 
-        {/* Barre de recherche */}
         <form onSubmit={handleSearch} className={styles.searchBar}>
           <div className={styles.searchInputWrapper}>
             <Search size={16} color="var(--color-text-muted)" />
@@ -98,7 +91,6 @@ export default function HeroLanding() {
           </button>
         </form>
 
-        {/* Tags tendance */}
         <div className={styles.trends}>
           <span className={styles.trendsLabel}>
             <Flame size={12} color="var(--color-coral)" />

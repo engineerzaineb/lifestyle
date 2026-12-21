@@ -3,10 +3,6 @@ import styles from "./EventTimeline.module.css";
 
 const TON = { validation: "succes", publication: "succes", refus: "danger", annulation: "danger" };
 
-/**
- * Frise des étapes datées d'un événement : création, soumission,
- * acceptation (par qui), publication, refus (par qui, motif), annulation.
- */
 export default function EventTimeline({ event }) {
   const etapes = etapesEvent(event);
   if (!etapes.length) return null;

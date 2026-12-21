@@ -4,7 +4,6 @@ from users.models import User
 
 
 class Categorie(models.Model):
-    """Catégorie d'événement (Musique, Food, Sport, etc.)"""
     nom = models.CharField(max_length=50, unique=True)
     slug = models.SlugField(max_length=50, unique=True, blank=True)
     icone = models.CharField(
@@ -29,7 +28,6 @@ class Categorie(models.Model):
         default=True,
         help_text="False si proposée par un organisateur en attente de validation admin"
     )
-    # Traçabilité de la modération
     date_validation = models.DateTimeField(null=True, blank=True)
     validee_par = models.ForeignKey(
         User, on_delete=models.SET_NULL, null=True, blank=True,
@@ -54,7 +52,6 @@ class Categorie(models.Model):
 
 
 class Tag(models.Model):
-    """Tags libres pour aider la recherche et la recommandation IA"""
     nom = models.CharField(max_length=30, unique=True)
     slug = models.SlugField(max_length=30, unique=True, blank=True)
 
@@ -71,8 +68,6 @@ class Tag(models.Model):
 
 
 def q_places_occupees(prefixe='reservation__'):
-    """Filtre des réservations qui occupent des places : confirmées, ou en attente
-    de paiement dont le délai n'est pas encore dépassé."""
     from django.db.models import Q
     from django.utils import timezone
     return Q(**{f'{prefixe}statut': 'confirmee'}) | Q(**{
@@ -91,7 +86,6 @@ class Event(models.Model):
 )
 
     titre = models.CharField(max_length=200)
-    # Pour permettre les brouillons incomplets
     description = models.TextField(blank=True)
     date_evenement = models.DateTimeField(null=True, blank=True)
     lieu = models.CharField(max_length=200, blank=True)
@@ -115,11 +109,9 @@ class Event(models.Model):
             total=Sum('total_prix')
         )['total'] or 0
 
-    # Coordonnées GPS pour les recommandations par distance
     latitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
     longitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
     
-    # Capacité et prix calculés depuis les types de billets 
     capacite = models.PositiveIntegerField(
         null=True, 
         blank=True, 
@@ -139,7 +131,6 @@ class Event(models.Model):
         default='brouillon'
     )
 
-    # Catégorisation
     categorie = models.ForeignKey(
         Categorie,
         on_delete=models.SET_NULL,
@@ -153,7 +144,6 @@ class Event(models.Model):
         related_name='evenements'
     )
 
-    # Relations utilisateurs
     organisateur = models.ForeignKey(
         User,
         on_delete=models.SET_NULL,
@@ -176,7 +166,6 @@ class Event(models.Model):
         help_text="Motif de refus (si applicable)"
     )
 
-    # Traçabilité du cycle de vie
     date_soumission = models.DateTimeField(null=True, blank=True, help_text="Envoi à la validation")
     date_validation = models.DateTimeField(null=True, blank=True, help_text="Acceptation par un admin")
     date_publication = models.DateTimeField(null=True, blank=True, help_text="Première mise en ligne")
@@ -189,12 +178,8 @@ class Event(models.Model):
     motif_annulation = models.TextField(blank=True)
 
     image = models.ImageField(upload_to='events/', blank=True)
-    # Lien direct vers une image hébergée ailleurs (alternative à l'upload).
-    # L'organisateur peut coller une URL au lieu d'uploader un fichier.
     image_url = models.URLField(blank=True, help_text="Lien externe vers l'image de couverture")
 
-    # Public cible : un event peut viser plusieurs publics à la fois.
-    # (ex. un atelier famille = enfants + jeunes + adultes)
     public_enfants = models.BooleanField(default=False, help_text="Adapté aux enfants")
     public_jeunes = models.BooleanField(default=False, help_text="Adapté aux jeunes")
     public_adultes = models.BooleanField(default=True, help_text="Adapté aux adultes")
@@ -218,17 +203,14 @@ class Event(models.Model):
 
     @property
     def capacite_totale(self):
-        """Somme des capacités de tous les types de billets."""
         return sum(tb.capacite for tb in self.types_billets.all())
     
     @property
     def places_restantes(self):
-        """Somme des places restantes sur tous les types de billets."""
         return sum(tb.places_restantes for tb in self.types_billets.all())
 
     @property
     def prix_min(self):
-        """Prix le plus bas parmi les types de billets."""
         types = self.types_billets.all()
         if not types.exists():
             return None
@@ -236,18 +218,15 @@ class Event(models.Model):
 
     @property
     def has_bon_plan(self):
-        """True s'il y a au moins un type de billet en bon plan."""
         return self.types_billets.filter(is_bon_plan=True).exists()
 
     @property
     def reduction_max(self):
-        """Pourcentage de réduction le plus élevé parmi les billets bon plan."""
         billets = self.types_billets.filter(is_bon_plan=True)
         reductions = [tb.pourcentage_reduction for tb in billets if tb.pourcentage_reduction]
         return max(reductions) if reductions else None
 
     def update_capacite_et_prix(self):
-        """Met à jour capacite et prix depuis les types de billets."""
         if self.types_billets.exists():
             self.capacite = self.capacite_totale
             self.prix = self.prix_min
@@ -258,10 +237,6 @@ class Event(models.Model):
 
 
 class TypeBillet(models.Model):
-    """
-    Type de billet associé à un événement (Standard, VIP, Early Bird, etc.)
-    Chaque type a sa propre capacité et son propre prix.
-    """
     event = models.ForeignKey(
         Event,
         on_delete=models.CASCADE,
@@ -278,7 +253,6 @@ class TypeBillet(models.Model):
     )
     prix = models.DecimalField(max_digits=10, decimal_places=2)
     
-    # Bon plan (par billet)
     is_bon_plan = models.BooleanField(default=False)
     prix_original = models.DecimalField(
         max_digits=10,
@@ -308,7 +282,6 @@ class TypeBillet(models.Model):
         ordering = ['ordre', 'prix']
 
     def save(self, *args, **kwargs):
-        # Calcul automatique du pourcentage de réduction
         if self.is_bon_plan and self.prix_original and self.prix:
             if self.prix_original > self.prix:
                 reduction = ((self.prix_original - self.prix) / self.prix_original) * 100
@@ -320,7 +293,6 @@ class TypeBillet(models.Model):
         
         super().save(*args, **kwargs)
         
-        # Mise à jour de l'événement 
         if self.event_id:
             self.event.update_capacite_et_prix()
 
@@ -334,16 +306,12 @@ class TypeBillet(models.Model):
 
     @property
     def places_restantes(self):
-        """Places encore dispo = capacite - places occupées : réservations confirmées
-        et réservations en attente de paiement dont le délai n'est pas dépassé."""
         from django.db.models import Sum
         reserved = self.reservation_items.filter(
             q_places_occupees()
         ).aggregate(total=Sum('quantite'))['total'] or 0
         return max(0, self.capacite - reserved)
-# TRACKING DES VUES 
 class EventView(models.Model):
-    """Une vue d'un événement (pour stats organisateur)."""
     event = models.ForeignKey(Event, on_delete=models.CASCADE, related_name='views')
     user = models.ForeignKey(
         User, null=True, blank=True,
@@ -363,7 +331,6 @@ class EventView(models.Model):
         return f"View {self.event.titre} @ {self.viewed_at:%Y-%m-%d %H:%M}"
 
 
-# RÉSERVATIONS 
 class Reservation(models.Model):
     STATUT_CHOICES = (
         ('en_attente_paiement', 'En attente de paiement'),
@@ -379,11 +346,8 @@ class Reservation(models.Model):
     date_reservation = models.DateTimeField(auto_now_add=True)
     date_annulation = models.DateTimeField(null=True, blank=True)
     motif_annulation = models.TextField(blank=True)
-    # Fidélité : trace de la remise appliquée au moment de la réservation
     remise_fidelite_pct = models.PositiveIntegerField(default=0)
     montant_remise_fidelite = models.DecimalField(max_digits=8, decimal_places=2, default=0)
-    # Réservation payante : les places sont bloquées jusqu'à cette date. Passé ce
-    # délai sans paiement, elles redeviennent disponibles et la réservation est annulée.
     expire_le = models.DateTimeField(null=True, blank=True)
     date_confirmation = models.DateTimeField(null=True, blank=True)
 
@@ -391,7 +355,6 @@ class Reservation(models.Model):
         ordering = ['-date_reservation']
 
     def save(self, *args, **kwargs):
-        # Génère la référence unique une fois qu'on a un ID
         if not self.code_reference:
             super().save(*args, **kwargs)
             self.code_reference = f"RSV-{self.id:08d}"
@@ -408,7 +371,6 @@ class Reservation(models.Model):
 
 
 class ReservationItem(models.Model):
-    """Ligne de réservation : X billets d'un type donné."""
     reservation = models.ForeignKey(Reservation, on_delete=models.CASCADE, related_name='items')
     type_billet = models.ForeignKey('TypeBillet', on_delete=models.PROTECT, related_name='reservation_items')
     quantite = models.PositiveIntegerField()
@@ -423,8 +385,6 @@ class ReservationItem(models.Model):
 
 
 class Billet(models.Model):
-    """Un billet = une place. Émis quand la réservation est confirmée
-    (après paiement, ou tout de suite si l'événement est gratuit)."""
     STATUT_CHOICES = (
         ('valide', 'Valide'),
         ('utilise', 'Utilisé'),
@@ -433,7 +393,6 @@ class Billet(models.Model):
 
     reservation = models.ForeignKey(Reservation, on_delete=models.CASCADE, related_name='billets')
     type_billet = models.ForeignKey('TypeBillet', on_delete=models.PROTECT, related_name='billets')
-    # Code aléatoire non devinable : c'est lui que contient le QR code
     code = models.CharField(max_length=20, unique=True)
     statut = models.CharField(max_length=10, choices=STATUT_CHOICES, default='valide')
     utilise_le = models.DateTimeField(null=True, blank=True)
@@ -449,30 +408,22 @@ class Billet(models.Model):
         return f"{self.code} — {self.type_billet.nom} ({self.statut})"
 
 
-# FAVORIS 
 class Favori(models.Model):
-    """Un favori = un lien entre un utilisateur et un événement."""
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='favoris')
     event = models.ForeignKey(Event, on_delete=models.CASCADE, related_name='favoris')
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        # Un même user ne peut pas mettre deux fois le même event en favori
         unique_together = ('user', 'event')
         ordering = ['-created_at']
 
     def __str__(self):
         return f"{self.user.email} ♥ {self.event.titre}"
     
-# NOTIFICATIONS
 class Notification(models.Model):
-    """Une notification destinée à un utilisateur (affichée via la cloche)."""
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='notifications')
     titre = models.CharField(max_length=200)
-    lien = models.CharField(max_length=200, blank=True)   # ex: /event/33
-    # vue : la cloche a été ouverte (le badge disparaît)
-    # lue : l'utilisateur a cliqué sur cette notification
-    # Rien n'est jamais supprimé : l'historique reste consultable.
+    lien = models.CharField(max_length=200, blank=True)
     vue = models.BooleanField(default=False)
     lue = models.BooleanField(default=False)
     lue_at = models.DateTimeField(null=True, blank=True)
@@ -489,24 +440,17 @@ class Notification(models.Model):
 
 
 def notifier(user, titre, lien=""):
-    """Fonction utilitaire : crée une notification pour un utilisateur.
-    Appelable depuis n'importe où (annulation, validation, offres...)."""
     return Notification.objects.create(user=user, titre=titre, lien=lien)
 
 
 def notifier_admins(titre, lien=""):
-    """Crée une notification pour TOUS les administrateurs.
-    Utilisé pour prévenir l'équipe admin (nouvelle demande, nouvel event...)."""
     admins = User.objects.filter(role='admin')
     objs = [Notification(user=a, titre=titre, lien=lien) for a in admins]
     Notification.objects.bulk_create(objs)
     return len(objs)
 
 
-# HISTORIQUE DE RECHERCHE
 class SearchHistory(models.Model):
-    """Une recherche texte faite par un utilisateur connecté.
-    Sert à personnaliser les recommandations (ex: termes récurrents)."""
     user = models.ForeignKey(
         User, on_delete=models.CASCADE, related_name='search_history',
     )

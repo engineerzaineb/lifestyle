@@ -21,8 +21,6 @@ import styles from "./HomeUser.module.css";
 export default function HomeUser() {
   const { user } = useAuth();
   const toast = useToastContext();
-  // Ville choisie dans la liste, ou ville la plus proche via « Utiliser ma position ».
-  // Toutes les sections se rechargent quand elle change (dépendance user?.ville).
   const { changerVille, enregistrement } = useChangerVille();
   const [recommendations, setRecommendations] = useState([]);
   const [nearbyEvents, setNearbyEvents] = useState([]);
@@ -32,7 +30,6 @@ export default function HomeUser() {
   const [soonEvents, setSoonEvents] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  // Chargement parallèle de toutes les sections
   useEffect(() => {
     let cancelled = false;
 
@@ -73,7 +70,6 @@ export default function HomeUser() {
 
   return (
     <div className={styles.page}>
-      {/* HERO PERSONNALISÉ */}
       <HeroPersonalized
         user={user}
         subtitle={user?.ville ? undefined : "Choisissez votre ville pour voir aussi les événements près de chez vous."}
@@ -87,7 +83,6 @@ export default function HomeUser() {
         />
       </HeroPersonalized>
 
-      {/* 1. POUR VOUS (intérêts) */}
       <section className={styles.section}>
         <div className={styles.sectionContainer}>
           <div className={styles.aiBanner}>
@@ -124,7 +119,6 @@ export default function HomeUser() {
         </div>
       </section>
 
-      {/* 2. À DÉCOUVRIR (exploration hors zone de confort) */}
       {discoveries.length > 0 && (
         <section className={`${styles.section} ${styles.sectionAlt}`}>
           <div className={styles.sectionContainer}>
@@ -148,7 +142,6 @@ export default function HomeUser() {
         </section>
       )}
 
-      {/* 3. PRÈS DE CHEZ VOUS (ville choisie par l'utilisateur) */}
       {user?.ville && (nearbyEvents.length > 0 || !loading) && (
         <section className={styles.section}>
           <div className={styles.sectionContainer}>
@@ -182,7 +175,6 @@ export default function HomeUser() {
         </section>
       )}
 
-      {/* 4. POPULAIRES */}
       {popularEvents.length > 0 && (
         <section className={`${styles.section} ${styles.sectionAlt}`}>
           <div className={styles.sectionContainer}>
@@ -206,7 +198,6 @@ export default function HomeUser() {
         </section>
       )}
 
-      {/* 5. BONS PLANS */}
       <section className={styles.section}>
         <div className={styles.sectionContainer}>
           <div className={styles.sectionHeader}>
@@ -234,7 +225,6 @@ export default function HomeUser() {
         </div>
       </section>
 
-      {/* 6. BIENTÔT (urgence) */}
       {soonEvents.length > 0 && (
         <section className={`${styles.section} ${styles.sectionAlt}`}>
           <div className={styles.sectionContainer}>
@@ -258,10 +248,8 @@ export default function HomeUser() {
         </section>
       )}
 
-      {/* 7. CATÉGORIES (existant) */}
       <CategoriesGrid />
 
-      {/* CTA FINAL */}
       <CTAFinal
         title={
           <>

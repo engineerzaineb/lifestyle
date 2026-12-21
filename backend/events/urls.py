@@ -14,7 +14,6 @@ router.register(r'notifications', NotificationViewSet, basename='notification')
 urlpatterns = [
     path('', include(router.urls)),
     path('fidelite/me/', FideliteView.as_view(), name='fidelite-me'),
-    # Contrôle des billets à l'entrée
     path('billets/<str:code>/', BilletDetailView.as_view(), name='billet-detail'),
     path('billets/<str:code>/valider/', ValiderBilletView.as_view(), name='billet-valider'),
 ]

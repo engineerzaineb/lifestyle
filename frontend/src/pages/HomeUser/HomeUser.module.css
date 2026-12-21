@@ -1,12 +1,7 @@
-/* ============================================================
-   HomeUser — page d'accueil utilisateur connecté
-   ============================================================ */
 .page {
   min-height: 100vh;
   background: var(--color-bg);
 }
-
-/* Sections */
 .section {
   padding: 60px 24px;
 }
@@ -80,10 +75,6 @@
   color: white;
   border-color: var(--color-text);
 }
-
-/* ============================================================
-   BANNIÈRE IA (recommandations)
-   ============================================================ */
 .aiBanner {
   background: linear-gradient(
     135deg,
@@ -130,7 +121,6 @@
   .aiBanner { padding: 12px 14px; }
   .aiBannerText { font-size: 12px; }
 }
-/* Ville choisie mais aucun événement à venir */
 .villeVide {
   padding: 24px;
   border: 1px dashed var(--color-border);

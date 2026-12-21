@@ -1,7 +1,6 @@
 import { RESERVATION_TABS } from "../../../services/reservationService";
 import styles from "./ReservationsTabs.module.css";
 
-
 export default function ReservationsTabs({ currentTab, counts = {}, onChange }) {
   return (
     <div className={styles.tabs}>

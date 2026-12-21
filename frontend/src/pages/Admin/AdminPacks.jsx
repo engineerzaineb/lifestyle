@@ -24,13 +24,10 @@ export default function AdminPacks() {
   const [loading, setLoading] = useState(true);
   const [processing, setProcessing] = useState(false);
 
-  // Ref sur toast : évite que sa nouvelle identité à chaque rendu
-  // ne relance le chargement en boucle.
   const toastRef = useRef(toast);
   useEffect(() => { toastRef.current = toast; }, [toast]);
 
   const loadPacks = useCallback(() => {
-    // Le backend renvoie tous les packs : on filtre actifs / archivés ici
     fetchAdminPacks()
       .then((data) =>
         setPacks(data.filter((p) => String(p.is_actif) === activeTab))
@@ -100,7 +97,6 @@ export default function AdminPacks() {
         </Link>
       </div>
 
-      {/* Onglets */}
       <div className={styles.tabs}>
         {TABS.map((tab) => {
           const Icon = tab.icon;
@@ -119,7 +115,6 @@ export default function AdminPacks() {
         })}
       </div>
 
-      {/* Liste */}
       {loading ? (
         <div className={styles.loading}>Chargement...</div>
       ) : packs.length === 0 ? (

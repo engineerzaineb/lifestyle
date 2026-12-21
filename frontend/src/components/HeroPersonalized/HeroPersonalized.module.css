@@ -1,6 +1,3 @@
-/* ============================================================
-   HeroPersonalized — hero pour utilisateur connecté
-   ============================================================ */
 .hero {
   position: relative;
   padding: 60px 24px 60px;
@@ -18,10 +15,6 @@
   position: relative;
   z-index: 2;
 }
-
-/* ============================================================
-   BLOBS EN ARRIÈRE-PLAN
-   ============================================================ */
 .blob1, .blob2 {
   position: absolute;
   border-radius: 50%;
@@ -47,10 +40,6 @@
   background: radial-gradient(circle, rgba(79, 70, 229, 0.20), transparent 70%);
   animation: blob 14s ease-in-out 2s infinite;
 }
-
-/* ============================================================
-   SALUTATION
-   ============================================================ */
 .greeting {
   display: flex;
   align-items: center;
@@ -130,11 +119,6 @@
   line-height: 1.5;
   animation: fadeUp 0.7s ease-out 0.1s both;
 }
-
-/* ============================================================
-   BARRE DE RECHERCHE COMPACTE
-   ============================================================ */
-/* Zone libre sous la recherche (choix de la ville sur l'accueil) */
 .extra {
   margin-top: 16px;
   margin-bottom: 10px;
@@ -194,10 +178,6 @@
 .searchBtn:hover {
   transform: scale(1.03);
 }
-
-/* ============================================================
-   QUICK ACTIONS (raccourcis rapides)
-   ============================================================ */
 .quickActions {
   display: flex;
   flex-wrap: wrap;
@@ -235,10 +215,6 @@
   border-color: var(--color-text);
   transform: translateY(-1px);
 }
-
-/* ============================================================
-   RESPONSIVE
-   ============================================================ */
 @media (max-width: 640px) {
   .hero {
     padding: 40px 20px 50px;

@@ -31,7 +31,6 @@ export default function Search() {
 
   const debouncedFilters = useDebounce(filters, 200);
 
-  // Chargement des événements
   useEffect(() => {
     let cancelled = false;
 
@@ -40,14 +39,12 @@ export default function Search() {
       try {
         let data;
 
-        // Mode recommandations : aucun filtre ET tri = relevance ET user connecté
         const noFiltersNoSort = !hasActiveFilters(debouncedFilters) && sort === "relevance";
 
         if (noFiltersNoSort && isAuthenticated) {
           data = await fetchRecommendations();
           if (!cancelled) setIsPersonalized(true);
         } else {
-          // Mode recherche : respecte les filtres et le tri du user
           const params = buildApiParamsFromFilters(debouncedFilters, sort);
           data = await fetchEvents(params);
           if (!cancelled) setIsPersonalized(false);
@@ -70,7 +67,6 @@ export default function Search() {
     };
   }, [debouncedFilters, sort, isAuthenticated]);
 
-  // Synchronise les filtres avec l'URL
   useEffect(() => {
     const params = buildUrlFromFilters(debouncedFilters, sort);
     setSearchParams(params, { replace: true });

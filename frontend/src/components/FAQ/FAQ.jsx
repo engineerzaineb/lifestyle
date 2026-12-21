@@ -4,7 +4,6 @@ import { ChevronDown, MessageCircle, ArrowRight } from "lucide-react";
 import Header from "../Header/Header";
 import styles from "./FAQ.module.css";
 
-
 export default function FAQ({
   showHeader = true,
   faqs,
@@ -38,7 +37,7 @@ export default function FAQ({
   ];
 
   const list = faqs || defaultFaqs;
-  const [openIndex, setOpenIndex] = useState(0); // Le premier est ouvert par défaut
+  const [openIndex, setOpenIndex] = useState(0);
 
   const handleToggle = (index) => {
     setOpenIndex(openIndex === index ? -1 : index);
@@ -89,9 +88,6 @@ export default function FAQ({
   );
 }
 
-/* ============================================================
-   FAQItem — un item d'accordéon
-   ============================================================ */
 function FAQItem({ question, answer, isOpen, onToggle }) {
   return (
     <div className={`${styles.item} ${isOpen ? styles.open : ""}`}>

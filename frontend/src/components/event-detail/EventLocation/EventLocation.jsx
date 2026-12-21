@@ -2,7 +2,6 @@ import { MapPin, Calendar } from "lucide-react";
 import { getMapUrl, getCalendarUrl } from "../../../services/eventDisplayService";
 import styles from "./EventLocation.module.css";
 
-
 export default function EventLocation({ event }) {
   return (
     <section className={styles.section}>

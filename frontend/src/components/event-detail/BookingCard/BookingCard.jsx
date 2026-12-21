@@ -10,7 +10,6 @@ import { getFillPercentage, getEventDisplayStatus } from "../../../services/even
 import { formatPrice } from "../../../utils/formatters";
 import styles from "./BookingCard.module.css";
 
-
 export default function BookingCard({ event, selection, onQtyChange, onBook }) {
   const totalQty = getTotalQuantity(selection);
   const total = calculateTotal(selection, event.types_billets);
@@ -18,7 +17,6 @@ export default function BookingCard({ event, selection, onQtyChange, onBook }) {
   const fillPercent = getFillPercentage(event);
   const isSoldout = getEventDisplayStatus(event) === "soldout";
 
-  // Texte du bouton selon le contexte
   const getBtnLabel = () => {
     if (isSoldout) return "Événement complet";
     if (event.prix_min === 0 && totalQty === 0) return "S'inscrire gratuitement";
@@ -31,10 +29,8 @@ export default function BookingCard({ event, selection, onQtyChange, onBook }) {
   return (
     <div className={styles.wrapper}>
       <div className={styles.card}>
-        {/* Prix de départ */}
         <PriceSection event={event} fillPercent={fillPercent} />
 
-        {/* Liste des types de billets */}
         <p className={styles.ticketsTitle}>
           <Ticket size={11} style={{ display: "inline", marginRight: 4, verticalAlign: "middle" }} />
           Choisissez vos billets
@@ -49,7 +45,6 @@ export default function BookingCard({ event, selection, onQtyChange, onBook }) {
           />
         ))}
 
-        {/* Total */}
         {totalQty > 0 && (
           <div className={styles.total}>
             <div>
@@ -66,7 +61,6 @@ export default function BookingCard({ event, selection, onQtyChange, onBook }) {
           </div>
         )}
 
-        {/* Bouton réserver */}
         <button
           type="button"
           onClick={onBook}
@@ -77,7 +71,6 @@ export default function BookingCard({ event, selection, onQtyChange, onBook }) {
           {getBtnLabel()}
         </button>
 
-        {/* Note rassurante */}
         <p className={styles.note}>
           <ShieldCheck size={11} className={styles.noteIcon} />
           {" "}Paiement sécurisé · Annulation gratuite jusqu'à 48h avant
@@ -86,7 +79,6 @@ export default function BookingCard({ event, selection, onQtyChange, onBook }) {
     </div>
   );
 }
-
 
 function PriceSection({ event, fillPercent }) {
   return (
@@ -117,7 +109,6 @@ function PriceSection({ event, fillPercent }) {
     </div>
   );
 }
-
 
 function TicketRow({ ticket, qty, onQtyChange }) {
   const soldout = ticket.places_restantes === 0;

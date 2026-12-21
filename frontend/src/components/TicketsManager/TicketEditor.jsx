@@ -2,7 +2,6 @@ import { Zap, Trash2, Tag, Users } from "lucide-react";
 import Input from "../../components/iu/Input/Input";
 import styles from "./TicketsManager.module.css";
 
-
 export default function TicketEditor({
   ticket,
   index,
@@ -15,7 +14,6 @@ export default function TicketEditor({
 
   return (
     <div className={styles.ticket}>
-      {/* Header avec badge + bouton supprimer */}
       <div className={styles.ticketHeader}>
         <div className={styles.ticketBadges}>
           <span className={styles.ticketBadge}>Billet {index + 1}</span>
@@ -39,7 +37,6 @@ export default function TicketEditor({
         )}
       </div>
 
-      {/* Champs Nom / Prix / Capacité */}
       <div className={styles.fields}>
         <Input
           label="Nom"
@@ -74,7 +71,6 @@ export default function TicketEditor({
         />
       </div>
 
-      {/* Toggle bon plan */}
       <button
         type="button"
         onClick={() => onChange("is_bon_plan", !ticket.is_bon_plan)}
@@ -89,7 +85,6 @@ export default function TicketEditor({
         </span>
       </button>
 
-      {/* Zone extra : prix original + % calculé */}
       {ticket.is_bon_plan && (
         <div className={styles.dealExtra}>
           <Input

@@ -1,6 +1,5 @@
 import { useEffect, useState, useRef } from "react";
 
-
 export function useIntersection({ threshold = 0.15, triggerOnce = true } = {}) {
   const ref = useRef(null);
   const [isVisible, setIsVisible] = useState(false);

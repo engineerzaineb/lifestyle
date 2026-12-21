@@ -4,13 +4,10 @@ import * as LucideIcons from "lucide-react";
 import { fetchInterets } from "../../services/interetService";
 import styles from "./InterestsPicker.module.css";
 
-// Affiche l'icône Lucide dont le NOM est stocké en base (ex. "Palette", "Film").
-// Si le nom ne correspond à aucune icône, on affiche une icône générique (Tag).
 function CategoryIcon({ name, size = 16 }) {
   const Ico = (name && LucideIcons[name]) || Tag;
   return <Ico size={size} />;
 }
-
 
 export default function InterestsPicker({
   selectedIds = [],
@@ -22,7 +19,6 @@ export default function InterestsPicker({
   const [error, setError] = useState(null);
   const [customInput, setCustomInput] = useState("");
 
-  // Charge les intérêts officiels au montage
   useEffect(() => {
     fetchInterets()
       .then((data) => {
@@ -36,7 +32,6 @@ export default function InterestsPicker({
       });
   }, []);
 
-  // Toggle d'un intérêt officiel
   const toggleInteret = (id) => {
     const newSelectedIds = selectedIds.includes(id)
       ? selectedIds.filter((i) => i !== id)
@@ -45,7 +40,6 @@ export default function InterestsPicker({
     onChange({ selectedIds: newSelectedIds, customInterets });
   };
 
-  // Ajouter un intérêt personnalisé
   const addCustomInteret = () => {
     const trimmed = customInput.trim();
     if (!trimmed) return;
@@ -59,7 +53,6 @@ export default function InterestsPicker({
     setCustomInput("");
   };
 
-  // Supprimer un intérêt personnalisé
   const removeCustomInteret = (nom) => {
     onChange({
       selectedIds,
@@ -67,7 +60,6 @@ export default function InterestsPicker({
     });
   };
 
-  // Submit du champ custom à l'appui sur Entrée
   const handleCustomKeyDown = (e) => {
     if (e.key === "Enter") {
       e.preventDefault();
@@ -77,7 +69,6 @@ export default function InterestsPicker({
 
   const totalSelected = selectedIds.length + customInterets.length;
 
-  // Regroupe les centres d'intérêt par catégorie (ordre déjà trié par le serveur)
   const groupes = [];
   for (const interet of interets) {
     const cat = interet.categorie || { id: 0, nom: "Autres", icone: null };
@@ -99,7 +90,6 @@ export default function InterestsPicker({
 
   return (
     <div className={styles.container}>
-      {/* Compteur */}
       <div className={styles.counter}>
         <span className={styles.counterText}>Sélectionnés</span>
         <span className={styles.counterValue}>
@@ -107,7 +97,6 @@ export default function InterestsPicker({
         </span>
       </div>
 
-      {/* Centres d'intérêt officiels, regroupés par catégorie */}
       {groupes.map(({ categorie, interets: liste }) => (
         <div key={categorie.id} className={styles.groupe}>
           <p className={styles.groupeTitre}>
@@ -132,7 +121,6 @@ export default function InterestsPicker({
         </div>
       ))}
 
-      {/* Section "Ajouter un autre intérêt" */}
       <div className={styles.customSection}>
         <p className={styles.customTitle}>
           Vous avez d'autres centres d'intérêt ?
@@ -158,7 +146,6 @@ export default function InterestsPicker({
           </button>
         </div>
 
-        {/* Liste des intérêts custom */}
         {customInterets.length > 0 && (
           <div className={styles.customList}>
             {customInterets.map((nom) => (

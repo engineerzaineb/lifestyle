@@ -1,10 +1,7 @@
 import { Eye, Users, Banknote, TrendingUp, ArrowUp, ArrowDown } from "lucide-react";
 import styles from "./DashboardStats.module.css";
 
-
 export default function DashboardStats({ stats }) {
-  // Valeurs à zéro tant que les vraies stats ne sont pas chargées
-  // (évite d'afficher des chiffres factices).
   const emptyStats = {
     views: { value: 0, delta: 0 },
     inscriptions: { value: 0, total: 0, delta: 0 },
@@ -52,7 +49,6 @@ export default function DashboardStats({ stats }) {
   );
 }
 
-//StatCard — une carte de stat individuelle
 function StatCard({ icon: Icon, label, value, delta, deltaLabel, color }) {
   const cardClass = {
     primary: styles.cardPrimary,

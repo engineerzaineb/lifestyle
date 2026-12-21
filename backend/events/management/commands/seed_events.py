@@ -8,7 +8,6 @@ from events.models import Event, Categorie, Tag, TypeBillet
 from users.models import User
 
 
-# Coordonnées GPS précises de chaque ville
 COORDS = {
     "Tunis":         (36.806495, 10.181530),
     "La Marsa":      (36.879780, 10.323890),
@@ -22,7 +21,6 @@ COORDS = {
     "Nabeul":        (36.451111, 10.735556),
 }
 
-# Catégories à créer (avec icône Lucide et couleur)
 CATEGORIES = [
     {"nom": "Musique",   "icone": "Music",      "couleur": "#EC4899"},
     {"nom": "Food",      "icone": "Utensils",   "couleur": "#F97316"},
@@ -37,9 +35,7 @@ CATEGORIES = [
 ]
 
 
-# Les 30 événements à seed
 EVENTS = [
-    # MUSIQUE (6)
     {
         "titre": "Festival de Carthage 2026 — Soirée d'ouverture",
         "description": "La grande soirée d'ouverture du festival international de Carthage avec une programmation exceptionnelle d'artistes tunisiens et internationaux.",
@@ -105,7 +101,6 @@ EVENTS = [
         ],
     },
 
-    # FOOD (5)
     {
         "titre": "Festival Couscous & Traditions",
         "description": "Découvrez 30 variations du couscous tunisien préparées par les meilleurs chefs.",
@@ -158,7 +153,6 @@ EVENTS = [
         ],
     },
 
-    # ART (4)
     {
         "titre": "Exposition Art Tunisien Contemporain",
         "description": "Découvrez 50 œuvres d'artistes tunisiens émergents.",
@@ -201,7 +195,6 @@ EVENTS = [
         ],
     },
 
-    # SPORT (4)
     {
         "titre": "Marathon de Tunis 2026",
         "description": "Le rendez-vous des coureurs tunisiens. 5km, 10km, semi et marathon complet.",
@@ -248,7 +241,6 @@ EVENTS = [
         ],
     },
 
-    # THÉÂTRE (3)
     {
         "titre": "Pièce — Made in Tunisia",
         "description": "Comédie hilarante sur la société tunisienne d'aujourd'hui.",
@@ -282,7 +274,6 @@ EVENTS = [
         ],
     },
 
-    # TECH (3)
     {
         "titre": "Tunisia Tech Conference 2026",
         "description": "La plus grande conférence tech de Tunisie. 50 speakers, 1000 participants.",
@@ -316,7 +307,6 @@ EVENTS = [
         ],
     },
 
-    # NIGHTLIFE (3)
     {
         "titre": "Soirée White Party à La Marsa",
         "description": "La soirée d'été incontournable. Dress code blanc, DJ international.",
@@ -349,7 +339,6 @@ EVENTS = [
         ],
     },
 
-    # BIEN-ÊTRE (2)
     {
         "titre": "Retraite Yoga à Sidi Bou Saïd",
         "description": "Weekend de yoga, méditation et alimentation saine face à la Méditerranée.",
@@ -371,11 +360,7 @@ EVENTS = [
         ],
     },
 
-    # ======================================================
-    #  NOUVEAUX ÉVÉNEMENTS (jeu de données enrichi)
-    # ======================================================
 
-    # --- MUSIQUE ---
     {
         "titre": "Concert symphonique — Orchestre de Tunis",
         "description": "Une soirée classique exceptionnelle avec l'Orchestre symphonique tunisien interprétant les grands maîtres.",
@@ -398,7 +383,6 @@ EVENTS = [
         ],
     },
 
-    # --- FOOD ---
     {
         "titre": "Festival gastronomique de Djerba",
         "description": "Découvrez les saveurs de la cuisine djerbienne à travers des dizaines de stands et d'ateliers culinaires.",
@@ -420,7 +404,6 @@ EVENTS = [
         ],
     },
 
-    # --- ART ---
     {
         "titre": "Exposition d'art contemporain tunisien",
         "description": "Une sélection d'œuvres de jeunes artistes tunisiens explorant les thèmes de l'identité et de la modernité.",
@@ -442,7 +425,6 @@ EVENTS = [
         ],
     },
 
-    # --- SPORT ---
     {
         "titre": "Semi-marathon de Sousse 2026",
         "description": "Le grand semi-marathon annuel de Sousse : 21 km le long de la corniche et à travers la médina.",
@@ -465,7 +447,6 @@ EVENTS = [
         ],
     },
 
-    # --- THÉÂTRE ---
     {
         "titre": "Pièce de théâtre — « La Médina »",
         "description": "Une pièce contemporaine qui raconte la vie quotidienne dans la médina de Tunis à travers plusieurs générations.",
@@ -487,7 +468,6 @@ EVENTS = [
         ],
     },
 
-    # --- CINÉMA ---
     {
         "titre": "Avant-première du cinéma tunisien",
         "description": "Projection en avant-première d'un long-métrage tunisien primé, suivie d'un débat avec le réalisateur.",
@@ -509,7 +489,6 @@ EVENTS = [
         ],
     },
 
-    # --- TECH ---
     {
         "titre": "Hackathon Tunisia Digital 2026",
         "description": "48 heures de code non-stop pour développer des solutions innovantes. Prix pour les meilleures équipes.",
@@ -532,7 +511,6 @@ EVENTS = [
         ],
     },
 
-    # --- NIGHTLIFE ---
     {
         "titre": "Soirée électro à Gammarth",
         "description": "DJ sets internationaux dans l'un des clubs les plus réputés de la côte nord.",
@@ -545,7 +523,6 @@ EVENTS = [
         ],
     },
 
-    # --- BIEN-ÊTRE ---
     {
         "titre": "Séance de méditation au lever du soleil",
         "description": "Une séance de méditation guidée face à la mer, au lever du soleil, pour bien commencer la journée.",
@@ -557,7 +534,6 @@ EVENTS = [
         ],
     },
 
-    # --- FAMILLE ---
     {
         "titre": "Journée en famille à Carthage Land",
         "description": "Une journée pleine d'attractions et d'animations pour toute la famille au parc Carthage Land.",
@@ -596,7 +572,6 @@ class Command(BaseCommand):
     help = "Seed la base avec 30 événements répartis dans plusieurs villes et catégories"
 
     def handle(self, *args, **options):
-        # 1. Création des catégories
         self.stdout.write("\n📦 Création des catégories...")
         categories_map = {}
         for cat_data in CATEGORIES:
@@ -612,7 +587,6 @@ class Command(BaseCommand):
             status = "✓ Créée" if created else "  Existe déjà"
             self.stdout.write(f"  {status}: {cat.nom}")
 
-        # 2. Trouver ou créer un organisateur de test
         organisateur, created = User.objects.get_or_create(
             email="organisateur@eventu.tn",
             defaults={
@@ -629,28 +603,21 @@ class Command(BaseCommand):
                 f"\n👤 Organisateur de test créé : organisateur@eventu.tn / Organisateur123!"
             ))
 
-        # 3. Création des événements
         self.stdout.write(f"\n🎉 Création de {len(EVENTS)} événements...\n")
         now = timezone.now()
         created_count = 0
         skipped_count = 0
 
         for event_data in EVENTS:
-            # Vérifie si l'événement existe déjà (par titre)
             if Event.objects.filter(titre=event_data["titre"]).exists():
                 skipped_count += 1
                 self.stdout.write(f"  ⏭  Existe déjà : {event_data['titre']}")
                 continue
 
-            # Récupère les coordonnées de la ville
             lat, lng = COORDS.get(event_data["ville"], (None, None))
 
-            # Calcule la date de l'événement
             date_event = now + timedelta(days=event_data["jours_dans_futur"], hours=19)
 
-            # Public cible : déduit de la catégorie (pour avoir des données variées),
-            # ou pris depuis event_data s'il est précisé (clés : enfants/jeunes/adultes).
-            # Format du mapping : (enfants, jeunes, adultes)
             PUBLIC_PAR_CATEGORIE = {
                 "Famille":  (True, True, True),
                 "Cinéma":   (True, True, True),
@@ -665,7 +632,6 @@ class Command(BaseCommand):
             jeu = event_data.get("public_jeunes", jeu)
             adu = event_data.get("public_adultes", adu)
 
-            # Crée l'événement
             event = Event.objects.create(
                 titre=event_data["titre"],
                 description=event_data["description"],
@@ -683,7 +649,6 @@ class Command(BaseCommand):
                 public_adultes=adu,
             )
 
-            # Ajoute les tags
             for tag_name in event_data.get("tags", []):
                 tag, _ = Tag.objects.get_or_create(
                     slug=slugify(tag_name),
@@ -691,7 +656,6 @@ class Command(BaseCommand):
                 )
                 event.tags.add(tag)
 
-            # Crée les types de billets
             for index, billet in enumerate(event_data["billets"]):
                 TypeBillet.objects.create(
                     event=event,
@@ -709,7 +673,6 @@ class Command(BaseCommand):
                 f"  ✓ {event_data['categorie']:10} | {event_data['ville']:15} | {event_data['titre']}"
             ))
 
-        # Récap
         self.stdout.write(self.style.SUCCESS(
             f"\n✅ Terminé : {created_count} événements créés, {skipped_count} ignorés"
         ))

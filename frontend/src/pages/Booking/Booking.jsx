@@ -13,7 +13,6 @@ import { fetchMonPalier } from "../../services/fideliteService";
 
 import styles from "./Booking.module.css";
 
-
 export default function Booking() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -21,7 +20,6 @@ export default function Booking() {
   const { user } = useAuth();
   const toast = useToastContext();
 
-  // Sélection reçue depuis EventDetail via `state`
   const initialSelection = location.state?.selection || {};
 
   const [event, setEvent] = useState(null);
@@ -30,7 +28,6 @@ export default function Booking() {
   const [confirmed, setConfirmed] = useState(null);
   const [fidelite, setFidelite] = useState(null);
 
-  // Si aucune sélection valide → retour à l'événement
   useEffect(() => {
     const hasAny = Object.values(initialSelection).some((v) => v > 0);
     if (!hasAny) {
@@ -38,7 +35,6 @@ export default function Booking() {
     }
   }, [initialSelection, id, navigate]);
 
-  // Charger l'événement
   useEffect(() => {
     let cancelled = false;
 
@@ -64,18 +60,14 @@ export default function Booking() {
     return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
-  // Charge le palier de fidélité pour afficher la remise au checkout
   useEffect(() => {
     let cancelled = false;
     fetchMonPalier()
       .then((data) => { if (!cancelled) setFidelite(data.palier); })
-      .catch(() => { /* pas bloquant */ });
+      .catch(() => { });
     return () => { cancelled = true; };
   }, []);
 
-  
-
-  // Calcul des lignes de billets à afficher + total
   const { items, total, totalPlaces } = useMemo(() => {
     if (!event?.types_billets) return { items: [], total: 0, totalPlaces: 0 };
     const rows = event.types_billets
@@ -106,8 +98,6 @@ export default function Booking() {
         event.types_billets
       );
       if (reservation.checkout_url) {
-        // Événement payant : paiement sur la page officielle de Stripe.
-        // Le retour se fait sur /paiement/succes ou /paiement/annule.
         window.location.assign(reservation.checkout_url);
         return;
       }
@@ -115,7 +105,6 @@ export default function Booking() {
       toast.success("Réservation confirmée ! Vos billets sont disponibles.");
     } catch (err) {
       console.error("Erreur création réservation :", err);
-      // Le backend peut renvoyer plusieurs formats d'erreur
       const data = err.response?.data;
       let msg = "Erreur lors de la réservation";
       if (data?.detail) msg = data.detail;
@@ -126,7 +115,6 @@ export default function Booking() {
     }
   };
 
-  // === Loading ===
   if (loading || !event) {
     return (
       <div className={styles.page}>
@@ -137,7 +125,6 @@ export default function Booking() {
     );
   }
 
-  // === Success ===
   if (confirmed) {
     return (
       <div className={styles.page}>
@@ -185,7 +172,6 @@ export default function Booking() {
     );
   }
 
-  // === Main content ===
   return (
     <div className={styles.page}>
       <div className={styles.container}>
@@ -204,9 +190,7 @@ export default function Booking() {
         </p>
 
         <div className={styles.grid}>
-          {/* Colonne gauche : event + user */}
           <div className={styles.leftCol}>
-            {/* Event card */}
             <div className={styles.eventCard}>
               {event.image_url && (
                 <img
@@ -235,7 +219,6 @@ export default function Booking() {
               </div>
             </div>
 
-            {/* User info */}
             <div className={styles.userCard}>
               <h3 className={styles.cardTitle}>Informations de contact</h3>
               <div className={styles.field}>
@@ -260,7 +243,6 @@ export default function Booking() {
             </div>
           </div>
 
-          {/* Colonne droite : récap + confirmer */}
           <aside className={styles.rightCol}>
             <div className={styles.summary}>
               <div className={styles.summaryHeader}>

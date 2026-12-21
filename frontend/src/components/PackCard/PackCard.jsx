@@ -3,12 +3,6 @@ import { PACK_OPTIONS, formatPrixPack } from "../../utils/packs";
 import { formatDateHeure } from "../../utils/tracabilite";
 import styles from "./PackCard.module.css";
 
-/**
- * Carte d'un pack d'abonnement (liste admin et aperçu du formulaire).
- * @param {object} pack - pack tel que renvoyé par l'API
- * @param {ReactNode} actions - boutons affichés en haut à droite (optionnel)
- * @param {boolean} catalogue - vue organisateur : sans nombre d'abonnés ni dates de gestion
- */
 export default function PackCard({ pack, actions = null, catalogue = false }) {
   const couleur = pack.couleur || "#4F46E5";
   const options = PACK_OPTIONS.filter((o) => pack[o.key]);

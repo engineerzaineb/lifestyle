@@ -10,7 +10,6 @@ const api = axios.create({
   timeout: 15000,
 });
 
-// Intercepteur de requêtes : ajoute automatiquement le token JWT
 api.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem(STORAGE_KEYS.TOKEN);
@@ -22,23 +21,19 @@ api.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-// Intercepteur de réponses : gère les erreurs globales
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    // Token expiré ou invalide
     if (error.response?.status === 401) {
       localStorage.removeItem(STORAGE_KEYS.USER);
       localStorage.removeItem(STORAGE_KEYS.TOKEN);
       localStorage.removeItem(STORAGE_KEYS.REFRESH_TOKEN);
 
-      // Redirige vers login si on n'y est pas déjà
       if (!window.location.pathname.includes('/login')) {
         window.location.href = "/login";
       }
     }
 
-    // Log des erreurs en mode développement
     if (import.meta.env.DEV) {
       console.error("API Error:", {
         url: error.config?.url,

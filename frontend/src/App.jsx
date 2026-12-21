@@ -6,14 +6,11 @@ import { useAuth } from "./context/useAuth";
 import ErrorBoundary from "./components/ErrorBoundary/ErrorBoundary";
 import ProtectedRoute from "./components/ProtectedRoute/ProtectedRoute";
 
-// Notifications globales
 import { ToastProvider } from "./components/iu/Toast/ToastProvider";
 
-// Composants globaux
 import Navbar from "./components/Navbar/Navbar";
 import Footer from "./components/Footer/Footer";
 
-// Pages publiques
 import LandingPage from "./pages/LandingPage";
 import Login from "./pages/Login/Login";
 import Register from "./pages/Register/Register";
@@ -21,11 +18,9 @@ import Logout from "./pages/Logout/Logout";
 import Search from "./pages/Search/Search";
 import EventDetail from "./pages/EventDetail/EventDetail";
 
-// Onboarding (après inscription)
 import OnboardingInterests from "./pages/Onboarding/OnboardingInterests";
 import Profile from "./pages/Profile/Profile";
 
-// Pages utilisateur
 import HomeUser from "./pages/HomeUser/HomeUser";
 import MyReservations from "./pages/MyReservations/MyReservations";
 import Favoris from "./pages/Favoris/Favoris";
@@ -36,14 +31,12 @@ import ResetPassword from "./pages/ForgotPassword/ResetPassword";
 
 import Booking from "./pages/Booking/Booking";
 
-// Pages organisateur
 import HomeOrganizer from "./pages/HomeOrganizer/HomeOrganizer";
 import OrganizerEvents from "./pages/OrganizerEvents/OrganizerEvents";
 import OrganizerDrafts from "./pages/OrganizerDrafts/OrganizerDrafts";
 import CreateEvent from "./pages/CreateEvent/CreateEvent";
 import EditEvent from "./pages/EditEvent/EditEvent";
 
-// Pages admin
 import AdminLayout from "./pages/Admin/AdminLayout";
 import AdminOverview from "./pages/Admin/AdminOverview";
 import AdminDemandes from "./pages/Admin/AdminDemandes";
@@ -55,7 +48,6 @@ import AdminPacks from "./pages/Admin/AdminPacks";
 import AdminPackForm from "./pages/Admin/AdminPackForm";
 import AdminJournal from "./pages/Admin/AdminJournal";
 
-// Paiement en ligne (Stripe), abonnement des organisateurs et contrôle des billets
 import PaiementRetour from "./pages/Paiement/PaiementRetour";
 import OrganizerAbonnement from "./pages/OrganizerAbonnement/OrganizerAbonnement";
 import ControleBillets from "./pages/ControleBillets/ControleBillets";
@@ -67,7 +59,6 @@ export default function App() {
     <ErrorBoundary>
       <BrowserRouter>
         <AuthProvider>
-          {/* Source unique des notifications et compteurs : tout reste cohérent */}
           <SyncProvider>
             <ToastProvider>
               <AppContent />
@@ -84,7 +75,6 @@ function AppContent() {
   const location = useLocation();
   const isAdminArea = location.pathname.startsWith("/admin");
 
-
   const handleLogout = () => {
     window.location.href = "/logout";
   };
@@ -100,19 +90,15 @@ function AppContent() {
           <Route path="/logout" element={<Logout />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password/:uid/:token" element={<ResetPassword />} />
-          {/* Découvrir = la page de recherche (filtres, tri, résultats) */}
           <Route path="/discover" element={<Search />} />
-          {/* Ancien lien /search : on redirige vers /discover en gardant les paramètres */}
           <Route path="/search" element={<SearchRedirect />} />
           <Route path="/contact" element={<Placeholder name="Contact" />} />
           <Route path="/event/:id" element={<EventDetail />} />
 
-          {/* ONBOARDING */}
           <Route path="/onboarding/interests" element={
             <ProtectedRoute><OnboardingInterests /></ProtectedRoute>
           } />
 
-          {/* UTILISATEUR */}
           <Route path="/home" element={
             <ProtectedRoute><HomeUser /></ProtectedRoute>
           } />
@@ -138,7 +124,6 @@ function AppContent() {
             <ProtectedRoute><Placeholder name="Paramètres" /></ProtectedRoute>
           } />
 
-          {/* ORGANISATEUR */}
           <Route path="/dashboard" element={
             <ProtectedRoute requireOrganisateur><HomeOrganizer /></ProtectedRoute>
           } />
@@ -157,14 +142,12 @@ function AppContent() {
           <Route path="/organizer/abonnement" element={
             <ProtectedRoute requireOrganisateur><OrganizerAbonnement /></ProtectedRoute>
           } />
-          {/* Contrôle à l'entrée : le serveur vérifie que le billet concerne vos événements */}
           <Route path="/controle" element={
             <ProtectedRoute><ControleBillets /></ProtectedRoute>
           } />
           <Route path="/controle/:code" element={
             <ProtectedRoute><ControleBillets /></ProtectedRoute>
           } />
-          {/* Retour depuis la page de paiement Stripe */}
           <Route path="/paiement/succes" element={
             <ProtectedRoute><PaiementRetour mode="succes" /></ProtectedRoute>
           } />
@@ -175,7 +158,6 @@ function AppContent() {
             <ProtectedRoute requireOrganisateur><Placeholder name="Statistiques événement" /></ProtectedRoute>
           } />
 
-          {/* ADMIN - Dashboard avec sous-routes */}
           <Route path="/admin" element={
             <AdminRoute><AdminLayout /></AdminRoute>
           }>
@@ -191,7 +173,6 @@ function AppContent() {
             <Route path="notifications" element={<Notifications />} />
           </Route>
 
-          {/* LEGAL & ENTREPRISE */}
           <Route path="/legal/cgu" element={<Placeholder name="CGU" />} />
           <Route path="/legal/privacy" element={<Placeholder name="Confidentialité" />} />
           <Route path="/legal/cookies" element={<Placeholder name="Cookies" />} />
@@ -212,14 +193,11 @@ function AppContent() {
   );
 }
 
-// /search a été fusionné dans /discover : on redirige en gardant les paramètres
-// (q, filtres, tri) pour ne casser aucun lien existant.
 function SearchRedirect() {
   const location = useLocation();
   return <Navigate to={`/discover${location.search}`} replace />;
 }
 
-// Redirige vers la home selon le rôle
 function HomeRouter() {
   const { user, isAuthenticated, isLoaded } = useAuth();
   if (!isLoaded) return null;
@@ -229,7 +207,6 @@ function HomeRouter() {
   return <Navigate to="/home" replace />;
 }
 
-// Utilisateurs connectés ne peuvent pas accéder à login/register
 function RedirectIfAuth({ children }) {
   const { isAuthenticated, isLoaded } = useAuth();
   if (!isLoaded) return null;

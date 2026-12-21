@@ -15,7 +15,6 @@ import {
 import { useDebounce } from "../../hooks/useDebounce";
 import { useToastContext } from "../../components/iu/Toast/ToastProvider";
 
-// composants modulaires
 import OrganizerHeader from "../../components/Organizer/OrganizerHeader/OrganizerHeader";
 import OrganizerTabs from "../../components/Organizer/OrganizerTabs/OrganizerTabs";
 import OrganizerEventsToolbar from "../../components/Organizer/OrganizerEventsToolbar/OrganizerEventsToolbar";
@@ -24,12 +23,10 @@ import OrganizerEventCard from "../../components/Organizer/OrganizerEventCard/Or
 import styles from "./OrganizerEvents.module.css";
 import { useSync } from "../../context/useSync";
 
-
 export default function OrganizerEvents() {
   const [searchParams, setSearchParams] = useSearchParams();
   const toast = useToastContext();
 
-  // etats
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState(searchParams.get("tab") || "all");
@@ -39,9 +36,6 @@ export default function OrganizerEvents() {
 
   const debouncedQuery = useDebounce(query, 300);
 
-  //chargement
-  // Recharge silencieusement à chaque nouveauté (décision de l'admin,
-  // annulation par l'organisateur…) : la page reste cohérente avec les notifications.
   const { version } = useSync();
   const dejaCharge = useRef(false);
   useEffect(() => {
@@ -61,14 +55,12 @@ export default function OrganizerEvents() {
     return () => { cancelled = true; };
   }, [toast, version]);
 
-  // sync URL → tab
   useEffect(() => {
     const params = new URLSearchParams();
     if (tab !== "all") params.set("tab", tab);
     setSearchParams(params, { replace: true });
   }, [tab, setSearchParams]);
 
-  // pipeline de filtrage 
   const filteredEvents = useMemo(() => {
     let result = filterByStatusTab(events, tab);
     result = searchEvents(result, debouncedQuery);
@@ -76,13 +68,9 @@ export default function OrganizerEvents() {
     return result;
   }, [events, tab, debouncedQuery, sort]);
 
-  // stats globales et compteurs
   const stats = useMemo(() => calculateGlobalStats(events), [events]);
   const counts = useMemo(() => countByStatus(events), [events]);
 
-  
-  // ACTIONS
-  
   const handleAction = async (action, event) => {
     if (action === "delete") {
       if (!confirm(`Supprimer "${event.titre}" ? Cette action est irréversible.`)) return;
@@ -120,9 +108,6 @@ export default function OrganizerEvents() {
     }
   };
 
-
-  // RENDER
-  
   return (
     <div className={styles.page}>
       <OrganizerHeader stats={stats} />
@@ -160,8 +145,6 @@ export default function OrganizerEvents() {
   );
 }
 
-//emptyState 
-   
 function EmptyState({ tab, query }) {
   const isFiltered = tab !== "all" || query;
 
@@ -187,8 +170,6 @@ function EmptyState({ tab, query }) {
     </div>
   );
 }
-
-//SkeletonGrid 
 
 function SkeletonGrid({ view }) {
   const count = 6;

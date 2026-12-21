@@ -1,8 +1,3 @@
-/*
- * Formate une date en français
- * @param {string|Date} date
- * @param {object} options - { withTime: bool, short: bool }
- */
 export function formatDate(date, options = {}) {
   if (!date) return "";
   const d = new Date(date);
@@ -31,35 +26,27 @@ export function formatDate(date, options = {}) {
   return d.toLocaleDateString("fr-FR", formatOptions);
 }
 
-/*format un prix en DT*/
 export function formatPrice(price) {
   if (price === 0 || price === "0") return "Gratuit";
   if (!price) return "—";
   return `${price} DT`;
 }
 
-/*première lettre en majuscule*/
 export function capitalize(str) {
   if (!str) return "";
   return str.charAt(0).toUpperCase() + str.slice(1);
 }
 
-/*
- * Génère les initiales depuis un nom complet
- * @example getInitials("Yasmine Ben Ali") → "YB"
- */
 export function getInitials(prenom = "", nom = "") {
   return `${prenom?.[0] || ""}${nom?.[0] || ""}`.toUpperCase() || "?";
 }
 
-/*Tronque un texte avec ellipsis */
 export function truncate(text, maxLength = 100) {
   if (!text) return "";
   if (text.length <= maxLength) return text;
   return text.slice(0, maxLength).trim() + "…";
 }
 
-/* Formate un nombre avec K, M (12000 → "12K")*/
 export function formatCompactNumber(num) {
   if (!num && num !== 0) return "";
   if (num >= 1000000) return `${(num / 1000000).toFixed(1)}M`;
@@ -67,10 +54,6 @@ export function formatCompactNumber(num) {
   return num.toString();
 }
 
-/*
- * Construit une URL avec query params
- * @example buildUrl("/search", { q: "jazz", ville: "Tunis" }) → "/search?q=jazz&ville=Tunis"
- */
 export function buildUrl(path, params = {}) {
   const searchParams = new URLSearchParams();
   Object.entries(params).forEach(([key, value]) => {
@@ -82,7 +65,6 @@ export function buildUrl(path, params = {}) {
   return query ? `${path}?${query}` : path;
 }
 
-/*Calcule le temps relatif */
 export function timeAgo(date) {
   if (!date) return "";
   const d = new Date(date);

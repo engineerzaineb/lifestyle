@@ -2,7 +2,6 @@ import { Link } from "react-router-dom";
 import { FileText, Plus, Lightbulb, Save, Clock } from "lucide-react";
 import styles from "./DraftsEmptyState.module.css";
 
-
 export default function DraftsEmptyState() {
   return (
     <div className={styles.empty}>
@@ -23,7 +22,6 @@ export default function DraftsEmptyState() {
         Créer mon premier événement
       </Link>
 
-      {/* Conseils */}
       <div className={styles.tips}>
         <div className={styles.tip}>
           <span className={styles.tipIcon}>

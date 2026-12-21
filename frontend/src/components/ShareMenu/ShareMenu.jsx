@@ -3,12 +3,10 @@ import { Share2, Link as LinkIcon, Check, MessageCircle, Send, Smartphone } from
 import { lienPartageEvent, textePartageEvent } from "../../utils/partage";
 import styles from "./ShareMenu.module.css";
 
-/* Construit les URLs de partage pour chaque réseau */
 function buildShareLinks(url, text) {
   const u = encodeURIComponent(url);
   const t = encodeURIComponent(text);
   return [
-    // Facebook n'accepte que l'URL : l'aperçu vient des balises Open Graph du lien
     { name: "Facebook", icon: FacebookIcon, href: `https://www.facebook.com/sharer/sharer.php?u=${u}` },
     { name: "WhatsApp", icon: MessageCircle, href: `https://wa.me/?text=${t}%0A${u}` },
     { name: "X (Twitter)", icon: Share2, href: `https://twitter.com/intent/tweet?text=${t}&url=${u}` },
@@ -17,7 +15,6 @@ function buildShareLinks(url, text) {
   ];
 }
 
-/* Icônes de marques (SVG inline, retirées de lucide-react) */
 function FacebookIcon({ size = 15 }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor">
@@ -44,11 +41,6 @@ function LinkedInIcon({ size = 15 }) {
   );
 }
 
-/**
- * Menu de partage d'un événement.
- * @param {object} event - l'événement (recommandé : lien et texte détaillé construits ici)
- * @param {string} url / text - alternative si on ne passe pas d'événement
- */
 export default function ShareMenu({ event, url, text, trigger }) {
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -59,7 +51,6 @@ export default function ShareMenu({ event, url, text, trigger }) {
   const shareText = event ? textePartageEvent(event) : text;
   const partageNatif = typeof navigator !== "undefined" && typeof navigator.share === "function";
 
-  // Ferme le menu si on clique ailleurs
   useEffect(() => {
     function onClickOutside(e) {
       if (menuRef.current && !menuRef.current.contains(e.target)) {
@@ -89,16 +80,13 @@ export default function ShareMenu({ event, url, text, trigger }) {
     }
   };
 
-  // Feuille de partage du téléphone (Instagram, Messenger, SMS...)
   const handleNatif = async () => {
     try {
       await navigator.share({ title: event?.titre || shareText, text: shareText, url: shareUrl });
       setOpen(false);
-    } catch { /* partage annulé */ }
+    } catch { }
   };
 
-  // Instagram ne propose pas de lien de partage web : sur téléphone on passe
-  // par la feuille de partage ; sur ordinateur on copie texte + lien.
   const handleInstagram = async () => {
     if (partageNatif) {
       handleNatif();
@@ -108,7 +96,6 @@ export default function ShareMenu({ event, url, text, trigger }) {
     setNoteInstagram(true);
   };
 
-  // Ouvre la popup de partage du réseau (petite fenêtre centrée)
   const openPopup = (href) => {
     window.open(href, "_blank", "width=600,height=500,noopener,noreferrer");
     setOpen(false);
@@ -116,7 +103,6 @@ export default function ShareMenu({ event, url, text, trigger }) {
 
   return (
     <div className={styles.wrapper} ref={menuRef}>
-      {/* Le déclencheur : soit fourni par le parent, soit un bouton par défaut */}
       <span onClick={() => { setOpen((o) => !o); setNoteInstagram(false); }}>
         {trigger || (
           <button className={styles.defaultTrigger} type="button">

@@ -7,13 +7,8 @@ import { useSync } from "../../context/useSync";
 import { useToastContext } from "../../components/iu/Toast/ToastProvider";
 import styles from "./PaiementRetour.module.css";
 
-const ATTENTE_MAX_MS = 20000; // le webhook arrive en général en quelques secondes
+const ATTENTE_MAX_MS = 20000;
 
-/**
- * Page de retour après Stripe.
- * mode="succes" : vérifie le paiement auprès du serveur (jamais sur la seule foi de l'adresse).
- * mode="annule" : l'utilisateur a quitté la page de paiement ; les places sont libérées.
- */
 export default function PaiementRetour({ mode }) {
   const [params] = useSearchParams();
   const sessionId = params.get("session_id");
@@ -38,7 +33,7 @@ export default function PaiementRetour({ mode }) {
           if (Date.now() - debut < ATTENTE_MAX_MS) minuteur = setTimeout(verifier, 2000);
           else setDelaiDepasse(true);
         } else {
-          signalerChangement(); // cloche, réservations et compteurs à jour
+          signalerChangement();
         }
       } catch (err) {
         if (!fini) setErreur(err.response?.data?.detail || "Impossible de vérifier le paiement.");

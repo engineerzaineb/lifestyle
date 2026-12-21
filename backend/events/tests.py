@@ -1,5 +1,3 @@
-"""Tests de sécurité : droits d'accès aux événements, aux réservations et aux billets.
-Lancer : python manage.py test events users paiements"""
 from datetime import timedelta
 from decimal import Decimal
 
@@ -19,8 +17,6 @@ MDP = 'MotDePasse!2026'
 
 
 class DonneesDeTest(APITestCase):
-    """Deux organisateurs, deux participants, un administrateur et trois événements."""
-
     def setUp(self):
         cache.clear()
         self.cat = Categorie.objects.create(nom='Musique', is_validee=True)
@@ -75,7 +71,6 @@ class VisibiliteEtModificationDesEvenements(DonneesDeTest):
         self.assertEqual(r.status_code, 403)
 
     def test_statut_non_modifiable_par_lapi(self):
-        # Le champ statut est ignoré : seule la modération de l'administrateur publie un événement
         ser = EventDetailSerializer(self.en_attente, data={'statut': 'publie'}, partial=True)
         self.assertTrue(ser.is_valid(), ser.errors)
         self.assertNotIn('statut', ser.validated_data)
@@ -175,8 +170,6 @@ def petite_image_png():
 
 
 class ImagesDesEvenements(DonneesDeTest):
-    """Envoi de l'image d'un événement (POST /api/events/<id>/image/) et champ cover."""
-
     def setUp(self):
         import tempfile
         from django.test import override_settings
@@ -221,8 +214,6 @@ class ImagesDesEvenements(DonneesDeTest):
 
 
 class CategoriesEnAttente(DonneesDeTest):
-    """Le badge « Catégories » de l'administrateur ne compte que les propositions à traiter."""
-
     def test_categorie_refusee_mais_utilisee_nest_plus_en_attente(self):
         prop = Categorie.objects.create(nom='Cirque', is_validee=False, proposee_par=self.orga)
         self.publie.categorie = prop
@@ -232,8 +223,8 @@ class CategoriesEnAttente(DonneesDeTest):
         self.assertEqual(stats(), 1)
         r = self.client.post(f'/api/categories/{prop.id}/refuser/', {'motif': 'Doublon'}, format='json')
         self.assertEqual(r.status_code, 200)
-        self.assertFalse(r.data['deleted'])            # gardée car un événement l'utilise
-        self.assertEqual(stats(), 0)                    # mais plus comptée comme « à traiter »
+        self.assertFalse(r.data['deleted'])
+        self.assertEqual(stats(), 0)
         noms = [c['nom'] for c in self.client.get('/api/categories/en-attente/').data]
         self.assertNotIn('Cirque', noms)
 
@@ -250,7 +241,6 @@ class SuppressionDesEvenements(DonneesDeTest):
         r = self.client.delete(f'/api/events/{self.en_attente.id}/')
         self.assertEqual(r.status_code, 204)
         self.assertFalse(Event.objects.filter(pk=self.en_attente.id).exists())
-        # L'organisateur est prévenu que l'administration a supprimé son événement
         self.assertTrue(Notification.objects.filter(
             user=self.orga, titre__contains="supprimé par l'administration").exists())
 
@@ -264,7 +254,6 @@ class SuppressionDesEvenements(DonneesDeTest):
             self.assertIn('réservations', r.data['detail'])
             messages[qui.role if qui == self.admin else 'orga'] = r.data['detail']
         self.assertTrue(Event.objects.filter(pk=self.publie.id).exists())
-        # Seul l'organisateur reçoit le conseil d'annuler son événement
         self.assertIn("annuler", messages['orga'])
         self.assertNotIn("annuler", messages['admin'])
 

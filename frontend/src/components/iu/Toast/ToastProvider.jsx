@@ -4,7 +4,6 @@ import styles from "./Toast.module.css";
 
 const ToastContext = createContext(null);
 
-
 export function ToastProvider({ children }) {
   const [toasts, setToasts] = useState([]);
 

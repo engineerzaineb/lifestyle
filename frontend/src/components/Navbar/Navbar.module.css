@@ -1,6 +1,3 @@
-/* ============================================================
-   Navbar — barre de navigation globale
-   ============================================================ */
 .header {
   position: sticky;
   top: 0;
@@ -28,10 +25,6 @@
   align-items: center;
   gap: 24px;
 }
-
-/* ============================================================
-   LOGO
-   ============================================================ */
 .logo {
   display: flex;
   align-items: center;
@@ -61,10 +54,6 @@
   font-size: 18px;
   letter-spacing: -0.3px;
 }
-
-/* ============================================================
-   NAVIGATION DESKTOP
-   ============================================================ */
 .nav {
   display: flex;
   align-items: center;
@@ -94,20 +83,12 @@
   background: var(--color-primary-light);
   font-weight: 600;
 }
-
-/* ============================================================
-   ZONE DROITE
-   ============================================================ */
 .rightZone {
   display: flex;
   align-items: center;
   gap: 8px;
   flex-shrink: 0;
 }
-
-/* ============================================================
-   ACTIONS VISITEUR (Connexion + Inscription)
-   ============================================================ */
 .guestActions {
   display: flex;
   align-items: center;
@@ -150,10 +131,6 @@
 .signupBtn:hover {
   transform: translateY(-1px);
 }
-
-/* ============================================================
-   ACTIONS CONNECTÉ
-   ============================================================ */
 .createBtn {
   display: flex;
   align-items: center;
@@ -215,10 +192,6 @@
   border-radius: 50%;
   border: 2px solid var(--color-surface);
 }
-
-/* ============================================================
-   USER MENU (avatar + dropdown)
-   ============================================================ */
 .userMenuWrapper {
   position: relative;
 }
@@ -269,10 +242,6 @@
   color: var(--color-text);
   font-weight: 500;
 }
-
-/* ============================================================
-   DROPDOWN MENU
-   ============================================================ */
 .dropdown {
   position: absolute;
   top: calc(100% + 8px);
@@ -384,10 +353,6 @@
 .logoutBtn:hover {
   background: var(--color-danger-light);
 }
-
-/* ============================================================
-   MENU MOBILE
-   ============================================================ */
 .mobileTrigger {
   display: none;
   width: 36px;
@@ -537,10 +502,6 @@
   justify-content: center;
   gap: 8px;
 }
-
-/* ============================================================
-   RESPONSIVE
-   ============================================================ */
 @media (max-width: 880px) {
   .nav {
     display: none;

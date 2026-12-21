@@ -37,8 +37,6 @@ export default function AdminUsers() {
 
   const debouncedQuery = useDebounce(query, 300);
 
-  // Ref sur toast : évite que sa nouvelle identité à chaque rendu
-  // ne relance le chargement en boucle.
   const toastRef = useRef(toast);
   useEffect(() => { toastRef.current = toast; }, [toast]);
 useEffect(() => {
@@ -58,14 +56,12 @@ useEffect(() => {
     return () => { cancelled = true; };
   }, [debouncedQuery, activeFilter]);
 
-  // Packs actifs, pour l'attribution aux organisateurs
   useEffect(() => {
     fetchPacks("true")
       .then(setPacks)
       .catch((err) => console.error("Erreur chargement packs:", err));
   }, []);
 
-  // Ouvre la modale en pré-sélectionnant le pack actuel
   const openUser = (u) => {
     setPackChoisi(u.abonnement?.pack?.id ? String(u.abonnement.pack.id) : "");
     setSelected(u);
@@ -75,11 +71,10 @@ useEffect(() => {
       .catch(() => setHistorique([]));
   };
 
-  // Remplace un utilisateur dans la liste après une action
   const replaceUser = (updated) => {
     setUsers((prev) => prev.map((u) => (u.id === updated.id ? updated : u)));
     setSelected((prev) => (prev && prev.id === updated.id ? updated : prev));
-    signalerChangement(); // compteurs de la vue d'ensemble à jour
+    signalerChangement();
   };
 
   const handleToggleActive = async (u) => {
@@ -168,7 +163,6 @@ useEffect(() => {
         </p>
       </div>
 
-      {/* Barre de recherche + filtres */}
       <div className={styles.toolbar}>
         <div className={styles.searchWrap}>
           <Search size={16} className={styles.searchIcon} />
@@ -202,7 +196,6 @@ useEffect(() => {
         </div>
       </div>
 
-      {/* Compteurs */}
       {!loading && (
         <div className={styles.countRow}>
           <span className={styles.countMain}>
@@ -223,7 +216,6 @@ useEffect(() => {
         </div>
       )}
 
-      {/* Liste */}
       {loading ? (
         <div className={styles.loading}>Chargement...</div>
       ) : users.length === 0 ? (
@@ -299,7 +291,6 @@ useEffect(() => {
         </div>
       )}
 
-      {/* Modal de gestion */}
       {selected && (
         <div className={styles.modalOverlay} onClick={() => setSelected(null)}>
           <div className={styles.modal} onClick={(e) => e.stopPropagation()}>

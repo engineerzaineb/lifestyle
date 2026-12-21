@@ -9,12 +9,10 @@ export default function Logout() {
   const navigate = useNavigate();
   const [countdown, setCountdown] = useState(5);
 
-  // déconnexion automatique au chargement de la page
   useEffect(() => {
     logout();
   }, [logout]);
 
-  // décompte de redirection automatique
   useEffect(() => {
     if (countdown <= 0) {
       navigate("/");

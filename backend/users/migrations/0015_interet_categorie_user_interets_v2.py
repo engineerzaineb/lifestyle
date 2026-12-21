@@ -3,9 +3,6 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-    """Étape 1 : chaque centre d'intérêt peut être rattaché à une catégorie ;
-    nouveau lien temporaire Utilisateur -> Interet (l'ancien pointe vers Categorie)."""
-
     dependencies = [
         ('users', '0014_alter_journalactivite_action_and_more'),
         ('events', '0018_reservation_date_confirmation_reservation_expire_le_and_more'),

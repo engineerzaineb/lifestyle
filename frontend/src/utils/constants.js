@@ -1,10 +1,8 @@
-// URL de base du backend : à changer dans frontend/.env (VITE_API_URL) pour un tunnel ou un hébergement
 export const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:8000/api";
 
-// Rôles utilisateurs 
 export const ROLES = {
   UTILISATEUR: "utilisateur",
-  CLIENT: "client",       // = Organisateur
+  CLIENT: "client",
   ADMIN: "admin",
 };
 
@@ -14,7 +12,6 @@ export const ROLE_LABELS = {
   admin: "Administrateur",
 };
 
-// Statuts des événements
 export const EVENT_STATUTS = {
   BROUILLON: "brouillon",
   EN_ATTENTE: "en_attente",
@@ -33,7 +30,6 @@ export const EVENT_STATUT_LABELS = {
   termine: "Terminé",
 };
 
-// Villes de Tunisie 
 export const VILLES_TUNISIE = [
   "Tunis", "La Marsa", "Sidi Bou Saïd", "Carthage", "Hammamet",
   "Sousse", "Monastir", "Djerba", "Bizerte", "Nabeul", "Sfax", "Gabès", 
@@ -42,7 +38,6 @@ export const VILLES_TUNISIE = [
 
 ];
 
-// Catégories par défaut 
 export const CATEGORIES = {
   musique: { nom: "Musique", color: "#EC4899", emoji: "🎷" },
   food: { nom: "Food", color: "#F97316", emoji: "🍽️" },
@@ -54,19 +49,16 @@ export const CATEGORIES = {
   tech: { nom: "Tech", color: "#0891B2", emoji: "💻" },
 };
 
-// Clés localStorage
 export const STORAGE_KEYS = {
   USER: "lifestyle_user",
   TOKEN: "lifestyle_token",
   REFRESH_TOKEN: "lifestyle_refresh_token",
 };
 
-// Modes de paiement
 export const PAYMENT_METHODS = [
   { id: "card", label: "Carte bancaire" },
   { id: "d17", label: "D17" },
   { id: "edinar", label: "e-DINAR" },
 ];
-// Coordonnées GPS par défaut (Tunis) si user refuse la géolocalisation
 export const DEFAULT_LATITUDE = 36.806495;
 export const DEFAULT_LONGITUDE = 10.181530;

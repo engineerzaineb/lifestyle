@@ -11,15 +11,10 @@ import {
 } from "../../services/authService";
 import styles from "./Login.module.css";
 
-// Client ID Google fourni par le compte développeur de TWINKLE (via .env front).
-// Tant qu'il est vide, le bouton Google prévient que la config est manquante.
 const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || "";
-// Identifiant de l'application Meta for Developers (Facebook Login), via .env front
 const FACEBOOK_APP_ID = import.meta.env.VITE_FACEBOOK_APP_ID || "";
 const FACEBOOK_API_VERSION = import.meta.env.VITE_FACEBOOK_API_VERSION || "v22.0";
 
-// Le SDK Facebook est chargé à l'ouverture de la page : la fenêtre de connexion
-// doit s'ouvrir directement au clic, sinon le navigateur la bloque.
 function chargerSdkFacebook() {
   if (!FACEBOOK_APP_ID || window.FB || document.getElementById("facebook-jssdk")) return;
   window.fbAsyncInit = () => {
@@ -33,7 +28,6 @@ function chargerSdkFacebook() {
   document.body.appendChild(s);
 }
 
-// Le script Google Identity Services est chargé une seule fois pour toute l'application.
 let chargementGoogle = null;
 function chargerGoogle() {
   if (window.google?.accounts?.id) return Promise.resolve();
@@ -63,12 +57,10 @@ export default function Login() {
   const [globalError, setGlobalError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
-  // Page de destination après login
   const redirectTo = location.state?.from || null;
 
   useEffect(() => { chargerSdkFacebook(); }, []);
 
-  // Validation du formulaire
   const validate = () => {
     const newErrors = {};
     if (!email.trim()) newErrors.email = "Email requis";
@@ -78,7 +70,6 @@ export default function Login() {
     return Object.keys(newErrors).length === 0;
   };
 
-  // Soumission : appelle le vrai backend Django
   const handleSubmit = async (e) => {
     e.preventDefault();
     setGlobalError("");
@@ -87,20 +78,15 @@ export default function Login() {
     setIsLoading(true);
 
     try {
-      // Appel API vers POST /api/auth/login/
       const response = await loginApi({
         email: email.trim().toLowerCase(),
         password,
       });
 
-      // Le backend renvoie { access, refresh, user }
       const { access, refresh, user } = response;
 
-      // Stocke tout dans le AuthContext (qui sauvegarde aussi dans localStorage)
       login(user, access, refresh);
 
-      // Redirection selon le rôle de l'utilisateur
-      // Redirection selon le rôle de l'utilisateur
         if (redirectTo) {
           navigate(redirectTo);
         } else if (user.role === "admin") {
@@ -111,7 +97,6 @@ export default function Login() {
           navigate("/home");
         }
     } catch (err) {
-      // Gestion des erreurs du backend
       if (err.response?.status === 401) {
         setGlobalError("Email ou mot de passe incorrect.");
       } else if (err.response?.data?.detail) {
@@ -130,8 +115,6 @@ export default function Login() {
     }
   };
 
-  // Une fois le { access, refresh, user } reçu du backend (login social),
-  // on fait exactement comme le login classique : on stocke et on redirige.
   const finishSocialLogin = ({ access, refresh, user }) => {
     login(user, access, refresh);
     if (redirectTo) navigate(redirectTo);
@@ -140,11 +123,6 @@ export default function Login() {
     else navigate("/home");
   };
 
-  // Connexion Google : notre bouton « Continuer avec Google ».
-  // Au clic, Google ouvre sa fenêtre de connexion avec le choix du compte
-  // (« Utiliser un autre compte » compris). Aucune adresse n'est affichée sur la page.
-  // Le script Google est chargé dès l'ouverture de la page : la fenêtre doit
-  // s'ouvrir directement au clic, sinon le navigateur la bloque.
   const googleClientRef = useRef(null);
   useEffect(() => {
     if (!GOOGLE_CLIENT_ID) return;
@@ -197,7 +175,6 @@ export default function Login() {
     googleClientRef.current.requestAccessToken();
   };
 
-  // Connexion Facebook : nécessite le SDK Facebook + App ID (côté entreprise).
   const handleFacebookLogin = () => {
     setGlobalError("");
     if (!FACEBOOK_APP_ID) {
@@ -228,7 +205,6 @@ export default function Login() {
   return (
     <div className={styles.page}>
       <div className={styles.container}>
-        {/* Logo */}
         <div className={styles.logoWrapper}>
           <div className={styles.logoIcon}>E</div>
         </div>
@@ -248,7 +224,6 @@ export default function Login() {
         )}
 
         <form onSubmit={handleSubmit} className={styles.form}>
-          {/* Email */}
           <div className={styles.field}>
             <label className={styles.label}>Email</label>
             <div className={`${styles.inputWrapper} ${errors.email ? styles.error : ""}`}>
@@ -266,7 +241,6 @@ export default function Login() {
             {errors.email && <p className={styles.errorMsg}>{errors.email}</p>}
           </div>
 
-          {/* Mot de passe */}
           <div className={styles.field}>
             <div className={styles.fieldHeader}>
               <label className={styles.label}>Mot de passe</label>
@@ -295,7 +269,6 @@ export default function Login() {
             {errors.password && <p className={styles.errorMsg}>{errors.password}</p>}
           </div>
 
-          {/* Se souvenir de moi */}
           <label className={styles.remember}>
             <button
               type="button"
@@ -307,7 +280,6 @@ export default function Login() {
             Se souvenir de moi
           </label>
 
-          {/* Bouton de connexion */}
           <button
             type="submit"
             disabled={isLoading}
@@ -327,10 +299,8 @@ export default function Login() {
           </button>
         </form>
 
-        {/* Séparateur */}
         <div className={styles.divider}>OU CONTINUER AVEC</div>
 
-        {/* OAuth */}
         <div className={styles.oauthGrid}>
           <button
             type="button"
@@ -357,7 +327,6 @@ export default function Login() {
   );
 }
 
-// Icônes SVG inline pour Google et Facebook
 function GoogleIcon() {
   return (
     <svg width="14" height="14" viewBox="0 0 24 24">

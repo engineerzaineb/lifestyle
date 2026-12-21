@@ -3,7 +3,6 @@ import { Award } from "lucide-react";
 import { fetchMonPalier } from "../../services/fideliteService";
 import styles from "./FideliteCard.module.css";
 
-// Labels avec accents (le backend renvoie des noms sans accents) 
 const LABELS = {
   Membre: "Membre",
   Silver: "Silver",
@@ -18,7 +17,7 @@ export default function FideliteCard() {
     let cancelled = false;
     fetchMonPalier()
       .then((data) => { if (!cancelled) setInfo(data); })
-      .catch(() => { /* silencieux : la carte ne s'affiche pas en cas d'erreur */ });
+      .catch(() => { });
     return () => { cancelled = true; };
   }, []);
 
@@ -27,7 +26,6 @@ export default function FideliteCard() {
   const { nb_reservations, palier, palier_suivant } = info;
   const label = LABELS[palier.nom] || palier.nom;
 
-  // Progression vers le palier suivant (en % de la barre)
   let progression = 100;
   if (palier_suivant) {
     const debut = palier.seuil;

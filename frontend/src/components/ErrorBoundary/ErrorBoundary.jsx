@@ -2,7 +2,6 @@ import { Component } from "react";
 import { AlertTriangle, RefreshCw, Home } from "lucide-react";
 import styles from "./ErrorBoundary.module.css";
 
-
 export default class ErrorBoundary extends Component {
   constructor(props) {
     super(props);
@@ -14,7 +13,6 @@ export default class ErrorBoundary extends Component {
   }
 
   componentDidCatch(error, errorInfo) {
-    // En production, on enverrait à Sentry ou autre service
     console.error("ErrorBoundary caught:", error, errorInfo);
   }
 

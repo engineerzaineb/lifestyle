@@ -36,7 +36,6 @@ export default function DevenirOrganisateur() {
   const [historique, setHistorique] = useState([]);
   const [showHistorique, setShowHistorique] = useState(false);
 
-  // Brouillons
   const [brouillons, setBrouillons] = useState([]);
   const [showBrouillonModal, setShowBrouillonModal] = useState(false);
   const [editingBrouillon, setEditingBrouillon] = useState(null);
@@ -51,14 +50,13 @@ export default function DevenirOrganisateur() {
     site_web: "",
     reseaux_sociaux: "",
     categories_prevues: [],
-    nouvelles_categories: [],   // catégories proposées par l'orga (texte libre)
+    nouvelles_categories: [],
   });
   const [logo, setLogo] = useState(null);
   const [errors, setErrors] = useState({});
 
   const { version } = useSync();
 
-  // Charge la demande existante + les catégories
   useEffect(() => {
     Promise.all([
       getMyDemandeOrganisateur().catch(() => null),
@@ -70,10 +68,8 @@ export default function DevenirOrganisateur() {
       setHistorique(histo || []);
       setLoading(false);
     });
-    // `version` : la demande est relue dès qu'une décision arrive (acceptée, refusée)
   }, [version]);
 
-  // Charge les brouillons quand la demande est en attente
   useEffect(() => {
     if (demande && demande.statut === "en_attente") {
       loadBrouillons();
@@ -87,16 +83,12 @@ export default function DevenirOrganisateur() {
       .catch((err) => console.error("Erreur chargement brouillons :", err));
   };
 
-  // Si déjà organisateur, rediriger
   useEffect(() => {
     if (user?.is_organisateur) {
       navigate("/dashboard");
     }
   }, [user, navigate]);
 
-  // Si la demande vient d'être validée par l'admin mais que l'AuthContext
-  // local est encore stale (is_organisateur=false), on rafraîchit depuis /me/
-  // pour que la prochaine navigation reflète le nouveau statut.
   useEffect(() => {
     if (demande?.statut === "valide" && !user?.is_organisateur) {
       getCurrentUser()
@@ -190,7 +182,6 @@ export default function DevenirOrganisateur() {
     }
   };
 
-  // Brouillons
   const handleNewBrouillon = () => {
     setEditingBrouillon(null);
     setShowBrouillonModal(true);
@@ -240,7 +231,6 @@ export default function DevenirOrganisateur() {
           Retour au profil
         </button>
 
-        {/* === HISTORIQUE DES DEMANDES (bouton + panneau repliable) === */}
         {historique.length > 0 && (
           <div style={{ marginBottom: 20 }}>
             <button
@@ -299,7 +289,6 @@ export default function DevenirOrganisateur() {
           </div>
         )}
 
-        {/* === DEMANDE EN ATTENTE === */}
         {demande && demande.statut === "en_attente" && (
           <>
             <div className={styles.statusCard}>
@@ -334,7 +323,6 @@ export default function DevenirOrganisateur() {
               </button>
             </div>
 
-            {/* === SECTION BROUILLONS === */}
             <div className={styles.brouillonsCard}>
               <div className={styles.brouillonsHeader}>
                 <div>
@@ -409,9 +397,6 @@ export default function DevenirOrganisateur() {
           </>
         )}
 
-        {/* === DEMANDE VALIDÉE (seulement si l'utilisateur est VRAIMENT organisateur) ===
-             Si l'admin a retiré le statut, on ne montre plus "Félicitations"
-             même si une ancienne demande "valide" traîne encore. */}
         {demande && demande.statut === "valide" && user?.is_organisateur && (
           <div className={styles.statusCard}>
             <div
@@ -436,7 +421,6 @@ export default function DevenirOrganisateur() {
           </div>
         )}
 
-        {/* === DEMANDE REFUSÉE === */}
         {demande && demande.statut === "refuse" && (
           <div className={styles.statusCard}>
             <div className={`${styles.statusIcon} ${styles.statusRefused}`}>
@@ -455,7 +439,6 @@ export default function DevenirOrganisateur() {
             <button
               onClick={async () => {
                 try {
-                  // On supprime la demande refusée en base pour permettre la re-soumission
                   await cancelMyDemandeOrganisateur();
                   setDemande(null);
                   toast.info("Vous pouvez remplir une nouvelle demande");
@@ -472,9 +455,6 @@ export default function DevenirOrganisateur() {
           </div>
         )}
 
-        {/* === FORMULAIRE ===
-             Affiché s'il n'y a pas de demande, OU si une demande "valide" existe
-             mais que l'utilisateur n'est plus organisateur (statut retiré par l'admin). */}
         {(!demande || (demande.statut === "valide" && !user?.is_organisateur)) && (
           <FormulaireDemand
             form={form}
@@ -490,7 +470,6 @@ export default function DevenirOrganisateur() {
         )}
       </div>
 
-      {/* Modal de brouillon */}
       {showBrouillonModal && (
         <BrouillonModal
           brouillon={editingBrouillon}
@@ -502,7 +481,6 @@ export default function DevenirOrganisateur() {
   );
 }
 
-// Le formulaire séparé
 function FormulaireDemand({
   form, errors, categories, logo, submitting,
   updateField, toggleCategorie, setLogo, onSubmit,
@@ -523,7 +501,6 @@ function FormulaireDemand({
       </div>
 
       <form onSubmit={onSubmit} className={styles.form}>
-        {/* Nom organisation */}
         <div className={styles.field}>
           <label className={styles.label}>
             Nom de l'organisation <span className={styles.req}>*</span>
@@ -538,7 +515,6 @@ function FormulaireDemand({
           {errors.nom_organisation && <p className={styles.errMsg}>{errors.nom_organisation}</p>}
         </div>
 
-        {/* Type organisation */}
         <div className={styles.field}>
           <label className={styles.label}>
             Type d'organisation <span className={styles.req}>*</span>
@@ -557,7 +533,6 @@ function FormulaireDemand({
           </div>
         </div>
 
-        {/* Matricule fiscal */}
         <div className={styles.field}>
           <label className={styles.label}>
             Matricule fiscal <span className={styles.req}>*</span>
@@ -572,7 +547,6 @@ function FormulaireDemand({
           {errors.matricule_fiscal && <p className={styles.errMsg}>{errors.matricule_fiscal}</p>}
         </div>
 
-        {/* Adresse */}
         <div className={styles.field}>
           <label className={styles.label}>
             Adresse professionnelle <span className={styles.req}>*</span>
@@ -587,7 +561,6 @@ function FormulaireDemand({
           {errors.adresse && <p className={styles.errMsg}>{errors.adresse}</p>}
         </div>
 
-        {/* Téléphone pro */}
         <div className={styles.field}>
           <label className={styles.label}>
             Téléphone professionnel <span className={styles.req}>*</span>
@@ -602,7 +575,6 @@ function FormulaireDemand({
           {errors.telephone_pro && <p className={styles.errMsg}>{errors.telephone_pro}</p>}
         </div>
 
-        {/* Description */}
         <div className={styles.field}>
           <label className={styles.label}>
             Description / Motivations <span className={styles.req}>*</span>
@@ -617,7 +589,6 @@ function FormulaireDemand({
           {errors.description && <p className={styles.errMsg}>{errors.description}</p>}
         </div>
 
-        {/* Site web (optionnel) */}
         <div className={styles.field}>
           <label className={styles.label}>
             Site web <span className={styles.optional}>(optionnel)</span>
@@ -631,7 +602,6 @@ function FormulaireDemand({
           />
         </div>
 
-        {/* Réseaux sociaux (optionnel) */}
         <div className={styles.field}>
           <label className={styles.label}>
             Lien réseaux sociaux <span className={styles.optional}>(optionnel)</span>
@@ -645,8 +615,6 @@ function FormulaireDemand({
           />
         </div>
 
-        {/* QR code généré automatiquement à partir du lien principal.
-            On privilégie le site web, sinon les réseaux sociaux. */}
         {(() => {
           const lien = (form.site_web || form.reseaux_sociaux || "").trim();
           if (!lien) return null;
@@ -673,7 +641,6 @@ function FormulaireDemand({
           );
         })()}
 
-        {/* Logo (optionnel) */}
         <div className={styles.field}>
           <label className={styles.label}>
             Logo <span className={styles.optional}>(optionnel)</span>
@@ -687,7 +654,6 @@ function FormulaireDemand({
           {logo && <p className={styles.fileName}>📎 {logo.name}</p>}
         </div>
 
-        {/* Catégories prévues */}
         <div className={styles.field}>
           <label className={styles.label}>
             Catégories d'événements prévues <span className={styles.req}>*</span>
@@ -705,7 +671,6 @@ function FormulaireDemand({
             ))}
           </div>
 
-          {/* Proposer une catégorie qui n'existe pas (validée par un admin) */}
           <div style={{ marginTop: 12 }}>
             <input
               type="text"
@@ -759,7 +724,6 @@ function FormulaireDemand({
           {errors.categories && <p className={styles.errMsg}>{errors.categories}</p>}
         </div>
 
-        {/* Submit */}
         <button type="submit" disabled={submitting} className={styles.submitBtn}>
           {submitting ? "Envoi en cours..." : "Soumettre ma demande"}
         </button>

@@ -1,8 +1,3 @@
-"""Génération des billets en PDF : deux billets par page A4, chacun avec son QR code.
-
-Le QR code contient l'adresse de la page de contrôle : en le scannant avec
-l'appareil photo d'un téléphone, l'organisateur ouvre directement le billet.
-"""
 import io
 import os
 
@@ -19,7 +14,6 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen import canvas
 
-# Police fournie avec ReportLab : accents français garantis sur tous les systèmes
 _DOSSIER_POLICES = os.path.join(os.path.dirname(reportlab.__file__), 'fonts')
 if 'Vera' not in pdfmetrics.getRegisteredFontNames():
     pdfmetrics.registerFont(TTFont('Vera', os.path.join(_DOSSIER_POLICES, 'Vera.ttf')))
@@ -42,7 +36,6 @@ def _date_fr(dt):
 
 
 def _texte_coupe(c, texte, police, taille, largeur_max, max_lignes=2):
-    """Coupe un texte en lignes qui tiennent dans la largeur donnée."""
     mots, lignes, courante = texte.split(), [], ""
     for mot in mots:
         essai = f"{courante} {mot}".strip()
@@ -64,7 +57,6 @@ def _dessiner_billet(c, billet, x, y, largeur, hauteur, numero, total):
     event = r.event
     marge = 8 * mm
 
-    # Cadre et bandeau
     c.setStrokeColor(colors.HexColor('#D1D5DB'))
     c.setLineWidth(0.8)
     c.roundRect(x, y, largeur, hauteur, 4 * mm, stroke=1, fill=0)
@@ -77,7 +69,6 @@ def _dessiner_billet(c, billet, x, y, largeur, hauteur, numero, total):
     c.setFont('Vera', 9)
     c.drawRightString(x + largeur - marge, y + hauteur - 9 * mm, f"Billet {numero} / {total}")
 
-    # QR code à droite
     taille_qr = 52 * mm
     qr = QrCodeWidget(url_controle(billet.code))
     x0, y0, x1, y1 = qr.getBounds()
@@ -94,7 +85,6 @@ def _dessiner_billet(c, billet, x, y, largeur, hauteur, numero, total):
     c.setFillColor(GRIS)
     c.drawCentredString(qr_x + taille_qr / 2, qr_y - 10 * mm, "Code à présenter à l'entrée")
 
-    # Informations à gauche
     zone = largeur - 2 * marge - taille_qr - 8 * mm
     ty = y + hauteur - 25 * mm
     c.setFillColor(ENCRE)
@@ -124,7 +114,6 @@ def _dessiner_billet(c, billet, x, y, largeur, hauteur, numero, total):
             ty -= 4.8 * mm
         ty -= 1.5 * mm
 
-    # Pied : consigne, ou tampon si le billet a déjà servi
     c.setFont('Vera', 8)
     c.setFillColor(GRIS)
     c.drawString(x + marge, y + 6 * mm,
@@ -137,7 +126,6 @@ def _dessiner_billet(c, billet, x, y, largeur, hauteur, numero, total):
 
 
 def generer_pdf_billets(reservation):
-    """PDF de tous les billets (valides ou déjà utilisés) d'une réservation confirmée."""
     billets = list(reservation.billets.exclude(statut='annule')
                    .select_related('type_billet', 'reservation__event', 'reservation__user'))
     tampon = io.BytesIO()

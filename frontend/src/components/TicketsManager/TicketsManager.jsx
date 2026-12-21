@@ -9,7 +9,6 @@ import {
 } from "../../services/ticketService";
 import styles from "./TicketsManager.module.css";
 
-
 export default function TicketsManager({
   tickets = [],
   onChange,
@@ -17,9 +16,7 @@ export default function TicketsManager({
   maxTickets = 5,
   required = true,
 }) {
-  // HANDLERS
 
-  // Ajouter un nouveau billet vide
   const handleAdd = () => {
     if (tickets.length >= maxTickets) return;
     const newTicket = createEmptyTicket({
@@ -28,29 +25,24 @@ export default function TicketsManager({
     onChange([...tickets, newTicket]);
   };
 
-  // Supprimer un billet à un index donné
   const handleRemove = (index) => {
-    if (tickets.length <= 1) return; // Au moins 1 billet
+    if (tickets.length <= 1) return;
     const updated = tickets.filter((_, i) => i !== index);
     onChange(updated);
   };
 
-  // Modifier un champ d'un billet
   const handleFieldChange = (index, field, value) => {
     const updated = [...tickets];
     updated[index] = updateTicketField(updated[index], field, value);
     onChange(updated);
   };
 
-  // CALCULS pour résumé (total places, prix min, bon plan...)
   const totalCapacity = getTotalCapacity(tickets);
   const minPrice = getMinPrice(tickets);
   const hasDeals = hasBonPlan(tickets);
 
-  // RENDER
   return (
     <div className={styles.container}>
-      {/* Header avec résumé */}
       <div className={styles.header}>
         <label className={styles.label}>
           Types de billets
@@ -70,12 +62,10 @@ export default function TicketsManager({
         )}
       </div>
 
-      {/* Erreur globale */}
       {errors._global && (
         <div className={styles.globalError}>{errors._global}</div>
       )}
 
-      {/* Liste des billets */}
       <div className={styles.list}>
         {tickets.map((ticket, index) => (
           <TicketEditor
@@ -90,7 +80,6 @@ export default function TicketsManager({
         ))}
       </div>
 
-      {/* Bouton ajouter */}
       <button
         type="button"
         onClick={handleAdd}

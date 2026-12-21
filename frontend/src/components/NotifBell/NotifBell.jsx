@@ -6,13 +6,10 @@ import styles from "./NotifBell.module.css";
 
 export default function NotifBell() {
   const navigate = useNavigate();
-  // Tout vient de la source commune : la cloche, la page Notifications et le
-  // menu admin affichent toujours les mêmes chiffres.
   const { notifs, nonVues, nonLues, estLue, voirTout, marquerUneLue, toutLire } = useSync();
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
 
-  // Ferme le menu si on clique ailleurs
   useEffect(() => {
     function onClickOutside(e) {
       if (ref.current && !ref.current.contains(e.target)) setOpen(false);
@@ -21,7 +18,6 @@ export default function NotifBell() {
     return () => document.removeEventListener("mousedown", onClickOutside);
   }, []);
 
-  // Clic sur une notification : marque lue (partout) + navigue vers le lien
   const handleClick = (notif) => {
     marquerUneLue(notif);
     setOpen(false);
@@ -30,9 +26,6 @@ export default function NotifBell() {
 
   const handleToutLu = () => toutLire(notifs[0]?.id);
 
-  // Ouvre/ferme le menu. À l'ouverture, les notifications sont « vues » :
-  // le badge rouge disparaît, mais chacune reste en surbrillance (non lue)
-  // tant que l'utilisateur ne l'a pas ouverte — comme sur Facebook.
   const toggleMenu = () => {
     const willOpen = !open;
     setOpen(willOpen);

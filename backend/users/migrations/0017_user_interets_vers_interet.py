@@ -2,8 +2,6 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-    """Étape 3 : l'utilisateur est relié à ses centres d'intérêt (Interet) et non plus directement aux catégories."""
-
     dependencies = [
         ('users', '0016_convertir_centres_interet'),
     ]

@@ -29,7 +29,6 @@ export default function AdminEvents() {
   const [motifRefus, setMotifRefus] = useState("");
   const [processing, setProcessing] = useState(false);
 
-  // Charge les événements selon l'onglet actif
   const loadEvents = (silencieux = false) => {
     if (!silencieux) setLoading(true);
     fetchEventsAModerer(activeTab)
@@ -46,8 +45,6 @@ export default function AdminEvents() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeTab]);
 
-  // Nouveauté ailleurs (nouvelle demande, décision d'un autre admin…) :
-  // la liste se recharge sans clignoter.
   const versionVue = useRef(version);
   useEffect(() => {
     if (version === versionVue.current) return;
@@ -56,7 +53,6 @@ export default function AdminEvents() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [version]);
 
-  // Valide un événement
   const handleValider = async (id) => {
     setProcessing(true);
     try {
@@ -64,7 +60,7 @@ export default function AdminEvents() {
       toast.success("Événement validé et publié.");
       setSelectedEvent(null);
       loadEvents();
-      signalerChangement(); // badges, vue d'ensemble et autres listes à jour
+      signalerChangement();
     } catch (err) {
       console.error("Erreur validation:", err);
       toast.error("Erreur lors de la validation");
@@ -73,8 +69,6 @@ export default function AdminEvents() {
     }
   };
 
-  // Refuse un événement
-  // Suppression définitive (le serveur la refuse si l'événement a des réservations)
   const handleSupprimer = async (event) => {
     if (!window.confirm(`Supprimer définitivement « ${event.titre} » ?\n\nCette action est irréversible.`)) return;
 
@@ -105,7 +99,7 @@ export default function AdminEvents() {
       setMotifRefus("");
       setSelectedEvent(null);
       loadEvents();
-      signalerChangement(); // badges, vue d'ensemble et autres listes à jour
+      signalerChangement();
     } catch (err) {
       console.error("Erreur refus:", err);
       toast.error("Erreur lors du refus");
@@ -121,7 +115,6 @@ export default function AdminEvents() {
     });
   };
 
-  // Nom de l'organisateur (le serializer peut renvoyer plusieurs formats)
   const getOrganisateurNom = (ev) => {
     if (ev.organisateur_nom) return ev.organisateur_nom;
     if (ev.organisateur?.prenom || ev.organisateur?.nom)
@@ -136,7 +129,6 @@ export default function AdminEvents() {
         <p className={styles.subtitle}>Validez ou refusez les événements soumis</p>
       </div>
 
-      {/* Onglets */}
       <div className={styles.tabs}>
         {TABS.map((tab) => {
           const Icon = tab.icon;
@@ -153,7 +145,6 @@ export default function AdminEvents() {
         })}
       </div>
 
-      {/* Liste */}
       {loading ? (
         <div className={styles.loading}>Chargement...</div>
       ) : events.length === 0 ? (
@@ -221,7 +212,6 @@ export default function AdminEvents() {
         </div>
       )}
 
-      {/* Modal de détail */}
       {selectedEvent && (
         <DetailModal
           event={selectedEvent}
@@ -235,7 +225,6 @@ export default function AdminEvents() {
         />
       )}
 
-      {/* Modal de refus */}
       {refusModal && (
         <RefusModal
           event={refusModal}
@@ -250,7 +239,6 @@ export default function AdminEvents() {
   );
 }
 
-// Modal de détail complet
 function DetailModal({ event, onClose, onValider, onRefuser, onSupprimer, processing, formatDate, getOrganisateurNom }) {
   const formatPrix = (prix) => {
     if (prix === null || prix === undefined) return "Non renseigné";
@@ -301,7 +289,6 @@ function DetailModal({ event, onClose, onValider, onRefuser, onSupprimer, proces
           </div>
         </div>
 
-        {/* Si refusé, afficher le motif */}
         {event.statut === "refuse" && event.motif_refus && (
           <div className={styles.modalFooter}>
             <div className={styles.refusInfo}>
@@ -310,7 +297,6 @@ function DetailModal({ event, onClose, onValider, onRefuser, onSupprimer, proces
           </div>
         )}
 
-        {/* Actions : suppression (tous les statuts) + modération si en attente */}
         <div className={styles.modalFooter}>
           <button
             onClick={() => onSupprimer(event)}
@@ -357,7 +343,6 @@ function DetailRow({ icon: Icon, label, value }) {
   );
 }
 
-// Modal de refus avec motif
 function RefusModal({ event, motif, onMotifChange, onConfirm, onClose, processing }) {
   return (
     <div className={styles.modalOverlay} onClick={onClose}>

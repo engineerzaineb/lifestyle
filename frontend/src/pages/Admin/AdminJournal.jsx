@@ -21,7 +21,6 @@ const TYPES = [
 
 const ICONES = Object.fromEntries(TYPES.filter((t) => t.icon).map((t) => [t.value, t.icon]));
 
-// Couleur du badge selon l'action
 const TON = {
   valide: "succes", publie: "succes", active: "succes", promu: "succes", reactive: "succes", attribue: "succes",
   paye: "succes",
@@ -30,7 +29,6 @@ const TON = {
   archive: "neutre", rembourse: "neutre",
 };
 
-// Libellés lisibles pour les clés de « details »
 const LIBELLES = {
   pack: "Pack", ancien_pack: "Ancien pack", prix: "Prix (DT)", duree: "Durée",
   date_debut: "Début", date_fin: "Fin", statut: "Statut", publie_le: "Publié le",
@@ -47,7 +45,6 @@ const formatDateHeure = (d) =>
     day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit",
   });
 
-// Affiche une valeur de détail (date ISO, booléen, liste...)
 function valeur(v) {
   if (v === null || v === undefined || v === "") return "—";
   if (typeof v === "boolean" || v === "True" || v === "False") return v === true || v === "True" ? "Oui" : "Non";
@@ -109,7 +106,6 @@ export default function AdminJournal() {
   const debouncedQuery = useDebounce(query, 300);
   const { version } = useSync();
 
-  // Recharge la 1re page à chaque changement de filtre ; « Voir plus » ajoute la suivante
   useEffect(() => {
     let cancelled = false;
     fetchJournal({ page, type, q: debouncedQuery.trim().length >= 2 ? debouncedQuery.trim() : "", depuis, jusqua })
@@ -117,7 +113,6 @@ export default function AdminJournal() {
         if (cancelled) return;
         setEntrees((prev) => {
           if (page === 1) return data.results;
-          // sans doublon : de nouvelles entrées ont pu décaler la pagination
           const connus = new Set(prev.map((e) => e.id));
           return [...prev, ...data.results.filter((e) => !connus.has(e.id))];
         });
@@ -133,8 +128,6 @@ export default function AdminJournal() {
     return () => { cancelled = true; };
   }, [page, type, debouncedQuery, depuis, jusqua]);
 
-  // Une action vient d'avoir lieu (ici ou ailleurs) : les nouvelles entrées
-  // apparaissent en tête, sans perdre les pages déjà chargées.
   const versionVue = useRef(version);
   useEffect(() => {
     if (version === versionVue.current) return undefined;
@@ -150,11 +143,10 @@ export default function AdminJournal() {
         });
         setCount(data.count);
       })
-      .catch(() => { /* réessai au prochain changement */ });
+      .catch(() => { });
     return () => { cancelled = true; };
   }, [version, type, debouncedQuery, depuis, jusqua]);
 
-  // Un changement de filtre repart de la première page
   const changerFiltre = (setter) => (v) => { setter(v); setPage(1); setLoading(true); };
 
   return (

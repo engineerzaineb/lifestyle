@@ -14,8 +14,6 @@
   color: var(--color-text-muted);
   margin: 0;
 }
-
-/* Onglets */
 .tabs {
   display: flex;
   gap: 8px;
@@ -47,8 +45,6 @@
   color: var(--color-primary);
   border-bottom-color: var(--color-primary);
 }
-
-/* Liste */
 .list {
   display: flex;
   flex-direction: column;
@@ -181,8 +177,6 @@
   background: #EF4444;
   color: white;
 }
-
-/* Action destructive secondaire : à gauche du pied de la fenêtre */
 .btnSupprimer {
   display: flex;
   align-items: center;
@@ -210,8 +204,6 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
-
-/* Loading / Empty */
 .loading,
 .empty {
   text-align: center;
@@ -223,8 +215,6 @@
   margin-bottom: 12px;
   opacity: 0.4;
 }
-
-/* Modals */
 .modalOverlay {
   position: fixed;
   inset: 0;

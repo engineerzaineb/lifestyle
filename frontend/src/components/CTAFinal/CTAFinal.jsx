@@ -9,7 +9,6 @@ import { useAuth } from "../../context/useAuth";
 
 import styles from "./CTAFinal.module.css";
 
-
 export default function CTAFinal({
   title,
   subtitle = "Rejoignez 350 000 personnes qui sortent intelligemment grâce à Eventu.",
@@ -22,28 +21,23 @@ export default function CTAFinal({
 }) {
   const { user, isAuthenticated } = useAuth();
 
-  // Détermine les boutons selon le contexte de l'utilisateur
   let computedPrimaryLabel = primaryLabel;
   let computedPrimaryTo = primaryTo;
   let computedSecondaryLabel = secondaryLabel;
   let computedSecondaryTo = secondaryTo;
 
-  // Si les props ne sont pas fournies, on calcule selon le statut
   if (!primaryTo) {
     if (!isAuthenticated) {
-      // Pas connecté : inviter à créer un compte
       computedPrimaryLabel = primaryLabel || "Créer mon compte gratuit";
       computedPrimaryTo = "/register";
       computedSecondaryLabel = secondaryLabel || "Devenir organisateur";
       computedSecondaryTo = "/register";
     } else if (user?.is_organisateur) {
-      // Déjà organisateur : accès au dashboard
       computedPrimaryLabel = primaryLabel || "Mon tableau de bord";
       computedPrimaryTo = "/dashboard";
       computedSecondaryLabel = secondaryLabel || "Découvrir des événements";
       computedSecondaryTo = "/search";
     } else {
-      // Connecté mais pas organisateur : inviter à faire une demande
       computedPrimaryLabel = primaryLabel || "Devenir organisateur";
       computedPrimaryTo = "/devenir-organisateur";
       computedSecondaryLabel = secondaryLabel || "Découvrir des événements";
@@ -51,7 +45,6 @@ export default function CTAFinal({
     }
   }
 
-  // Particules flottantes
   const [particles] = useState(() => Array.from(
     { length: 12 },
     (_, i) => ({
@@ -67,7 +60,6 @@ export default function CTAFinal({
 
   return (
     <section className={styles.section}>
-      {/* Particules flottantes */}
       {particles.map((p) => (
         <span
           key={p.id}
@@ -86,7 +78,6 @@ export default function CTAFinal({
       ))}
 
       <div className={styles.inner}>
-        {/* Badge */}
         {showBadge && (
           <div className={styles.badge}>
             <span className={styles.badgeDot} />
@@ -95,7 +86,6 @@ export default function CTAFinal({
           </div>
         )}
 
-        {/* Titre */}
         <h2 className={styles.title}>
           {title || (
             <>
@@ -108,10 +98,8 @@ export default function CTAFinal({
           )}
         </h2>
 
-        {/* Sous-titre */}
         <p className={styles.subtitle}>{subtitle}</p>
 
-        {/* Boutons */}
         <div className={styles.actions}>
           <Link to={computedPrimaryTo} className={styles.btnPrimary}>
             {computedPrimaryLabel}
@@ -125,7 +113,6 @@ export default function CTAFinal({
           )}
         </div>
 
-        {/* Note */}
         {showNote && (
           <p className={styles.note}>
             <ShieldCheck size={14} className={styles.noteIcon} />
@@ -137,7 +124,6 @@ export default function CTAFinal({
   );
 }
 
-// Helper pour capitaliser la première lettre d'une chaîne
 function capitalize(str) {
   return str.charAt(0).toUpperCase() + str.slice(1);
 }

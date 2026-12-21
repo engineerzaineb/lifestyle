@@ -9,7 +9,6 @@ import styles from "./Navbar.module.css";
 import NotifBell from "../NotifBell/NotifBell";
 import NavSearch from "../NavSearch/NavSearch";
 
-
 export default function Navbar({ user = null, onLogout }) {
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -31,23 +30,19 @@ export default function Navbar({ user = null, onLogout }) {
     <>
       <header className={`${styles.header} ${scrolled ? styles.scrolled : ""}`}>
         <div className={styles.inner}>
-          {/* Logo */}
           <Link to="/" className={styles.logo}>
             <div className={styles.logoIcon}>E</div>
             <span className={styles.logoText}>Eventu</span>
           </Link>
 
-          {/* Navigation desktop */}
           <nav className={styles.nav}>
             <NavbarLink to="/" icon={Home} label="Home" />
             <NavbarLink to="/discover" icon={Compass} label="Découvrir" />
             <NavbarLink to="/contact" icon={Mail} label="Contact" />
           </nav>
 
-          {/* Barre de recherche (suggestions en direct -> page Découvrir) */}
           <NavSearch />
 
-          {/* Zone droite */}
           <div className={styles.rightZone}>
             {user ? (
               <ConnectedActions
@@ -73,7 +68,6 @@ export default function Navbar({ user = null, onLogout }) {
     </>
   );
 }
-
 
 function NavbarLink({ to, icon: Icon, label }) {
   return (
@@ -105,15 +99,12 @@ function GuestActions() {
   );
 }
 
-
 function ConnectedActions({ user, userMenuOpen, setUserMenuOpen, onLogout }) {
   const isAdmin = user.role === "admin";
-  // L'administrateur peut faire tout ce que fait l'organisateur (le serveur l'autorise déjà)
   const peutOrganiser = user.is_organisateur || isAdmin;
 
   return (
     <>
-      {/* Bouton Créer pour les organisateurs et l'administrateur */}
       {peutOrganiser && (
         <Link to="/organizer/create" className={styles.createBtn}>
           <Plus size={13} />
@@ -121,7 +112,6 @@ function ConnectedActions({ user, userMenuOpen, setUserMenuOpen, onLogout }) {
         </Link>
       )}
 
-      {/* Badge Admin */}
       {isAdmin && (
         <Link to="/admin" className={styles.adminBadge}>
           <ShieldCheck size={12} />
@@ -129,10 +119,8 @@ function ConnectedActions({ user, userMenuOpen, setUserMenuOpen, onLogout }) {
         </Link>
       )}
 
-      {/* Notifications */}
       <NotifBell />
 
-      {/* Avatar + dropdown */}
       <UserMenu
         user={user}
         isOpen={userMenuOpen}
@@ -143,16 +131,13 @@ function ConnectedActions({ user, userMenuOpen, setUserMenuOpen, onLogout }) {
   );
 }
 
-
 function UserMenu({ user, isOpen, setIsOpen, onLogout }) {
   const initials = `${user.prenom?.[0] || ""}${user.nom?.[0] || ""}`.toUpperCase();
   const fullName = `${user.prenom} ${user.nom}`;
   const isOrganizer = user.is_organisateur;
   const isAdmin = user.role === "admin";
-  // L'administrateur a aussi accès aux pages de l'organisateur
   const peutOrganiser = isOrganizer || isAdmin;
 
-  // Avatar et badge selon le statut
   let avatarClass = styles.avatarUser;
   let roleClass = styles.roleUser;
   let roleLabel = "Utilisateur";
@@ -184,7 +169,6 @@ function UserMenu({ user, isOpen, setIsOpen, onLogout }) {
             className={styles.dropdownOverlay}
           />
           <div className={styles.dropdown}>
-            {/* Carte utilisateur */}
             <div className={styles.userCard}>
               <p className={styles.userCardName}>{fullName}</p>
               <p className={styles.userCardEmail}>{user.email}</p>
@@ -193,7 +177,6 @@ function UserMenu({ user, isOpen, setIsOpen, onLogout }) {
               </span>
             </div>
 
-            {/* Liens communs à tous les utilisateurs connectés */}
             <Link to="/my-reservations" className={styles.dropdownLink}>
               <Calendar size={14} />
               Mes réservations
@@ -204,7 +187,6 @@ function UserMenu({ user, isOpen, setIsOpen, onLogout }) {
               Mes favoris
             </Link>
 
-            {/* Liens organisateur (organisateur ou administrateur) */}
             {peutOrganiser && (
               <>
                 <Link to="/dashboard" className={styles.dropdownLink}>
@@ -219,7 +201,6 @@ function UserMenu({ user, isOpen, setIsOpen, onLogout }) {
                   <FileText size={14} />
                   Brouillons
                 </Link>
-                {/* Les packs ne concernent que les organisateurs : le serveur refuse la souscription à l'administrateur */}
                 {!isAdmin && (
                   <Link to="/organizer/abonnement" className={styles.dropdownLink}>
                     <Package size={14} />
@@ -233,7 +214,6 @@ function UserMenu({ user, isOpen, setIsOpen, onLogout }) {
               </>
             )}
 
-            {/* Liens admin */}
             {isAdmin && (
               <>
                 <Link to="/admin" className={styles.dropdownLink}>
@@ -247,19 +227,16 @@ function UserMenu({ user, isOpen, setIsOpen, onLogout }) {
               </>
             )}
 
-            {/* Profil (commun à tous) */}
             <Link to="/profile" className={styles.dropdownLink}>
               <User size={14} />
               Mon profil
             </Link>
 
-            {/* Paramètres (commun à tous) */}
             <Link to="/settings" className={styles.dropdownLink}>
               <Settings size={14} />
               Paramètres
             </Link>
 
-            {/* Logout */}
             <div className={styles.dropdownDivider}>
               <button
                 onClick={() => {

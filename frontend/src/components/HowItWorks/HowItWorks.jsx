@@ -3,7 +3,6 @@ import { Compass, Ticket, Sparkles } from "lucide-react";
 import Header from "../Header/Header";
 import styles from "./HowItWorks.module.css";
 
-
 export default function HowItWorks({ showHeader = true, steps }) {
   const defaultSteps = [
     {

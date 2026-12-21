@@ -8,7 +8,6 @@ import {
 } from "../../services/organizerService";
 import { useToastContext } from "../../components/iu/Toast/ToastProvider";
 
-
 import DraftHeader from "../../components/Organizer/DraftHeader/DraftHeader";
 import DraftCard from "../../components/Organizer/DraftCard/DraftCard";
 import DraftsEmptyState from "../../components/Organizer/DraftsEmptyState/DraftsEmptyState";
@@ -16,15 +15,11 @@ import DraftsEmptyState from "../../components/Organizer/DraftsEmptyState/Drafts
 import styles from "./OrganizerDrafts.module.css";
 import { useSync } from "../../context/useSync";
 
-
 export default function OrganizerDrafts() {
   const toast = useToastContext();
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  //chargement initial
-  // Recharge silencieusement à chaque nouveauté (décision de l'admin,
-  // annulation par l'organisateur…) : la page reste cohérente avec les notifications.
   const { version } = useSync();
   const dejaCharge = useRef(false);
   useEffect(() => {
@@ -44,13 +39,11 @@ export default function OrganizerDrafts() {
     return () => { cancelled = true; };
   }, [toast, version]);
 
-  // filtre uniquement les brouillons 
   const drafts = useMemo(
     () => filterByStatusTab(events, "brouillon"),
     [events]
   );
 
-  // ACTIONS
   const handleAction = async (action, event) => {
     if (action === "delete") {
       if (!confirm(`Supprimer le brouillon "${event.titre || 'Sans titre'}" ?`)) return;
@@ -65,7 +58,6 @@ export default function OrganizerDrafts() {
       try {
         await duplicateEvent(event.id);
         toast.success("Brouillon dupliqué");
-        // Recharge la liste
         const data = await fetchMyEvents();
         setEvents(data);
       } catch {
@@ -85,7 +77,6 @@ export default function OrganizerDrafts() {
     }
   };
 
-  // RENDER
   return (
     <div className={styles.page}>
       <DraftHeader count={drafts.length} />
@@ -111,7 +102,6 @@ export default function OrganizerDrafts() {
   );
 }
 
-//SkeletonList — Animation de chargement
 function SkeletonList() {
   return (
     <div className={styles.list}>

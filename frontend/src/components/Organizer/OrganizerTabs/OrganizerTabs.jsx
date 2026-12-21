@@ -1,7 +1,6 @@
 import { STATUS_TABS } from "../../../services/organizerService";
 import styles from "./OrganizerTabs.module.css";
 
-
 export default function OrganizerTabs({ currentTab, counts = {}, onChange }) {
   return (
     <div className={styles.tabs}>

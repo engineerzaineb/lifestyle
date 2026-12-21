@@ -13,7 +13,6 @@ from .models import historiser_demande
 
 
 class IsAdminRole(permissions.BasePermission):
-    """Autorise uniquement les utilisateurs dont le rôle est 'admin'."""
     def has_permission(self, request, view):
         return (
             request.user
@@ -23,9 +22,6 @@ class IsAdminRole(permissions.BasePermission):
 
 
 class AdminUsersListView(generics.ListAPIView):
-    """GET /api/auth/admin/users/
-    Filtres : ?q=  ?role=  ?is_organisateur=true  ?is_active=false
-    """
     serializer_class = AdminUserListSerializer
     permission_classes = [IsAdminRole]
 
@@ -62,10 +58,6 @@ class AdminUsersListView(generics.ListAPIView):
 
 
 class AdminUserToggleActiveView(APIView):
-    """POST /api/auth/admin/users/<id>/toggle-active/
-    Active ou désactive un compte. Un admin ne peut pas se désactiver lui-même,
-    ni désactiver un autre administrateur.
-    """
     permission_classes = [IsAdminRole]
 
     def post(self, request, pk):
@@ -95,10 +87,6 @@ class AdminUserToggleActiveView(APIView):
 
 
 class AdminUserToggleOrganisateurView(APIView):
-    """POST /api/auth/admin/users/<id>/toggle-organisateur/
-    Promeut ou rétrograde manuellement un organisateur, sans passer par
-    le flux de demande. Réservé aux cas exceptionnels.
-    """
     permission_classes = [IsAdminRole]
 
     def post(self, request, pk):
@@ -119,10 +107,8 @@ class AdminUserToggleOrganisateurView(APIView):
                     cible=user, cible_nom=user.email, acteur=request.user, concerne=user,
                     details={'via': 'gestion des utilisateurs'})
 
-        # Cohérence : on aligne la demande éventuelle sur le nouvel état
         demande = getattr(user, 'demande_organisateur', None)
         if user.is_organisateur:
-            # PROMOTION
             if demande and demande.statut != 'valide':
                 demande.statut = 'valide'
                 demande.save(update_fields=['statut'])
@@ -132,11 +118,9 @@ class AdminUserToggleOrganisateurView(APIView):
                 lien="/dashboard",
             )
         else:
-            # RÉTROGRADATION : on supprime la demande pour qu'il puisse en refaire une
             nom_org = demande.nom_organisation if demande else ''
             if demande:
                 demande.delete()
-            # Historique : statut organisateur retiré
             historiser_demande(user, 'retiree', nom_organisation=nom_org)
             notifier(
                 user,
@@ -148,9 +132,6 @@ class AdminUserToggleOrganisateurView(APIView):
 
 
 class AdminStatsView(APIView):
-    """GET /api/auth/admin/stats/
-    Compteurs agrégés pour la vue d'ensemble du panneau admin.
-    """
     permission_classes = [IsAdminRole]
 
     def get(self, request):
@@ -173,8 +154,6 @@ class AdminStatsView(APIView):
             },
             'categories': {
                 'total': Categorie.objects.count(),
-                # proposées et pas encore traitées (une catégorie refusée mais gardée pour ses
-                # événements a aussi is_validee=False : on l'exclut grâce à sa date de refus)
                 'en_attente': Categorie.objects.filter(is_validee=False, date_refus__isnull=True).count(),
             },
             'reservations': {
@@ -184,15 +163,7 @@ class AdminStatsView(APIView):
         })
 
 
-# PACKS ET ABONNEMENTS
-
 class AdminUserAbonnementView(APIView):
-    """POST   /api/auth/admin/users/<id>/abonnement/  { "pack_id": 2 }
-    Attribue (ou change) le pack d'un organisateur depuis la page Utilisateurs
-    et renvoie l'utilisateur mis à jour. La période repart d'aujourd'hui.
-    DELETE /api/auth/admin/users/<id>/abonnement/
-    Retire l'abonnement : l'organisateur retombe sur le pack gratuit par défaut.
-    """
     permission_classes = [IsAdminRole]
 
     def _get_user(self, pk):
@@ -260,15 +231,7 @@ class AdminUserAbonnementView(APIView):
         return Response(AdminUserListSerializer(user).data)
 
 
-# JOURNAL D'ACTIVITÉ
-
 class AdminJournalView(generics.ListAPIView):
-    """GET /api/auth/admin/journal/
-    Toutes les actions tracées, des plus récentes aux plus anciennes (20 par page).
-    Filtres : ?type=evenement|categorie|pack|abonnement|organisateur|utilisateur
-              ?action=valide|refuse|...  ?concerne=<id user>  ?cible_id=<id>
-              ?q=<texte>  ?depuis=AAAA-MM-JJ  ?jusqua=AAAA-MM-JJ
-    """
     permission_classes = [IsAdminRole]
 
     def get_serializer_class(self):

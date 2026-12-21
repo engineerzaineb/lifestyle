@@ -1,5 +1,3 @@
-# Generated manually to add the 'annule' (Annulé) statut choice.
-
 from django.db import migrations, models
 
 

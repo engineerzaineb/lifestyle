@@ -1,22 +1,13 @@
 import { useState, useCallback } from "react";
 
-/**
- * Hook pour récupérer la géolocalisation de l'utilisateur via le navigateur
- *
- * Utilisation :
- *   const { position, loading, error, denied, requestPosition } = useGeolocation();
- *   <button onClick={requestPosition}>Activer la géolocalisation</button>
- */
 export function useGeolocation() {
   const [position, setPosition] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [denied, setDenied] = useState(false);
 
-  // Demande la position au navigateur (déclenche le popup natif)
   const requestPosition = useCallback(() => {
     return new Promise((resolve, reject) => {
-      // Vérifie que l'API est dispo
       if (!navigator.geolocation) {
         const err = "Géolocalisation non supportée par votre navigateur";
         setError(err);
@@ -29,7 +20,6 @@ export function useGeolocation() {
       setDenied(false);
 
       navigator.geolocation.getCurrentPosition(
-        // Succès : on reçoit la position
         (pos) => {
           const coords = {
             latitude: pos.coords.latitude,
@@ -40,7 +30,6 @@ export function useGeolocation() {
           setLoading(false);
           resolve(coords);
         },
-        // Échec : refus ou erreur
         (err) => {
           setLoading(false);
 
@@ -57,7 +46,6 @@ export function useGeolocation() {
 
           reject(err);
         },
-        // Options
         {
           enableHighAccuracy: true,
           timeout: 10000,

@@ -32,11 +32,9 @@ const EMPTY_FORM = {
   ordre: "0",
 };
 
-// Champ texte -> nombre, ou null si vide (= illimité / non utilisé)
 const nombreOuNull = (v) => (v === "" || v === null ? null : Number(v));
 const texteOuVide = (v) => (v === null || v === undefined ? "" : String(v));
 
-// Pack (API) -> valeurs du formulaire
 function packVersForm(pack) {
   return {
     nom: pack.nom,
@@ -62,7 +60,6 @@ function packVersForm(pack) {
   };
 }
 
-// Valeurs du formulaire -> payload API
 function formVersPayload(form) {
   return {
     nom: form.nom.trim(),
@@ -99,7 +96,6 @@ export default function AdminPackForm() {
   const [formError, setFormError] = useState("");
   const [nomOriginal, setNomOriginal] = useState("");
 
-  // Mode modification : charge le pack
   useEffect(() => {
     if (!isEdit) return;
     let cancelled = false;
@@ -160,7 +156,6 @@ export default function AdminPackForm() {
     }
   };
 
-  // Aperçu : même rendu que la carte de la liste
   const apercu = {
     ...formVersPayload(form),
     nom: form.nom.trim() || "Nom du pack",
@@ -198,7 +193,6 @@ export default function AdminPackForm() {
             </div>
           )}
 
-          {/* ===== INFORMATIONS ===== */}
           <section className={styles.section}>
             <h2 className={styles.sectionTitle}>Informations</h2>
 
@@ -227,7 +221,6 @@ export default function AdminPackForm() {
             </div>
           </section>
 
-          {/* ===== TARIF ===== */}
           <section className={styles.section}>
             <h2 className={styles.sectionTitle}>Tarif</h2>
 
@@ -301,7 +294,6 @@ export default function AdminPackForm() {
             </div>
           </section>
 
-          {/* ===== LIMITES ===== */}
           <section className={styles.section}>
             <h2 className={styles.sectionTitle}>Limites</h2>
             <p className={styles.sectionHint}>
@@ -360,7 +352,6 @@ export default function AdminPackForm() {
             </div>
           </section>
 
-          {/* ===== OPTIONS ===== */}
           <section className={styles.section}>
             <h2 className={styles.sectionTitle}>Options incluses</h2>
 
@@ -405,7 +396,6 @@ export default function AdminPackForm() {
             </div>
           </section>
 
-          {/* ===== PRÉSENTATION ===== */}
           <section className={styles.section}>
             <h2 className={styles.sectionTitle}>Présentation</h2>
 
@@ -465,7 +455,6 @@ export default function AdminPackForm() {
           </div>
         </div>
 
-        {/* Aperçu en direct */}
         <aside className={styles.previewCol}>
           <div className={styles.previewSticky}>
             <p className={styles.previewLabel}>

@@ -1,5 +1,3 @@
-/* ===== EN-TÊTE ===== */
-
 .header {
   margin-bottom: 24px;
 }
@@ -16,8 +14,6 @@
   color: var(--color-text-muted, #6b7280);
   margin: 0;
 }
-
-/* ===== BARRE D'OUTILS ===== */
 
 .toolbar {
   display: flex;
@@ -113,8 +109,6 @@
   color: #fff;
 }
 
-/* ===== COMPTEURS ===== */
-
 .countRow {
   display: flex;
   align-items: center;
@@ -145,8 +139,6 @@
   background: rgba(220, 38, 38, 0.08);
   color: #dc2626;
 }
-
-/* ===== LISTE ===== */
 
 .list {
   display: flex;
@@ -313,8 +305,6 @@
   color: var(--color-primary, #4f46e5);
 }
 
-/* ===== ÉTATS VIDES ===== */
-
 .loading,
 .empty {
   padding: 60px 20px;
@@ -331,8 +321,6 @@
 .empty p {
   margin: 0;
 }
-
-/* ===== MODALE ===== */
 
 .modalOverlay {
   position: fixed;
@@ -476,8 +464,6 @@
   color: var(--color-text, #1f2937);
   font-weight: 500;
 }
-
-/* Pack organisateur */
 .packBox {
   padding: 12px 14px;
   margin-bottom: 14px;
@@ -603,8 +589,6 @@
   cursor: not-allowed;
 }
 
-/* ===== RESPONSIVE ===== */
-
 @media (max-width: 760px) {
   .card {
     flex-wrap: wrap;
@@ -620,8 +604,6 @@
     margin-left: auto;
   }
 }
-
-/* Historique de l'utilisateur */
 .historiqueBox {
   padding: 12px 14px;
   margin-bottom: 14px;

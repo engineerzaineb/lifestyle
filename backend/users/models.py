@@ -3,7 +3,6 @@ from django.db import models
 from django.utils.text import slugify
 
 
-
 class UserManager(BaseUserManager):
     def create_user(self, email, password=None, **extra_fields):
         if not email:
@@ -21,7 +20,6 @@ class UserManager(BaseUserManager):
         return self.create_user(email, password, **extra_fields)
 
 
-# Modèle utilisateur personnalisé
 class User(AbstractBaseUser, PermissionsMixin):
     ROLE_CHOICES = [
         ('utilisateur', 'Utilisateur'),
@@ -35,10 +33,8 @@ class User(AbstractBaseUser, PermissionsMixin):
     telephone = models.CharField(max_length=15, blank=True)
     ville = models.CharField(max_length=50, blank=True)
     role = models.CharField(max_length=20, choices=ROLE_CHOICES, default='utilisateur')
-    # NOUVEAU : flag organisateur
     is_organisateur = models.BooleanField(default=False)
 
-    # Profil démographique (statistiques des organisateurs)
     GENRE_CHOICES = [
         ('homme', 'Homme'),
         ('femme', 'Femme'),
@@ -47,12 +43,10 @@ class User(AbstractBaseUser, PermissionsMixin):
     date_naissance = models.DateField(null=True, blank=True)
     genre = models.CharField(max_length=10, choices=GENRE_CHOICES, blank=True)
 
-    # Position actuelle (la plus récente) 
     current_latitude = models.DecimalField(max_digits=11, decimal_places=6, null=True, blank=True)
     current_longitude = models.DecimalField(max_digits=11, decimal_places=6, null=True, blank=True)
     last_location_update = models.DateTimeField(null=True, blank=True)
     
-    # centres d'intérêt : sujets précis (Jazz, Yoga…), chacun rangé dans une catégorie d'événements
     interets = models.ManyToManyField(
         'users.Interet',
         blank=True,
@@ -83,22 +77,18 @@ class User(AbstractBaseUser, PermissionsMixin):
     def is_utilisateur(self):
         return self.role == 'utilisateur'
 
-    # indique si l'utilisateur a partagé sa position
     @property
     def has_location(self):
         return self.current_latitude is not None and self.current_longitude is not None
 
-    # mettre à jour la position actuelle et ajouter à l'historique
     def update_location(self, latitude, longitude, source='login'):
         from django.utils import timezone
 
-        # Mettre à jour la position actuelle
         self.current_latitude = latitude
         self.current_longitude = longitude
         self.last_location_update = timezone.now()
         self.save()
 
-        # Ajouter une entrée dans l'historique
         UserLocation.objects.create(
             user=self,
             latitude=latitude,
@@ -107,7 +97,6 @@ class User(AbstractBaseUser, PermissionsMixin):
         )
 
 
-# Historique des positions du user 
 class UserLocation(models.Model):
     SOURCE_CHOICES = [
         ('register', 'Inscription'),
@@ -137,11 +126,7 @@ class UserLocation(models.Model):
         return f"{self.user.email} - ({self.latitude}, {self.longitude}) - {self.detected_at}"
 
 
-# Modèle pour les centres d'intéret 
 class Interet(models.Model):
-    """Centre d'intérêt : un sujet précis qui attire l'utilisateur (Jazz, Stand-up, Yoga…).
-    Il appartient à une catégorie d'événements (Musique, Spectacle, Bien-être…), qui sert aux recommandations.
-    Un intérêt saisi par un utilisateur est « non officiel » et n'a pas de catégorie."""
     nom = models.CharField(max_length=50, unique=True)
     categorie = models.ForeignKey(
         'events.Categorie',
@@ -170,7 +155,6 @@ class Interet(models.Model):
         return f"{self.icone} {self.nom}" if self.icone else self.nom
     
     
-# Demande pour devenir organisateur 
 class DemandeOrganisateur(models.Model):
     STATUT_CHOICES = (
         ('en_attente', 'En attente'),
@@ -184,14 +168,12 @@ class DemandeOrganisateur(models.Model):
         ('independant', 'Indépendant'),
     )
 
-    # Lien avec l'utilisateur
     user = models.OneToOneField(
         User, 
         on_delete=models.CASCADE, 
         related_name='demande_organisateur'
     )
 
-    # Champs du formulaire
     nom_organisation = models.CharField(max_length=200)
     type_organisation = models.CharField(max_length=20, choices=TYPE_CHOICES)
     matricule_fiscal = models.CharField(max_length=50)
@@ -202,18 +184,15 @@ class DemandeOrganisateur(models.Model):
     reseaux_sociaux = models.URLField(blank=True, null=True, help_text="Lien réseaux sociaux (Instagram, Facebook...)")
     logo = models.ImageField(upload_to='logos_organisateurs/', blank=True, null=True)
 
-    # Catégories prévues (lien vers le modèle Categorie d'events)
     categories_prevues = models.ManyToManyField(
         'events.Categorie',
         related_name='demandes_organisateurs',
         blank=True,
     )
 
-    # Statut et traitement
     statut = models.CharField(max_length=20, choices=STATUT_CHOICES, default='en_attente')
     motif_refus = models.TextField(blank=True, null=True)
 
-    # Métadonnées
     date_demande = models.DateTimeField(auto_now_add=True)
     date_traitement = models.DateTimeField(blank=True, null=True)
     traite_par = models.ForeignKey(
@@ -234,11 +213,6 @@ class DemandeOrganisateur(models.Model):
 
 
 class HistoriqueDemandeOrganisateur(models.Model):
-    """Journal des événements liés aux demandes d'organisateur d'un utilisateur.
-    On y enregistre : soumission, acceptation, refus, retrait du statut.
-    Ça permet au user de consulter son historique même après suppression
-    de la demande courante."""
-
     EVENEMENT_CHOICES = (
         ('soumise', 'Demande soumise'),
         ('acceptee', 'Demande acceptée'),
@@ -251,7 +225,7 @@ class HistoriqueDemandeOrganisateur(models.Model):
         User, on_delete=models.CASCADE, related_name='historique_demandes',
     )
     evenement = models.CharField(max_length=20, choices=EVENEMENT_CHOICES)
-    motif = models.TextField(blank=True, default='')   # motif de refus, le cas échéant
+    motif = models.TextField(blank=True, default='')
     nom_organisation = models.CharField(max_length=200, blank=True, default='')
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -265,17 +239,13 @@ class HistoriqueDemandeOrganisateur(models.Model):
 
 
 def historiser_demande(user, evenement, motif='', nom_organisation=''):
-    """Utilitaire : ajoute une entrée dans l'historique des demandes."""
     return HistoriqueDemandeOrganisateur.objects.create(
         user=user, evenement=evenement, motif=motif or '',
         nom_organisation=nom_organisation or '',
     )
 
-# PACKS ET ABONNEMENTS ORGANISATEURS
 
 class Pack(models.Model):
-    """Offre d'abonnement proposée aux organisateurs (catalogue géré par l'admin)."""
-
     DUREE_CHOICES = (
         ('mensuel', 'Mensuel'),
         ('annuel', 'Annuel'),
@@ -305,13 +275,11 @@ class Pack(models.Model):
     )
     ordre = models.PositiveIntegerField(default=0, help_text="Ordre d'affichage (0 = en premier).")
 
-    # Options incluses
     mise_en_avant = models.BooleanField(default=False, help_text="Événements mis en avant sur l'accueil")
     stats_avancees = models.BooleanField(default=False, help_text="Accès aux statistiques détaillées")
     support_prioritaire = models.BooleanField(default=False)
     badge_verifie = models.BooleanField(default=False, help_text="Badge « Organisateur vérifié »")
 
-    # Limites supplémentaires (vide = illimité)
     max_billets_par_event = models.PositiveIntegerField(
         null=True, blank=True,
         help_text="Capacité totale max d'un événement (tous types de billets). Vide = illimité.",
@@ -324,7 +292,6 @@ class Pack(models.Model):
         default=0, help_text="Nombre d'événements pouvant être mis en avant par mois.",
     )
 
-    # Présentation commerciale
     couleur = models.CharField(max_length=7, default='#4F46E5', help_text="Couleur du pack (#RRGGBB)")
     etiquette = models.CharField(max_length=30, blank=True, help_text="Ex. « Populaire », « Meilleure offre »")
     prix_barre = models.DecimalField(
@@ -348,7 +315,6 @@ class Pack(models.Model):
     def est_gratuit(self):
         return self.prix == 0
 
-    # Alias utilisé par le code des vues admin
     is_gratuit = est_gratuit
 
     @property
@@ -365,8 +331,6 @@ class Pack(models.Model):
 
 
 class Abonnement(models.Model):
-    """Pack actuellement attribué à un organisateur."""
-
     STATUT_CHOICES = (
         ('actif', 'Actif'),
         ('expire', 'Expiré'),
@@ -379,7 +343,6 @@ class Abonnement(models.Model):
         Pack, on_delete=models.PROTECT, related_name='abonnements',
     )
     date_debut = models.DateTimeField(auto_now_add=True)
-    # Vide = sans échéance (pack gratuit)
     date_fin = models.DateTimeField(null=True, blank=True)
     statut = models.CharField(max_length=10, choices=STATUT_CHOICES, default='actif')
     assigne_par = models.ForeignKey(
@@ -416,12 +379,10 @@ class Abonnement(models.Model):
 
 
 def pack_par_defaut():
-    """Pack appliqué à un organisateur sans abonnement actif : le premier pack gratuit actif."""
     return Pack.objects.filter(is_actif=True, prix=0).order_by('ordre').first()
 
 
 def pack_effectif(user):
-    """Pack qui s'applique réellement à l'organisateur (abonnement actif, sinon pack gratuit)."""
     abonnement = getattr(user, 'abonnement', None)
     if abonnement and abonnement.est_actif:
         return abonnement.pack
@@ -429,7 +390,6 @@ def pack_effectif(user):
 
 
 def compter_evenements_actifs(user):
-    """Événements en attente ou publiés, pas encore passés. Les brouillons ne comptent pas."""
     from django.db.models import Q
     from django.utils import timezone
     from events.models import Event
@@ -442,8 +402,6 @@ def compter_evenements_actifs(user):
 
 
 def quota_evenements(user):
-    """Utilisation du quota d'événements actifs de l'organisateur.
-    limite/restants = None si illimité."""
     pack = pack_effectif(user)
     utilises = compter_evenements_actifs(user)
 
@@ -460,7 +418,6 @@ def quota_evenements(user):
 
 
 def verifier_quota_evenements(user):
-    """Renvoie un message d'erreur si l'organisateur a atteint sa limite, sinon None."""
     quota = quota_evenements(user)
     if quota['limite'] is not None and quota['utilises'] >= quota['limite']:
         nom_pack = quota['pack'].nom if quota['pack'] else ''
@@ -472,9 +429,6 @@ def verifier_quota_evenements(user):
 
 
 def verifier_limites_billets(user, billets):
-    """Vérifie les limites de billetterie du pack pour une liste de types de billets.
-    billets : liste de dicts (ou objets) ayant une « capacite ».
-    Renvoie un message d'erreur, sinon None."""
     if user.role == 'admin':
         return None
     pack = pack_effectif(user)
@@ -499,14 +453,7 @@ def verifier_limites_billets(user, billets):
     return None
 
 
-# JOURNAL D'ACTIVITÉ (traçabilité des actions)
-
 class JournalActivite(models.Model):
-    """Trace de chaque action importante : validation/refus d'un événement ou
-    d'une catégorie, création/suppression d'un pack, attribution d'un abonnement...
-    Les noms sont copiés au moment de l'action pour rester lisibles même si
-    l'objet ou l'utilisateur est supprimé ensuite."""
-
     TYPE_CHOICES = (
         ('evenement', 'Événement'),
         ('categorie', 'Catégorie'),
@@ -545,14 +492,12 @@ class JournalActivite(models.Model):
     cible_id = models.PositiveIntegerField(null=True, blank=True)
     cible_nom = models.CharField(max_length=200, blank=True)
 
-    # Qui a fait l'action
     acteur = models.ForeignKey(
         User, on_delete=models.SET_NULL, null=True, blank=True,
         related_name='actions_journalisees',
     )
     acteur_nom = models.CharField(max_length=200, blank=True)
 
-    # Utilisateur concerné (organisateur de l'événement, abonné...)
     concerne = models.ForeignKey(
         User, on_delete=models.SET_NULL, null=True, blank=True,
         related_name='journal_concernant',
@@ -584,7 +529,6 @@ def _nom_utilisateur(user):
 
 
 def resume_abonnement(abonnement):
-    """Détails d'un abonnement à copier dans le journal."""
     if not abonnement:
         return {}
     return {
@@ -598,9 +542,6 @@ def resume_abonnement(abonnement):
 
 def journaliser(type_cible, action, cible=None, acteur=None, concerne=None,
                 motif='', details=None, cible_nom=None, cible_id=None):
-    """Ajoute une entrée au journal d'activité.
-    cible : l'objet concerné (événement, catégorie, pack...) ; son id et son nom
-    (titre/nom) sont copiés. cible_nom/cible_id permettent de forcer ces valeurs."""
     if cible is not None:
         cible_id = cible_id if cible_id is not None else cible.pk
         if cible_nom is None:

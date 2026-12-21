@@ -9,27 +9,23 @@ import { deleteMyEvent, getStatusDisplay } from "../../services/organizerService
 import { CATEGORIES, VILLES_TUNISIE } from "../../utils/constants";
 import { useToastContext } from "../../components/iu/Toast/ToastProvider";
 
-// Composants UI
 import Input from "../../components/iu/Input/Input";
 import Textarea from "../../components/iu/Textarea/Textarea";
 import TicketsManager from "../../components/TicketsManager/TicketsManager";
 
 import styles from "./EditEvent.module.css";
 
-
 export default function EditEvent() {
   const { id } = useParams();
   const navigate = useNavigate();
   const toast = useToastContext();
 
-  // États principaux
   const [step, setStep] = useState(1);
   const [event, setEvent] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [errors, setErrors] = useState({});
 
-  // Données du formulaire
   const [formData, setFormData] = useState({
     titre: "",
     description: "",
@@ -47,7 +43,6 @@ export default function EditEvent() {
 
   const [tagInput, setTagInput] = useState("");
 
-  // CHARGEMENT
   useEffect(() => {
     let cancelled = false;
 
@@ -88,13 +83,11 @@ export default function EditEvent() {
     return () => { cancelled = true; };
   }, [id, navigate, toast]);
 
-  // HANDLERS
   const update = (field, value) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
     if (errors[field]) setErrors({ ...errors, [field]: undefined });
   };
 
-  // Tags
   const handleTagKeyDown = (e) => {
     if (e.key === "Enter" && tagInput.trim()) {
       e.preventDefault();
@@ -110,7 +103,6 @@ export default function EditEvent() {
     update("tags", formData.tags.filter((t) => t !== tag));
   };
 
-  // Validations par étape
   const validateStep1 = () => {
     const errs = {};
     if (!formData.titre.trim()) errs.titre = "Titre requis";
@@ -135,7 +127,6 @@ export default function EditEvent() {
     return Object.keys(errs).length === 0;
   };
 
-  // Navigation
   const handleNext = () => {
     if (step === 1 && !validateStep1()) {
       toast.error("Vérifiez les informations");
@@ -156,7 +147,6 @@ export default function EditEvent() {
     }
   };
 
-  // Sauvegarde
   const handleSave = async () => {
     if (!validateStep1() || !validateStep2()) {
       toast.error("Vérifiez tous les champs");
@@ -175,7 +165,6 @@ export default function EditEvent() {
     }
   };
 
-  // Suppression
   const handleDelete = async () => {
     if (!confirm(`Supprimer définitivement "${event.titre}" ?\n\nCette action est irréversible.`)) return;
 
@@ -188,7 +177,6 @@ export default function EditEvent() {
     }
   };
 
-  // LOADING STATE
   if (loading) {
     return (
       <div className={styles.page}>
@@ -206,10 +194,8 @@ export default function EditEvent() {
 
   const status = getStatusDisplay(event.statut);
 
-  // RENDER
   return (
     <div className={styles.page}>
-      {/* Header */}
       <div className={styles.header}>
         <div className={styles.blob} />
 
@@ -233,12 +219,10 @@ export default function EditEvent() {
             </span>
           </div>
 
-          {/* Stepper */}
           <Stepper currentStep={step} />
         </div>
       </div>
 
-      {/* Form content */}
       <div className={styles.main}>
         {step === 1 && (
           <StepInfos
@@ -264,7 +248,6 @@ export default function EditEvent() {
           <StepReview formData={formData} />
         )}
 
-        {/* Navigation */}
         <div className={styles.footer}>
           {step > 1 ? (
             <button
@@ -281,7 +264,6 @@ export default function EditEvent() {
           )}
 
           <div className={styles.btnsRight}>
-            {/* Bouton "Enregistrer" disponible à toutes les étapes */}
             <button
               type="button"
               onClick={handleSave}
@@ -316,7 +298,6 @@ export default function EditEvent() {
           </div>
         </div>
 
-        {/* Zone danger : suppression */}
         <div className={styles.dangerZone}>
           <p className={styles.dangerTitle}>⚠️ Zone dangereuse</p>
           <p className={styles.dangerDesc}>
@@ -367,7 +348,6 @@ function Stepper({ currentStep }) {
   );
 }
 
-
 function StepInfos({ formData, errors, update, tagInput, setTagInput, handleTagKeyDown, removeTag }) {
   return (
     <div className={styles.formCard}>
@@ -401,7 +381,6 @@ function StepInfos({ formData, errors, update, tagInput, setTagInput, handleTagK
           rows={5}
         />
 
-        {/* Catégorie + Capacité */}
         <div className={styles.row}>
           <div className={styles.selectWrapper}>
             <label className={styles.selectLabel}>
@@ -438,7 +417,6 @@ function StepInfos({ formData, errors, update, tagInput, setTagInput, handleTagK
           />
         </div>
 
-        {/* Dates */}
         <div className={styles.row}>
           <Input
             label="Date et heure"
@@ -461,7 +439,6 @@ function StepInfos({ formData, errors, update, tagInput, setTagInput, handleTagK
           />
         </div>
 
-        {/* Lieu + Ville */}
         <div className={styles.row}>
           <Input
             label="Nom du lieu"
@@ -505,7 +482,6 @@ function StepInfos({ formData, errors, update, tagInput, setTagInput, handleTagK
           hint="Adresse précise pour faciliter l'accès"
         />
 
-        {/* Tags */}
         <Input
           label="Tags"
           icon={FileText}
@@ -538,7 +514,6 @@ function StepInfos({ formData, errors, update, tagInput, setTagInput, handleTagK
   );
 }
 
-
 function StepTickets({ tickets, onTicketsChange, error }) {
   return (
     <div className={styles.formCard}>
@@ -559,7 +534,6 @@ function StepTickets({ tickets, onTicketsChange, error }) {
     </div>
   );
 }
-
 
 function StepReview({ formData }) {
   const categorie = CATEGORIES[formData.categorie_slug];

@@ -13,8 +13,6 @@ from .stripe_service import PaiementIndisponible
 
 
 class StripeWebhookView(APIView):
-    """POST /api/paiements/stripe/webhook/ — appelé par Stripe, jamais par le navigateur.
-    La signature (en-tête Stripe-Signature) prouve que l'appel vient bien de Stripe."""
     authentication_classes = []
     permission_classes = [permissions.AllowAny]
 
@@ -31,8 +29,6 @@ class StripeWebhookView(APIView):
 
 
 class PaiementSessionView(APIView):
-    """GET /api/paiements/session/<session_id>/ — page de retour après Stripe.
-    Relit la session auprès de Stripe si le webhook n'est pas encore arrivé."""
     permission_classes = [permissions.IsAuthenticated]
 
     def get(self, request, session_id):
@@ -43,20 +39,17 @@ class PaiementSessionView(APIView):
 
 
 class AnnulerPaiementView(APIView):
-    """POST /api/paiements/session/<session_id>/annuler/ — l'utilisateur a quitté la page
-    de paiement : la page Stripe est fermée et les places sont libérées."""
     permission_classes = [permissions.IsAuthenticated]
 
     def post(self, request, session_id):
         p = get_object_or_404(Paiement, stripe_session_id=session_id, user=request.user)
-        p = services.synchroniser(p)  # au cas où il aurait payé entre-temps
+        p = services.synchroniser(p)
         p = services.annuler_paiement_en_cours(p)
         p.refresh_from_db()
         return Response(PaiementSerializer(p).data)
 
 
 class PayerPackView(APIView):
-    """POST /api/paiements/pack/ {pack_id} — un organisateur souscrit à un pack payant."""
     permission_classes = [permissions.IsAuthenticated]
 
     def post(self, request):
@@ -75,7 +68,6 @@ class PayerPackView(APIView):
 
 
 class MesPaiementsView(APIView):
-    """GET /api/paiements/ — historique des paiements de l'utilisateur connecté."""
     permission_classes = [permissions.IsAuthenticated]
 
     def get(self, request):

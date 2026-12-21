@@ -1,6 +1,3 @@
-/* ============================================================
-   TicketsManager — gestion de la liste de types de billets
-   ============================================================ */
 .container {
   display: flex;
   flex-direction: column;
@@ -42,10 +39,6 @@
   flex-direction: column;
   gap: 12px;
 }
-
-/* ============================================================
-   CARTE TICKET INDIVIDUEL
-   ============================================================ */
 .ticket {
   background: var(--color-surface-alt);
   border: 1px solid var(--color-border);
@@ -116,10 +109,6 @@
   grid-template-columns: 1.3fr 1fr 1fr;
   gap: 10px;
 }
-
-/* ============================================================
-   TOGGLE BON PLAN
-   ============================================================ */
 .dealToggle {
   display: flex;
   align-items: center;
@@ -181,10 +170,6 @@
 .dealText {
   flex: 1;
 }
-
-/* ============================================================
-   ZONE PRIX ORIGINAL (apparait quand bon plan)
-   ============================================================ */
 .dealExtra {
   margin-top: 12px;
   padding: 12px;
@@ -225,10 +210,6 @@
   font-weight: 700;
   color: var(--color-coral-text);
 }
-
-/* ============================================================
-   AJOUTER UN BILLET
-   ============================================================ */
 .addBtn {
   display: inline-flex;
   align-items: center;
@@ -254,10 +235,6 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
-
-/* ============================================================
-   ERROR GLOBALE
-   ============================================================ */
 .globalError {
   padding: 10px 12px;
   background: var(--color-danger-light);
@@ -267,10 +244,6 @@
   font-weight: 500;
   border-left: 3px solid var(--color-danger);
 }
-
-/* ============================================================
-   RESPONSIVE
-   ============================================================ */
 @media (max-width: 640px) {
   .fields {
     grid-template-columns: 1fr;

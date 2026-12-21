@@ -4,7 +4,6 @@ import { getCategoryInfo } from "../../../services/eventDisplayService";
 import styles from "./EventHero.module.css";
 import ShareMenu from "../../ShareMenu/ShareMenu";
 
-
 export default function EventHero({
   event,
   favorite = false,
@@ -21,7 +20,6 @@ export default function EventHero({
       )}
       <div className={styles.overlay} />
 
-      {/* Barre du haut */}
       <div className={styles.topBar}>
         <Link to={backTo} className={styles.iconBtn}>
           <ArrowLeft size={14} />
@@ -57,7 +55,6 @@ export default function EventHero({
         </div>
       </div>
 
-      {/* Titre + badges */}
       <div className={styles.content}>
         <div className={styles.contentInner}>
           <div className={styles.badges}>

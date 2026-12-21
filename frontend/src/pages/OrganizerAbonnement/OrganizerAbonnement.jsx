@@ -8,10 +8,6 @@ import { useSync } from "../../context/useSync";
 import { useToastContext } from "../../components/iu/Toast/ToastProvider";
 import styles from "./OrganizerAbonnement.module.css";
 
-/**
- * Mon abonnement (organisateur) : pack actuel, catalogue des packs et paiement
- * en ligne par Stripe. Le pack est activé dès que Stripe confirme le paiement.
- */
 export default function OrganizerAbonnement() {
   const toast = useToastContext();
   const { version } = useSync();
@@ -19,7 +15,7 @@ export default function OrganizerAbonnement() {
   const [abonnement, setAbonnement] = useState(null);
   const [paiements, setPaiements] = useState([]);
   const [chargement, setChargement] = useState(true);
-  const [enCours, setEnCours] = useState(null); // id du pack en cours de paiement
+  const [enCours, setEnCours] = useState(null);
 
   useEffect(() => {
     let annule = false;
@@ -41,7 +37,7 @@ export default function OrganizerAbonnement() {
     setEnCours(pack.id);
     try {
       const p = await payerPack(pack.id);
-      window.location.assign(p.checkout_url); // page de paiement Stripe
+      window.location.assign(p.checkout_url);
     } catch (err) {
       toast.error(err.response?.data?.detail || "Impossible de démarrer le paiement");
       setEnCours(null);

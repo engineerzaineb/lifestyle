@@ -10,10 +10,6 @@
   padding: 24px;
   box-shadow: 0 10px 40px rgba(15, 23, 42, 0.06);
 }
-
-/* ============================================================
-   PRIX EN HAUT
-   ============================================================ */
 .priceSection {
   margin-bottom: 20px;
   padding-bottom: 20px;
@@ -64,10 +60,6 @@
   font-weight: 700;
   margin-top: 8px;
 }
-
-/* ============================================================
-   BARRE DE REMPLISSAGE
-   ============================================================ */
 .fillBar {
   margin-top: 12px;
 }
@@ -92,10 +84,6 @@
   margin: 6px 0 0;
   text-align: right;
 }
-
-/* ============================================================
-   LISTE DE BILLETS
-   ============================================================ */
 .ticketsTitle {
   font-size: 12px;
   font-weight: 700;
@@ -166,10 +154,6 @@
 .ticketSoldout {
   opacity: 0.5;
 }
-
-/* ============================================================
-   SÉLECTEUR DE QUANTITÉ
-   ============================================================ */
 .qtySelector {
   display: flex;
   align-items: center;
@@ -231,10 +215,6 @@
   background: var(--color-danger-light);
   border-radius: var(--radius-md);
 }
-
-/* ============================================================
-   TOTAL + BOUTON
-   ============================================================ */
 .total {
   display: flex;
   justify-content: space-between;

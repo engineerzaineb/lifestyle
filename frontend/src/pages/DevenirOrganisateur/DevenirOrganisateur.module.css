@@ -27,8 +27,6 @@
 .backBtn:hover {
   color: var(--color-primary);
 }
-
-/* Header */
 .header {
   display: flex;
   align-items: center;
@@ -60,8 +58,6 @@
   color: var(--color-text-muted);
   margin: 2px 0 0;
 }
-
-/* Formulaire */
 .form {
   background: var(--color-surface);
   border-radius: var(--radius-xl);
@@ -124,8 +120,6 @@
   font-size: 12px;
   margin: 6px 0 0;
 }
-
-/* Type buttons */
 .typeGrid {
   display: flex;
   gap: 8px;
@@ -154,8 +148,6 @@
   color: white;
   border-color: transparent;
 }
-
-/* File input */
 .fileInput {
   width: 100%;
   padding: 10px;
@@ -172,8 +164,6 @@
   color: var(--color-primary);
   margin: 6px 0 0;
 }
-
-/* Catégories */
 .catGrid {
   display: flex;
   flex-wrap: wrap;
@@ -202,8 +192,6 @@
   color: white;
   border-color: transparent;
 }
-
-/* Submit */
 .submitBtn {
   width: 100%;
   padding: 14px;
@@ -228,8 +216,6 @@
   opacity: 0.6;
   cursor: not-allowed;
 }
-
-/* Status cards (en attente / refusé) */
 .statusCard {
   background: var(--color-surface);
   border-radius: var(--radius-xl);
@@ -270,8 +256,6 @@
   line-height: 1.6;
   margin: 0 0 24px;
 }
-
-/* Récapitulatif demande */
 .demandeRecap {
   background: var(--color-surface-alt);
   border-radius: var(--radius-lg);
@@ -308,8 +292,6 @@
 .recapRow strong {
   color: var(--color-text);
 }
-
-/* Cancel button */
 .cancelBtn {
   display: inline-flex;
   align-items: center;
@@ -330,8 +312,6 @@
   background: var(--color-danger, #EF4444);
   color: white;
 }
-
-/* Refus box */
 .refusBox {
   display: flex;
   gap: 12px;
@@ -354,7 +334,6 @@
   color: var(--color-text);
   font-size: 13px;
 }
-/* === SECTION BROUILLONS === */
 .brouillonsCard {
   background: var(--color-surface);
   border-radius: var(--radius-xl);

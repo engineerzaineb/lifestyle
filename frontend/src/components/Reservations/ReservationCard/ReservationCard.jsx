@@ -10,7 +10,6 @@ import {
 import { formatDate, formatPrice, timeAgo } from "../../../utils/formatters";
 import styles from "./ReservationCard.module.css";
 
-
 export default function ReservationCard({ reservation, onAction }) {
   const status = getReservationStatus(reservation);
   const statusDisplay = getReservationStatusDisplay(status);
@@ -23,7 +22,6 @@ export default function ReservationCard({ reservation, onAction }) {
 
   return (
     <div className={`${styles.card} ${isCancelled ? styles.cancelled : ""}`}>
-      {/* Cover */}
       <div className={styles.cover}>
         {reservation.event.cover && (
           <img
@@ -38,9 +36,7 @@ export default function ReservationCard({ reservation, onAction }) {
         </div>
       </div>
 
-      {/* Contenu */}
       <div className={styles.content}>
-        {/* Header : titre + total */}
         <div className={styles.header}>
           <div className={styles.titleBlock}>
             <h3 className={styles.title}>{reservation.event.titre}</h3>
@@ -59,7 +55,6 @@ export default function ReservationCard({ reservation, onAction }) {
           </div>
         </div>
 
-        {/* Métadonnées */}
         <div className={styles.metaList}>
           <span className={styles.metaItem}>
             <span className={styles.metaIcon}><Calendar size={11} /></span>
@@ -71,7 +66,6 @@ export default function ReservationCard({ reservation, onAction }) {
           </span>
         </div>
 
-        {/* Billets */}
         <div className={styles.tickets}>
           {reservation.items?.map((item, i) => (
             <span key={i} className={styles.ticket}>
@@ -82,7 +76,6 @@ export default function ReservationCard({ reservation, onAction }) {
           ))}
         </div>
 
-        {/* Actions */}
         <div className={styles.actions}>
           <Link to={`/event/${reservation.event.id}`} className={styles.btnSecondary}>
             <Eye size={12} />

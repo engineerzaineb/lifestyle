@@ -17,7 +17,6 @@ import EventsGrid from "../../components/EventsGrid/EventsGrid";
 import styles from "./HomeOrganizer.module.css";
 import { useSync } from "../../context/useSync";
 
-// Options du filtre de période
 const PERIODES = [
   { value: 7, label: "7 jours" },
   { value: 30, label: "30 jours" },
@@ -34,19 +33,15 @@ export default function HomeOrganizer() {
   const [demographics, setDemographics] = useState(null);
   const [periode, setPeriode] = useState(30);
   const [loading, setLoading] = useState(true);
-  // Chaque notification (réservation, validation, pack…) relance un chargement
-  // silencieux : le tableau de bord reste d'accord avec la cloche.
   const { version } = useSync();
   const periodeChargee = useRef(null);
 
   useEffect(() => {
     let cancelled = false;
 
-    // silencieux = rafraîchissement de fond (polling), sans afficher le spinner
     async function loadData(silencieux = false) {
       if (!silencieux) setLoading(true);
       try {
-        // On charge en parallèle : events + stats cartes + dashboard + démographie.
         const [data, statsData, dashData, demoData] = await Promise.all([
           fetchEvents({ mes_events: true }),
           fetchOrganizerStats().catch(() => null),
@@ -71,10 +66,8 @@ export default function HomeOrganizer() {
       }
     }
 
-    // Spinner seulement au premier chargement ou si la période change
     loadData(periodeChargee.current === periode);
     periodeChargee.current = periode;
-    // Polling : les vues n'envoient pas de notification, on les rafraîchit toutes les 30 s
     const interval = setInterval(() => loadData(true), 30000);
     return () => {
       cancelled = true;
@@ -86,7 +79,6 @@ export default function HomeOrganizer() {
 
   return (
     <div className={styles.page}>
-      {/* HERO */}
       <section className={styles.hero}>
         <div className={styles.blob1} />
         <div className={styles.blob2} />
@@ -109,7 +101,6 @@ export default function HomeOrganizer() {
         </div>
       </section>
 
-      {/* STATS */}
       <section className={styles.section}>
         <div className={styles.sectionContainer}>
           <div className={styles.sectionHeader}>
@@ -137,7 +128,6 @@ export default function HomeOrganizer() {
 
           <DashboardStats stats={stats} />
 
-          {/* Taux de conversion global (vues -> inscriptions) */}
           {dashboard && (
             <div className={styles.conversionBanner}>
               <TrendingUp size={16} />
@@ -147,24 +137,20 @@ export default function HomeOrganizer() {
             </div>
           )}
 
-          {/* Graphique d'évolution */}
           <div className={styles.chartBlock}>
             <DashboardChart serie={dashboard?.serie || []} />
           </div>
 
-          {/* Tableau performance par événement */}
           <div className={styles.tableBlock}>
             <EventStatsTable rows={dashboard?.stats_events || []} />
           </div>
 
-          {/* Profil démographique (ville / âge / genre) */}
           <div className={styles.tableBlock}>
             <DemographicsPanel data={demographics} />
           </div>
         </div>
       </section>
 
-      {/* MES ÉVÉNEMENTS */}
       <section className={`${styles.section} ${styles.sectionAlt}`}>
         <div className={styles.sectionContainer}>
           <div className={styles.sectionHeader}>
@@ -193,7 +179,6 @@ export default function HomeOrganizer() {
         </div>
       </section>
 
-      {/* BROUILLONS */}
       <section className={styles.section}>
         <div className={styles.sectionContainer}>
           <div className={styles.sectionHeader}>
@@ -223,7 +208,6 @@ export default function HomeOrganizer() {
         </div>
       </section>
 
-      {/* DERNIÈRES RÉSERVATIONS */}
       <section className={`${styles.section} ${styles.sectionAlt}`}>
         <div className={styles.sectionContainer}>
           <div className={styles.sectionHeader}>
@@ -241,7 +225,6 @@ export default function HomeOrganizer() {
         </div>
       </section>
 
-      {/* TIPS */}
       <section className={styles.section}>
         <div className={styles.sectionContainer}>
           <div className={styles.tipsCard}>
@@ -265,7 +248,6 @@ export default function HomeOrganizer() {
     </div>
   );
 }
-
 
 function BookingsFeed({ bookings, loading }) {
   if (loading) {
@@ -338,8 +320,6 @@ function BookingsFeed({ bookings, loading }) {
   );
 }
 
-
-// mock 
 function getMockBookings() {
   const now = Date.now();
   return [

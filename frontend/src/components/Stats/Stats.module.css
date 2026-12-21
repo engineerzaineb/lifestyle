@@ -1,6 +1,3 @@
-/* ============================================================
-   Stats — section avec chiffres clés animés
-   ============================================================ */
 .section {
   padding: 60px 24px;
   background: var(--color-surface);
@@ -13,10 +10,6 @@
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   gap: 24px;
 }
-
-/* ============================================================
-   ITEM
-   ============================================================ */
 .item {
   text-align: center;
   opacity: 0;
@@ -28,10 +21,6 @@
   opacity: 1;
   transform: translateY(0);
 }
-
-/* ============================================================
-   ICÔNE
-   ============================================================ */
 .iconWrapper {
   width: 48px;
   height: 48px;
@@ -46,8 +35,6 @@
 .item:hover .iconWrapper {
   transform: scale(1.1) rotate(-5deg);
 }
-
-/* Variantes de couleur */
 .iconPrimary {
   background: var(--color-primary-light);
   color: var(--color-primary);
@@ -67,10 +54,6 @@
   background: var(--color-warning-light);
   color: var(--color-warning);
 }
-
-/* ============================================================
-   VALEUR (le grand chiffre)
-   ============================================================ */
 .value {
   font-size: clamp(32px, 4vw, 46px);
   font-weight: 400;
@@ -80,20 +63,12 @@
   line-height: 1;
   color: var(--color-text);
 }
-
-/* ============================================================
-   LABEL
-   ============================================================ */
 .label {
   font-size: 13px;
   color: var(--color-text-muted);
   margin: 0;
   font-weight: 500;
 }
-
-/* ============================================================
-   RESPONSIVE
-   ============================================================ */
 @media (max-width: 480px) {
   .section {
     padding: 40px 20px;

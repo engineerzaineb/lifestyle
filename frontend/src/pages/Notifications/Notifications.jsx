@@ -10,7 +10,6 @@ const FILTRES = [
   { value: "non_lues", label: "Non lues" },
 ];
 
-// Regroupe les notifications par période (Aujourd'hui, Hier, ...)
 function groupe(dateStr) {
   const d = new Date(dateStr);
   const debutJour = new Date();
@@ -30,8 +29,6 @@ const formatDate = (str) =>
 
 export default function Notifications() {
   const navigate = useNavigate();
-  // Compteurs et état « lu » viennent de la source commune : la cloche et cette
-  // page sont toujours d'accord, même si on agit depuis l'une ou l'autre.
   const { nonLues, version, estLue, voirTout, marquerUneLue, toutLire } = useSync();
   const [filtre, setFiltre] = useState("toutes");
   const [notifs, setNotifs] = useState([]);
@@ -40,8 +37,6 @@ export default function Notifications() {
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
 
-  // Charge une page ; la page 1 remplace la liste, les suivantes s'ajoutent
-  // (sans doublon : de nouvelles notifications ont pu décaler la pagination)
   useEffect(() => {
     let cancelled = false;
     fetchNotifications({ page, filtre })
@@ -60,13 +55,10 @@ export default function Notifications() {
     return () => { cancelled = true; };
   }, [page, filtre]);
 
-  // Ouvrir la page = avoir vu ses notifications (le badge de la cloche disparaît)
   useEffect(() => {
     voirTout();
   }, [voirTout]);
 
-  // Une nouvelle notification arrive pendant que la page est ouverte :
-  // on l'ajoute en tête, sans perdre les pages déjà chargées, et elle est « vue ».
   const versionAffichee = useRef(version);
   useEffect(() => {
     if (version === versionAffichee.current) return undefined;
@@ -83,7 +75,7 @@ export default function Notifications() {
         setTotal(data.count);
         voirTout();
       })
-      .catch(() => { /* on réessaiera au prochain changement */ });
+      .catch(() => { });
     return () => { cancelled = true; };
   }, [version, filtre, voirTout]);
 
@@ -113,7 +105,6 @@ export default function Notifications() {
     }
   };
 
-  // Titre de groupe affiché au-dessus de la 1re notification de chaque période
   const titres = notifs.map((n, i) =>
     i === 0 || groupe(n.created_at) !== groupe(notifs[i - 1].created_at) ? groupe(n.created_at) : null
   );

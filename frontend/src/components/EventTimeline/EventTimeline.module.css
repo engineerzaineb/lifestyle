@@ -10,8 +10,6 @@
   gap: 12px;
   padding-bottom: 12px;
 }
-
-/* Trait vertical reliant les étapes */
 .step:not(:last-child)::before {
   content: "";
   position: absolute;

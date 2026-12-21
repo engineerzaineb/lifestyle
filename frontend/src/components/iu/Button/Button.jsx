@@ -1,7 +1,6 @@
 import { Link } from "react-router-dom";
 import styles from "./Button.module.css";
 
-
 export default function Button({
   variant = "primary",
   size = "md",
@@ -19,7 +18,6 @@ export default function Button({
   className = "",
   ...rest
 }) {
-  // Construction des classes CSS
   const classes = [
     styles.button,
     styles[variant],
@@ -31,7 +29,6 @@ export default function Button({
     .filter(Boolean)
     .join(" ");
 
-  // Contenu interne 
   const content = (
     <>
       {loading ? (
@@ -46,7 +43,6 @@ export default function Button({
     </>
   );
 
-  // Si "to", on rend un <Link> de react-router
   if (to && !disabled) {
     return (
       <Link to={to} className={classes} {...rest}>
@@ -55,7 +51,6 @@ export default function Button({
     );
   }
 
-  // Si "href", on rend un <a> classique
   if (href && !disabled) {
     return (
       <a href={href} className={classes} {...rest}>
@@ -64,7 +59,6 @@ export default function Button({
     );
   }
 
-  // Sinon, un vrai bouton
   return (
     <button
       type={type}

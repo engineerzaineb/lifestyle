@@ -1,12 +1,3 @@
-"""
-Envoi des emails transactionnels de la plateforme.
-
-Le HTML est construit en Python plutôt qu'en templates Django : cela évite
-toute configuration de répertoires de templates et garde chaque email
-autonome et lisible. Si le nombre d'emails grandit, un passage aux templates
-sera préférable.
-"""
-
 from django.conf import settings
 from django.core.mail import EmailMultiAlternatives
 from django.contrib.auth.tokens import default_token_generator
@@ -14,10 +5,7 @@ from django.utils.encoding import force_bytes
 from django.utils.http import urlsafe_base64_encode
 
 
-# Gabarit commun
-
 def _wrap(titre, corps_html):
-    """Enveloppe un contenu dans la charte visuelle d'Eventu."""
     return f"""<!DOCTYPE html>
 <html lang="fr">
 <head><meta charset="utf-8"></head>
@@ -68,7 +56,6 @@ def _bouton(url, libelle):
 
 
 def _envoyer(destinataire, sujet, html, texte):
-    """Envoi effectif. Les erreurs ne doivent jamais interrompre le flux métier."""
     message = EmailMultiAlternatives(
         subject=sujet,
         body=texte,
@@ -79,12 +66,7 @@ def _envoyer(destinataire, sujet, html, texte):
     message.send(fail_silently=False)
 
 
-# Réinitialisation de mot de passe
-
 def build_password_reset_link(user):
-    """Construit le lien de réinitialisation contenant l'identifiant encodé
-    et un jeton signé. Le jeton devient invalide dès que le mot de passe
-    change, ou après expiration (PASSWORD_RESET_TIMEOUT)."""
     uid = urlsafe_base64_encode(force_bytes(user.pk))
     token = default_token_generator.make_token(user)
     return f"{settings.FRONTEND_URL}/reset-password/{uid}/{token}"
@@ -128,8 +110,6 @@ def send_password_reset_email(user):
 
 
 def send_password_changed_email(user):
-    """Notification après un changement effectif. Permet à l'utilisateur de
-    réagir vite si le changement ne vient pas de lui."""
     prenom = user.prenom or "Bonjour"
 
     corps = f"""

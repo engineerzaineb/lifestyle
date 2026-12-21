@@ -11,26 +11,20 @@ import FAQ from "../components/FAQ/FAQ";
 import CTAFinal from "../components/CTAFinal/CTAFinal";
 import { mockEvents } from "../mocks/mockEvents";
 
-
 export default function LandingPage() {
   
   const featuredEvents = mockEvents.slice(0, 3);
 
   return (
     <>
-      {/* HERO — section principale d'accueil */}
       <HeroLanding />
 
-      {/* TICKER — bandeau défilant */}
       <Ticker />
 
-      {/* STATS — chiffres clés animés */}
       <Stats />
 
-      {/* CATÉGORIES — grille des catégories */}
       <CategoriesGrid />
 
-      {/* ÉVÉNEMENTS À L'AFFICHE */}
       <section style={{ padding: "80px 24px", background: "var(--color-surface)" }}>
         <div className="container">
           <Header
@@ -44,19 +38,14 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* COMMENT ÇA MARCHE */}
       <HowItWorks />
 
-      {/* CTA ORGANISATEUR */}
       <OrganizerCTA />
 
-      {/* TÉMOIGNAGES */}
       <Testimonials />
 
-      {/* FAQ */}
       <FAQ />
 
-      {/* CTA FINAL */}
       <CTAFinal />
     </>
   );

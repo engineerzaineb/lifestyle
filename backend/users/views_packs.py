@@ -11,13 +11,7 @@ from .views_admin import IsAdminRole
 from events.models import notifier
 
 
-# =========================================================================
-#  PACKS — côté public (organisateurs) : lecture seule des packs actifs
-# =========================================================================
-
 class PackListPublicView(generics.ListAPIView):
-    """GET /api/auth/packs/
-    Liste des packs actifs (visible par tous les utilisateurs connectés)."""
     serializer_class = PackSerializer
     permission_classes = [permissions.IsAuthenticated]
     pagination_class = None
@@ -27,8 +21,6 @@ class PackListPublicView(generics.ListAPIView):
 
 
 class MonAbonnementView(APIView):
-    """GET /api/auth/mon-abonnement/
-    Abonnement de l'organisateur connecté (ou null s'il n'en a pas)."""
     permission_classes = [permissions.IsAuthenticated]
 
     def get(self, request):
@@ -38,14 +30,7 @@ class MonAbonnementView(APIView):
         return Response(AbonnementSerializer(abo).data)
 
 
-# =========================================================================
-#  PACKS — côté admin : CRUD complet
-# =========================================================================
-
 class AdminPackListCreateView(generics.ListCreateAPIView):
-    """GET  /api/auth/admin/packs/  -> tous les packs (actifs + archivés)
-         ?is_actif=true|false pour filtrer
-    POST /api/auth/admin/packs/  -> créer un pack"""
     serializer_class = PackSerializer
     permission_classes = [IsAdminRole]
     pagination_class = None
@@ -67,13 +52,10 @@ class AdminPackListCreateView(generics.ListCreateAPIView):
 
 
 class AdminPackDetailView(generics.RetrieveUpdateDestroyAPIView):
-    """GET/PATCH/DELETE /api/auth/admin/packs/<id>/
-    Suppression bloquée si le pack est encore utilisé par un abonnement."""
     serializer_class = PackSerializer
     permission_classes = [IsAdminRole]
     queryset = Pack.objects.all()
 
-    # Champs suivis dans le journal quand un pack est modifié
     CHAMPS_SUIVIS = ('nom', 'prix', 'duree', 'limite_evenements', 'commission_pct', 'max_billets_par_event', 'max_types_billets', 'is_actif')
 
     def perform_update(self, serializer):
@@ -101,12 +83,7 @@ class AdminPackDetailView(generics.RetrieveUpdateDestroyAPIView):
         return super().destroy(request, *args, **kwargs)
 
 
-# =========================================================================
-#  ABONNEMENTS — côté admin : assigner un pack à un organisateur
-# =========================================================================
-
 class AdminAbonnementListView(generics.ListAPIView):
-    """GET /api/auth/admin/abonnements/  -> tous les abonnements"""
     serializer_class = AbonnementSerializer
     permission_classes = [IsAdminRole]
     pagination_class = None
@@ -116,9 +93,6 @@ class AdminAbonnementListView(generics.ListAPIView):
 
 
 class AdminAssignerPackView(APIView):
-    """POST /api/auth/admin/users/<id>/assigner-pack/
-    body: { pack_id }
-    Assigne (ou remplace) le pack d'un organisateur."""
     permission_classes = [IsAdminRole]
 
     def post(self, request, pk):
@@ -138,7 +112,6 @@ class AdminAssignerPackView(APIView):
             )
         pack = get_object_or_404(Pack, pk=pack_id)
 
-        # Date de fin selon la durée du pack (gratuit = pas d'expiration)
         date_fin = None
         if not pack.est_gratuit:
             jours = 365 if pack.duree == 'annuel' else 30
@@ -147,7 +120,6 @@ class AdminAssignerPackView(APIView):
         ancien = getattr(user, 'abonnement', None)
         ancien_pack = ancien.pack.nom if ancien else None
 
-        # Un organisateur a au plus un abonnement (OneToOne) : on met à jour
         abo, cree = Abonnement.objects.update_or_create(
             organisateur=user,
             defaults={
@@ -162,7 +134,6 @@ class AdminAssignerPackView(APIView):
                     acteur=request.user, concerne=user,
                     details={**resume_abonnement(abo), 'ancien_pack': ancien_pack})
 
-        # Notifier l'organisateur
         notifier(
             user,
             f"Votre abonnement a été mis à jour : pack « {pack.nom} ».",
@@ -173,8 +144,6 @@ class AdminAssignerPackView(APIView):
 
 
 class AdminRetirerPackView(APIView):
-    """POST /api/auth/admin/users/<id>/retirer-pack/
-    Retire l'abonnement d'un organisateur."""
     permission_classes = [IsAdminRole]
 
     def post(self, request, pk):

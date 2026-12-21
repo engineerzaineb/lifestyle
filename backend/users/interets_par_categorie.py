@@ -1,10 +1,3 @@
-"""Centres d'intérêt officiels d'Eventu, rangés par catégorie d'événements.
-
-Une catégorie est une famille de classement (Musique, Sport…) ; un centre d'intérêt est un sujet précis
-(Jazz, Running…) qui appartient à une catégorie. Cette liste sert à la commande `seed_interets`
-et à la migration qui convertit les anciens choix des utilisateurs.
-"""
-
 INTERETS_PAR_CATEGORIE = {
     "Musique": ["Jazz", "Rap", "Rock", "Musique classique", "Musique orientale", "Électro"],
     "Spectacle": ["Stand-up", "Magie", "Cirque", "Danse contemporaine"],

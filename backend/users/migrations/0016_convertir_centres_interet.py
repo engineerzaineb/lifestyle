@@ -3,9 +3,6 @@ from django.utils.text import slugify
 
 
 def convertir(apps, schema_editor):
-    """Étape 2 : crée les centres d'intérêt officiels par catégorie, puis convertit les anciens choix.
-    - catégorie validée choisie par un utilisateur -> ses centres d'intérêt officiels ;
-    - catégorie non validée (saisie libre) -> centre d'intérêt non officiel du même nom."""
     from users.interets_par_categorie import INTERETS_PAR_CATEGORIE
     Categorie = apps.get_model('events', 'Categorie')
     Interet = apps.get_model('users', 'Interet')
@@ -32,7 +29,6 @@ def convertir(apps, schema_editor):
                                                      is_official=False)
                 user.interets_v2.add(interet)
 
-    # anciens intérêts officiels sans catégorie (ancienne liste) : retirés
     Interet.objects.filter(is_official=True, categorie__isnull=True).exclude(pk__in=officiels).delete()
 
 

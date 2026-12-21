@@ -1,14 +1,9 @@
 import { useMemo, useState } from "react";
 import styles from "./DashboardChart.module.css";
 
-/**
- * Graphique d'évolution (vues + inscriptions) en SVG pur, sans dépendance.
- * @param {Array} serie - [{ date: "2026-10-19", vues: 5, inscriptions: 1 }, ...]
- */
 export default function DashboardChart({ serie = [] }) {
   const [hover, setHover] = useState(null);
 
-  // Dimensions internes du SVG (viewBox) ; le CSS le rend responsive.
   const W = 720;
   const H = 240;
   const PAD = { top: 20, right: 20, bottom: 30, left: 40 };
@@ -42,7 +37,6 @@ export default function DashboardChart({ serie = [] }) {
       ...d,
     }));
 
-    // Étiquettes de l'axe X : on en montre ~5 pour ne pas surcharger.
     const step = Math.max(1, Math.round(serie.length / 5));
     const tx = serie
       .map((d, i) => ({ i, cx: x(i), label: formatShort(d.date) }))
@@ -59,7 +53,6 @@ export default function DashboardChart({ serie = [] }) {
     );
   }
 
-  // Lignes horizontales de repère (0, milieu, max)
   const yGrid = [0, 0.5, 1].map((r) => ({
     val: Math.round(maxY * r),
     cy: PAD.top + innerH - r * innerH,
@@ -81,7 +74,6 @@ export default function DashboardChart({ serie = [] }) {
 
       <div className={styles.chartWrap}>
         <svg viewBox={`0 0 ${W} ${H}`} className={styles.svg} preserveAspectRatio="none">
-          {/* Grille + labels Y */}
           {yGrid.map((g, k) => (
             <g key={k}>
               <line
@@ -97,7 +89,6 @@ export default function DashboardChart({ serie = [] }) {
             </g>
           ))}
 
-          {/* Labels X */}
           {ticksX.map((t) => (
             <text
               key={t.i}
@@ -110,11 +101,9 @@ export default function DashboardChart({ serie = [] }) {
             </text>
           ))}
 
-          {/* Courbes */}
           <path d={pathVues} className={styles.lineVues} fill="none" />
           <path d={pathInscr} className={styles.lineInscr} fill="none" />
 
-          {/* Points + zone de survol */}
           {points.map((p) => (
             <g key={p.i}>
               <circle cx={p.cx} cy={p.cyVues} r={hover === p.i ? 4 : 2.5} className={styles.ptVues} />
@@ -132,7 +121,6 @@ export default function DashboardChart({ serie = [] }) {
           ))}
         </svg>
 
-        {/* Tooltip */}
         {hover !== null && points[hover] && (
           <div
             className={styles.tooltip}

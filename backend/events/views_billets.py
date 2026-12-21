@@ -1,8 +1,3 @@
-"""Contrôle des billets à l'entrée (organisateur de l'événement ou administrateur).
-
-GET  /api/billets/<code>/          -> état du billet et verdict (valide, déjà utilisé, annulé…)
-POST /api/billets/<code>/valider/  -> marque le billet comme utilisé (une seule fois)
-"""
 from django.db import transaction
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
@@ -87,7 +82,6 @@ class ValiderBilletView(APIView):
             billet = Billet.objects.select_for_update().select_related(
                 'reservation__event', 'reservation__user', 'type_billet').get(pk=billet.pk)
             if _verdict(billet) != 'valide':
-                # Refus : déjà utilisé, annulé, événement annulé, paiement non reçu
                 return Response(_donnees(billet), status=status.HTTP_409_CONFLICT)
             billet.statut = 'utilise'
             billet.utilise_le = timezone.now()

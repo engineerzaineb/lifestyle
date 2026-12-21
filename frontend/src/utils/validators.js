@@ -8,7 +8,6 @@ export function isStrongPassword(password) {
   return password.length >= 8;
 }
 
-
 export function getPasswordStrength(password) {
   if (!password) return 0;
   let strength = 0;

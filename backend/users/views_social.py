@@ -1,21 +1,3 @@
-"""
-Authentification sociale (Google / Facebook).
-
-Principe (flux "token côté client") :
-  1. Le frontend ouvre la fenêtre Google/Facebook et récupère un token du
-     fournisseur (id_token pour Google, access_token pour Facebook).
-  2. Le frontend envoie ce token à ces vues.
-  3. On VÉRIFIE le token directement auprès du fournisseur (on ne fait jamais
-     confiance au front), on récupère l'email + le nom.
-  4. On crée l'utilisateur s'il n'existe pas, sinon on le récupère.
-  5. On renvoie EXACTEMENT le même format que le login classique :
-     { access, refresh, user }  -> le front le stocke comme d'habitude.
-
-NB : les clés (Client ID / Secret) viennent des comptes développeur de
-l'entreprise et sont lues depuis le .env (voir settings.SOCIALACCOUNT_PROVIDERS).
-Tant qu'elles ne sont pas renseignées, ces vues renvoient une erreur claire.
-"""
-
 import requests
 from django.conf import settings
 from rest_framework.views import APIView
@@ -29,8 +11,6 @@ from .serializers import UserSerializer
 
 
 def _jwt_response_for(user):
-    """Génère { access, refresh, user } pour un utilisateur donné.
-    Même format que le login classique (CustomTokenObtainPairView)."""
     refresh = RefreshToken.for_user(user)
     return {
         'access': str(refresh.access_token),
@@ -40,8 +20,6 @@ def _jwt_response_for(user):
 
 
 def _get_or_create_user(email, prenom='', nom=''):
-    """Récupère l'utilisateur par email, ou le crée (compte social).
-    Le compte social n'a pas de mot de passe utilisable (set_unusable_password)."""
     email = (email or '').lower().strip()
     user = User.objects.filter(email=email).first()
     if user:
@@ -53,8 +31,6 @@ def _get_or_create_user(email, prenom='', nom=''):
 
 
 def _google_access_token(token, expected_client_id):
-    """Vérifie un access_token Google (fenêtre de choix du compte) et renvoie
-    (données du profil, None) ou (None, Response d'erreur)."""
     try:
         info = requests.get(
             'https://oauth2.googleapis.com/tokeninfo',
@@ -69,12 +45,10 @@ def _google_access_token(token, expected_client_id):
                               status=status.HTTP_401_UNAUTHORIZED)
     info = info.json()
 
-    # Sécurité : le jeton doit avoir été émis pour NOTRE application (client_id)
     if not expected_client_id or expected_client_id not in (info.get('aud'), info.get('azp')):
         return None, Response({'detail': "Ce token n'a pas été émis pour cette application."},
                               status=status.HTTP_401_UNAUTHORIZED)
 
-    # Profil de l'utilisateur : email, prénom, nom
     try:
         profil = requests.get(
             'https://openidconnect.googleapis.com/v1/userinfo',
@@ -95,12 +69,6 @@ def _google_access_token(token, expected_client_id):
 
 
 class GoogleLoginView(APIView):
-    """POST /api/auth/social/google/
-    body : { "token": "<jeton Google>", "type": "access_token" | "id_token" }
-    - access_token : obtenu par la fenêtre Google de choix du compte (bouton Eventu) ;
-    - id_token (par défaut) : obtenu par Google One Tap ou le bouton officiel.
-    Vérifie le jeton auprès de Google puis renvoie { access, refresh, user }.
-    """
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = 'connexion'
     permission_classes = [permissions.AllowAny]
@@ -111,7 +79,6 @@ class GoogleLoginView(APIView):
             return Response({'detail': 'Token Google manquant.'},
                             status=status.HTTP_400_BAD_REQUEST)
 
-        # Sans client_id, impossible de vérifier à qui le jeton a été émis : on refuse.
         google_cfg = settings.SOCIALACCOUNT_PROVIDERS.get('google', {}).get('APP', {})
         expected_client_id = google_cfg.get('client_id')
         if not expected_client_id:
@@ -133,7 +100,6 @@ class GoogleLoginView(APIView):
             )
             return Response(_jwt_response_for(user), status=status.HTTP_200_OK)
 
-        # Vérification de l'id_token auprès de Google (endpoint officiel tokeninfo)
         try:
             resp = requests.get(
                 'https://oauth2.googleapis.com/tokeninfo',
@@ -150,7 +116,6 @@ class GoogleLoginView(APIView):
 
         data = resp.json()
 
-        # Sécurité : le token doit bien être émis pour NOTRE application (client_id)
         if data.get('aud') != expected_client_id:
             return Response({'detail': "Ce token n'a pas été émis pour cette application."},
                             status=status.HTTP_401_UNAUTHORIZED)
@@ -169,9 +134,6 @@ class GoogleLoginView(APIView):
 
 
 class FacebookLoginView(APIView):
-    """POST /api/auth/social/facebook/   body: { "token": "<access_token Facebook>" }
-    Vérifie l'access_token auprès de Facebook puis renvoie { access, refresh, user }.
-    """
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = 'connexion'
     permission_classes = [permissions.AllowAny]
@@ -182,11 +144,8 @@ class FacebookLoginView(APIView):
             return Response({'detail': 'Token Facebook manquant.'},
                             status=status.HTTP_400_BAD_REQUEST)
 
-        # 1) Le jeton doit avoir été émis pour NOTRE application Facebook
-        #    (sinon, un jeton obtenu par une autre application serait accepté).
         fb_cfg = settings.SOCIALACCOUNT_PROVIDERS.get('facebook', {}).get('APP', {})
         app_id, app_secret = fb_cfg.get('client_id'), fb_cfg.get('secret')
-        # Sans la clé secrète, impossible de vérifier à qui le jeton a été émis : on refuse.
         if not (app_id and app_secret):
             return Response({'detail': "La connexion Facebook n'est pas configurée sur le serveur "
                                        "(FACEBOOK_APP_ID ou FACEBOOK_APP_SECRET manquant)."},
@@ -204,7 +163,6 @@ class FacebookLoginView(APIView):
             return Response({'detail': 'Token Facebook invalide pour cette application.'},
                             status=status.HTTP_401_UNAUTHORIZED)
 
-        # 2) On demande l'email + le nom à l'API Graph en présentant l'access_token
         try:
             resp = requests.get(
                 'https://graph.facebook.com/me',
@@ -222,7 +180,6 @@ class FacebookLoginView(APIView):
         data = resp.json()
         email = data.get('email')
         if not email:
-            # Facebook peut ne pas renvoyer l'email si l'utilisateur ne l'a pas partagé
             return Response(
                 {'detail': "Facebook n'a pas fourni d'email. Autorisez le partage de l'email."},
                 status=status.HTTP_400_BAD_REQUEST)

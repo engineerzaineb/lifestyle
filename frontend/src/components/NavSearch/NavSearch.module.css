@@ -47,8 +47,6 @@
 .searchBtn:hover {
   color: var(--color-primary, #4f46e5);
 }
-
-/* Panneau de suggestions */
 .panel {
   position: absolute;
   top: calc(100% + 8px);
@@ -118,8 +116,6 @@
 .seeAll:hover {
   background: var(--color-primary-light, #eef2ff);
 }
-
-/* Sur petit écran, la barre se cache (la recherche reste accessible via la page Découvrir) */
 @media (max-width: 860px) {
   .wrapper { display: none; }
 }

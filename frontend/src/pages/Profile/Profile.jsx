@@ -30,25 +30,19 @@ export default function Profile() {
   const [demande, setDemande] = useState(null);
   const [loadingDemande, setLoadingDemande] = useState(true);
 
-  // Édition des informations personnelles
   const [editing, setEditing] = useState(false);
   const [form, setForm] = useState({ nom: "", prenom: "", telephone: "", ville: "" });
   const [formErrors, setFormErrors] = useState({});
   const [saving, setSaving] = useState(false);
 
-  // Changement de mot de passe
   const [showPasswordModal, setShowPasswordModal] = useState(false);
 
-  // Localisation
   const { localiser, enCours: locating } = useVilleDepuisPosition();
   const { changerVille } = useChangerVille();
 
-  // Ref sur toast : évite de relancer les effets à chaque notification
   const toastRef = useRef(toast);
   useEffect(() => { toastRef.current = toast; }, [toast]);
 
-  // Recharge les infos fraîches du backend au montage et à chaque nouveauté
-  // (demande acceptée ou refusée, statut retiré…)
   const { version } = useSync();
   useEffect(() => {
     getCurrentUser()
@@ -61,7 +55,6 @@ export default function Profile() {
     getMyDemandeOrganisateur()
       .then((data) => setDemande(data))
       .catch((err) => {
-        // 404 = pas de demande, c'est un cas normal et non une erreur
         if (err.response?.status !== 404) {
           console.error("Erreur chargement demande :", err);
         }
@@ -77,7 +70,6 @@ export default function Profile() {
   const interets = profileData.interets || [];
   const isOrganisateur = profileData.is_organisateur;
 
-  // Classes selon le rôle
   const avatarClass = {
     utilisateur: styles.avatarUser,
     admin: styles.avatarAdmin,
@@ -114,8 +106,6 @@ export default function Profile() {
       day: "numeric", month: "long", year: "numeric",
     });
   };
-
-  // === ÉDITION DU PROFIL ===
 
   const startEditing = () => {
     setForm({
@@ -176,9 +166,6 @@ export default function Profile() {
     }
   };
 
-  // === VILLE ===
-  // La position n'est demandée qu'au clic : elle sert uniquement à choisir
-  // la ville la plus proche, enregistrée comme si l'utilisateur l'avait choisie.
   const handleUtiliserPosition = async () => {
     try {
       const proche = await localiser();
@@ -192,7 +179,6 @@ export default function Profile() {
   return (
     <div className={styles.page}>
       <div className={styles.container}>
-        {/* Header */}
         <div className={styles.header}>
           <div className={`${styles.avatar} ${avatarClass}`}>{initials}</div>
           <div className={styles.headerInfo}>
@@ -204,7 +190,6 @@ export default function Profile() {
           </div>
         </div>
 
-        {/* Informations personnelles */}
         <div className={styles.card}>
           <div className={styles.cardHeader}>
             <h2 className={styles.cardTitle}>Informations personnelles</h2>
@@ -221,7 +206,6 @@ export default function Profile() {
           </div>
 
           {editing ? (
-            /* --- MODE ÉDITION --- */
             <div className={styles.form}>
               <div className={styles.formRow}>
                 <div className={styles.formField}>
@@ -303,7 +287,6 @@ export default function Profile() {
               </div>
             </div>
           ) : (
-            /* --- MODE LECTURE --- */
             <>
               <div className={styles.infoRow}>
                 <Mail size={16} className={styles.infoIcon} />
@@ -352,10 +335,8 @@ export default function Profile() {
           )}
         </div>
         
-        {/* Fidélité */}
         <FideliteCard />
 
-        {/* Sécurité */}
         <div className={styles.card}>
           <div className={styles.cardHeader}>
             <h2 className={styles.cardTitle}>
@@ -381,7 +362,6 @@ export default function Profile() {
           </div>
         </div>
 
-        {/* Centres d'intérêt */}
         <div className={styles.card}>
           <div className={styles.cardHeader}>
             <h2 className={styles.cardTitle}>
@@ -424,7 +404,6 @@ export default function Profile() {
           )}
         </div>
 
-        {/* === ESPACE ORGANISATEUR === */}
         {!loadingDemande && (
           <OrganisateurSection
             isOrganisateur={isOrganisateur}
@@ -435,7 +414,6 @@ export default function Profile() {
         )}
       </div>
 
-      {/* Modal d'édition des intérêts */}
       {showEditModal && (
         <EditInterestsModal
           currentInterets={interets}
@@ -444,7 +422,6 @@ export default function Profile() {
         />
       )}
 
-      {/* Modal de changement de mot de passe */}
       {showPasswordModal && (
         <PasswordModal
           onClose={() => setShowPasswordModal(false)}
@@ -455,10 +432,6 @@ export default function Profile() {
   );
 }
 
-
-// ============================================================
-// Modale de changement de mot de passe
-// ============================================================
 function PasswordModal({ onClose, toast }) {
   const [oldPassword, setOldPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -598,12 +571,7 @@ function PasswordModal({ onClose, toast }) {
   );
 }
 
-
-// ============================================================
-// Section organisateur avec ses 4 cas
-// ============================================================
 function OrganisateurSection({ isOrganisateur, demande, formatDate, navigate }) {
-  // CAS 4 : Déjà organisateur validé
   if (isOrganisateur) {
     return (
       <div className={`${styles.card} ${styles.organizerCard} ${styles.organizerValidated}`}>
@@ -634,7 +602,6 @@ function OrganisateurSection({ isOrganisateur, demande, formatDate, navigate }) 
     );
   }
 
-  // CAS 2 : Demande en attente
   if (demande && demande.statut === "en_attente") {
     return (
       <div className={`${styles.card} ${styles.organizerCard} ${styles.organizerPending}`}>
@@ -659,7 +626,6 @@ function OrganisateurSection({ isOrganisateur, demande, formatDate, navigate }) 
     );
   }
 
-  // CAS 3 : Demande refusée
   if (demande && demande.statut === "refuse") {
     return (
       <div className={`${styles.card} ${styles.organizerCard} ${styles.organizerRefused}`}>
@@ -686,7 +652,6 @@ function OrganisateurSection({ isOrganisateur, demande, formatDate, navigate }) 
     );
   }
 
-  // CAS 1 : Pas encore de demande
   return (
     <div className={`${styles.card} ${styles.organizerCard} ${styles.organizerDefault}`}>
       <div className={styles.organizerIconWrap}>

@@ -1,6 +1,3 @@
-/* ============================================================
-   Footer — pied de page global
-   ============================================================ */
 .footer {
   padding: 70px 24px 30px;
   background: var(--color-surface);
@@ -12,20 +9,12 @@
   max-width: var(--max-width-content);
   margin: 0 auto;
 }
-
-/* ============================================================
-   GRILLE DE COLONNES
-   ============================================================ */
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: 40px;
   margin-bottom: 40px;
 }
-
-/* ============================================================
-   COLONNE BRAND (logo + description)
-   ============================================================ */
 .brand {
   display: flex;
   flex-direction: column;
@@ -92,10 +81,6 @@
   color: white;
   transform: translateY(-2px);
 }
-
-/* ============================================================
-   COLONNES DE LIENS
-   ============================================================ */
 .column {
   display: flex;
   flex-direction: column;
@@ -120,10 +105,6 @@
 .link:hover {
   color: var(--color-primary);
 }
-
-/* ============================================================
-   BARRE DU BAS
-   ============================================================ */
 .bottomBar {
   padding-top: 24px;
   border-top: 1px solid var(--color-border);
@@ -157,10 +138,6 @@
   align-items: center;
   gap: 4px;
 }
-
-/* ============================================================
-   RESPONSIVE
-   ============================================================ */
 @media (max-width: 640px) {
   .footer {
     padding: 50px 24px 24px;

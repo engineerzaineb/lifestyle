@@ -4,14 +4,12 @@ import { updateMyInterets } from "../../services/interetService";
 import InterestsPicker from "../InterestsPicker/InterestsPicker";
 import styles from "./EditInterestsModal.module.css";
 
-// Modal pour modifier les centres d'intérêt du user
 export default function EditInterestsModal({ currentInterets = [], onClose, onSaved }) {
   const [selectedIds, setSelectedIds] = useState([]);
   const [customInterets, setCustomInterets] = useState([]);
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState(null);
 
-  // Pré-remplit le modal avec les intérêts actuels du user
   useEffect(() => {
     const officialIds = currentInterets.filter((i) => i.is_official).map((i) => i.id);
     const customs = currentInterets.filter((i) => !i.is_official).map((i) => i.nom);
@@ -19,13 +17,11 @@ export default function EditInterestsModal({ currentInterets = [], onClose, onSa
     setCustomInterets(customs);
   }, [currentInterets]);
 
-  // Callback du InterestsPicker
   const handleChange = ({ selectedIds: ids, customInterets: customs }) => {
     setSelectedIds(ids);
     setCustomInterets(customs);
   };
 
-  // Sauvegarde les intérêts au backend
   const handleSave = async () => {
     setError(null);
     setIsSaving(true);
@@ -49,7 +45,6 @@ export default function EditInterestsModal({ currentInterets = [], onClose, onSa
   return (
     <div className={styles.overlay} onClick={onClose}>
       <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
-        {/* Header */}
         <div className={styles.header}>
           <div className={styles.titleBlock}>
             <h2 className={styles.title}>
@@ -69,10 +64,8 @@ export default function EditInterestsModal({ currentInterets = [], onClose, onSa
           </button>
         </div>
 
-        {/* Erreur */}
         {error && <div className={styles.errorMsg}>{error}</div>}
 
-        {/* Sélecteur d'intérêts */}
         <div className={styles.content}>
           <InterestsPicker
             selectedIds={selectedIds}
@@ -81,7 +74,6 @@ export default function EditInterestsModal({ currentInterets = [], onClose, onSa
           />
         </div>
 
-        {/* Boutons */}
         <div className={styles.footer}>
           <button
             type="button"

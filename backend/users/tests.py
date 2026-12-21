@@ -1,5 +1,3 @@
-"""Tests de sécurité : comptes, rôles, pages d'administration, limite de tentatives,
-connexion Google et Facebook."""
 from unittest import mock
 
 from django.core.cache import cache

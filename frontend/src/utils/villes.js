@@ -1,10 +1,5 @@
 import { VILLES_TUNISIE } from "./constants";
 
-/**
- * Coordonnées (latitude, longitude) du centre de chaque ville proposée.
- * Elles servent UNIQUEMENT à trouver la ville la plus proche d'une position,
- * directement dans le navigateur : aucune donnée n'est envoyée à un service externe.
- */
 export const COORDONNEES_VILLES = {
   "Tunis": [36.8065, 10.1815],
   "La Marsa": [36.8782, 10.3247],
@@ -34,11 +29,8 @@ export const COORDONNEES_VILLES = {
   "Tataouine": [32.9297, 10.4518],
 };
 
-// Au-delà de cette distance de la ville la plus proche, on considère que
-// l'utilisateur n'est pas en Tunisie : on le laisse choisir sa ville lui-même.
 export const DISTANCE_MAX_KM = 200;
 
-/** Distance à vol d'oiseau entre deux points (formule de haversine), en km. */
 export function distanceKm(lat1, lon1, lat2, lon2) {
   const rad = (d) => (d * Math.PI) / 180;
   const dLat = rad(lat2 - lat1);
@@ -48,11 +40,6 @@ export function distanceKm(lat1, lon1, lat2, lon2) {
   return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
-/**
- * Ville la plus proche d'une position, parmi les villes de la liste.
- * @returns {{ ville: string, distance: number } | null} null si la position
- *          est trop loin de toutes les villes (hors de Tunisie)
- */
 export function villeLaPlusProche(latitude, longitude) {
   let meilleure = null;
   for (const ville of VILLES_TUNISIE) {

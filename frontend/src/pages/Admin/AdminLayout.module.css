@@ -3,8 +3,6 @@
   min-height: 100vh;
   background: var(--color-bg);
 }
-
-/* Sidebar */
 .sidebar {
   width: 260px;
   flex-shrink: 0;
@@ -87,8 +85,6 @@
 .navItemActive:hover {
   color: white;
 }
-
-/* Libellé + badge rouge (demandes, événements, catégories en attente, notifications non vues) */
 .navLabel {
   flex: 1;
 }
@@ -128,22 +124,16 @@
   margin-top: 0;
 }
 
-
 .backBtn:hover {
   border-color: var(--color-primary);
   color: var(--color-primary);
 }
-
-/* Contenu */
 .content {
   flex: 1;
   min-width: 0;
   padding: 32px 36px;
-  /* clip (et non auto) : la page défile, pas ce bloc, ce qui permet
-     aux éléments « sticky » (ex. aperçu d'un pack) de fonctionner */
   overflow-x: clip;
 }
-/* ===== PIED DE SIDEBAR ===== */
 
 .sidebarFooter {
   padding-top: 16px;

@@ -1,5 +1,3 @@
-// Dates du cycle de vie d'un événement (soumission, acceptation, refus...).
-
 export const formatDateHeure = (d) =>
   d
     ? new Date(d).toLocaleString("fr-FR", {
@@ -7,7 +5,6 @@ export const formatDateHeure = (d) =>
       })
     : "";
 
-// Étapes datées, de la plus ancienne à la plus récente
 export function etapesEvent(event) {
   const etapes = [
     { cle: "creation", label: "Créé", date: event.created_at },
@@ -22,7 +19,6 @@ export function etapesEvent(event) {
     .sort((a, b) => new Date(a.date) - new Date(b.date));
 }
 
-// Résumé d'une ligne selon le statut actuel (ex. « Publié le 12 nov. 2026 »)
 export function resumeStatut(event) {
   const fmt = (d) => formatDateHeure(d);
   switch (event.statut) {

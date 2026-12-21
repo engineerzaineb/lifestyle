@@ -2,11 +2,6 @@ import api from "./api";
 
 const USE_MOCK = false;
 
-
-/*
- * récupère tous les événements de l'organisateur connecté
- * @returns {Array} liste des événements
- */
 export async function fetchMyEvents() {
   if (USE_MOCK) {
     await new Promise((r) => setTimeout(r, 400));
@@ -18,9 +13,7 @@ export async function fetchMyEvents() {
   return data.results || [];
 }
 
-// génère des événements avec des statuts variés 
 function generateMockOrganizerEvents(baseEvents) {
-  // Variations de statuts pour avoir des brouillons, publiés, etc.
   const statuses = ["publie", "brouillon", "en_attente", "brouillon", "brouillon", "termine"];
 
   return baseEvents.map((e, i) => ({
@@ -33,9 +26,6 @@ function generateMockOrganizerEvents(baseEvents) {
   }));
 }
 
-
-
-// liste des onglets de filtrage par statut
 export const STATUS_TABS = [
   { id: "all", label: "Tous", statuses: null },
   { id: "publie", label: "Publiés", statuses: ["publie"], color: "success" },
@@ -45,20 +35,15 @@ export const STATUS_TABS = [
   { id: "refuse", label: "Refusés", statuses: ["refuse", "annule"], color: "danger" },
 ];
 
-/*
- * filtre une liste d'événements selon l'onglet de statut sélectionné
- * @param {Array} events - liste d'événements*/
 export function filterByStatusTab(events, tabId) {
   if (!events) return [];
   const tab = STATUS_TABS.find((t) => t.id === tabId);
 
-  
   if (!tab || !tab.statuses) return events;
 
   return events.filter((e) => tab.statuses.includes(e.statut));
 }
 
-// Compte les événements par catégorie de statut
 export function countByStatus(events) {
   if (!events) return {};
   const counts = { all: events.length };
@@ -72,8 +57,6 @@ export function countByStatus(events) {
   return counts;
 }
 
-
-// Calcule les stats globales de l'organisateur
 export function calculateGlobalStats(events) {
   if (!events || events.length === 0) {
     return {
@@ -92,7 +75,6 @@ export function calculateGlobalStats(events) {
   const totalRegistrations = events.reduce((sum, e) => sum + (e.inscriptions || 0), 0);
   const totalRevenue = events.reduce((sum, e) => sum + (e.revenue || 0), 0);
 
-  // taux de remplissage moyen 
   let avgFillRate = 0;
   if (published.length > 0) {
     const totalFill = published.reduce((sum, e) => {
@@ -112,10 +94,6 @@ export function calculateGlobalStats(events) {
   };
 }
 
-/*
- * recherche textuelle dans les événements
- * Cherche dans titre, lieu, ville
- */
 export function searchEvents(events, query) {
   if (!query || !events) return events;
   const q = query.toLowerCase().trim();
@@ -127,7 +105,6 @@ export function searchEvents(events, query) {
   );
 }
 
-//options de tri pour la page OrganizerEvents
 export const ORGANIZER_SORT_OPTIONS = [
   { value: "recent", label: "Plus récents" },
   { value: "oldest", label: "Plus anciens" },
@@ -136,7 +113,6 @@ export const ORGANIZER_SORT_OPTIONS = [
   { value: "date_event", label: "Date événement" },
 ];
 
-//trie les événements selon le critère choisi
 export function sortOrganizerEvents(events, sortBy) {
   if (!events) return [];
   const sorted = [...events];
@@ -156,8 +132,6 @@ export function sortOrganizerEvents(events, sortBy) {
   }
 }
 
-
-//retourne le label et la couleur d'un statut
 export function getStatusDisplay(statut) {
   const map = {
     publie: { label: "Publié", color: "success" },
@@ -170,7 +144,6 @@ export function getStatusDisplay(statut) {
   return map[statut] || { label: statut, color: "neutral" };
 }
 
-// liste des actions disponibles selon le statut de l'événement
 export function getAvailableActions(statut) {
   const actions = {
     publie: ["view", "edit", "duplicate", "stats", "cancel"],
@@ -183,8 +156,6 @@ export function getAvailableActions(statut) {
   return actions[statut] || [];
 }
 
-
-//supprime un événement
 export async function deleteMyEvent(eventId) {
   if (USE_MOCK) {
     await new Promise((r) => setTimeout(r, 400));
@@ -195,7 +166,6 @@ export async function deleteMyEvent(eventId) {
   return { success: true };
 }
 
-// duplique un événement 
 export async function duplicateEvent(eventId) {
   if (USE_MOCK) {
     await new Promise((r) => setTimeout(r, 400));
@@ -206,7 +176,6 @@ export async function duplicateEvent(eventId) {
   return data;
 }
 
-//annule un événement publié
 export async function cancelEvent(eventId, reason = "") {
   if (USE_MOCK) {
     await new Promise((r) => setTimeout(r, 400));
@@ -217,7 +186,6 @@ export async function cancelEvent(eventId, reason = "") {
   return data;
 }
 
-// publie un brouillon 
 export async function publishDraft(eventId) {
   if (USE_MOCK) {
     await new Promise((r) => setTimeout(r, 400));

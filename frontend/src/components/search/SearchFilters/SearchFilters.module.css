@@ -13,8 +13,6 @@
   max-height: calc(100vh - 110px);
   overflow-y: auto;
 }
-
-/* Header */
 .header {
   display: flex;
   align-items: center;
@@ -67,8 +65,6 @@
   opacity: 0.4;
   cursor: not-allowed;
 }
-
-/* Section */
 .section {
   margin-bottom: 22px;
 }
@@ -85,8 +81,6 @@
   letter-spacing: 0.5px;
   margin: 0 0 10px;
 }
-
-/* Chips multi-sélection (catégories) */
 .chipsGrid {
   display: flex;
   flex-wrap: wrap;
@@ -123,8 +117,6 @@
 .chipEmoji {
   font-size: 13px;
 }
-
-/* Recherche dans la liste de villes */
 .searchInput {
   width: 100%;
   padding: 8px 12px;
@@ -141,8 +133,6 @@
 .searchInput:focus {
   border-color: var(--color-primary);
 }
-
-/* Liste villes scrollable */
 .villesScroll {
   max-height: 200px;
   overflow-y: auto;
@@ -157,8 +147,6 @@
   background: var(--color-border);
   border-radius: 3px;
 }
-
-/* Date pills (today/weekend/month) */
 .datePills {
   display: flex;
   flex-wrap: wrap;
@@ -190,8 +178,6 @@
   color: white;
   border-color: transparent;
 }
-
-/* Date picker custom */
 .dateInput {
   width: 100%;
   padding: 10px 12px;
@@ -209,8 +195,6 @@
 .dateInput:focus {
   border-color: var(--color-primary);
 }
-
-/* Slider de prix */
 .priceSliderWrapper {
   padding: 8px 4px;
 }
@@ -273,8 +257,6 @@
   cursor: grab;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
 }
-
-/* Toggle bon plan */
 .toggleBtn {
   width: 100%;
   display: flex;

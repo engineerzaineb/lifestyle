@@ -1,7 +1,6 @@
 import { Flame, Zap } from "lucide-react";
 import styles from "./Ticker.module.css";
 
-
 export default function Ticker({ items }) {
   const defaultItems = [
     { type: "text", emoji: "🎷", text: "Soirée Jazz au Carthage" },
@@ -31,10 +30,8 @@ export default function Ticker({ items }) {
 }
 
 function TickerItem({ item, index }) {
-  // décalage d'animation différent pour chaque emoji 
   const animationDelay = `${(index % 5) * 0.3}s`;
 
-  // badge deal
   if (item.type === "deal") {
     return (
       <>
@@ -49,7 +46,6 @@ function TickerItem({ item, index }) {
     );
   }
 
-  //badge hot
   if (item.type === "hot") {
     return (
       <>
@@ -64,7 +60,6 @@ function TickerItem({ item, index }) {
     );
   }
 
-  //item texte avec emoji qui bobs
   return (
     <>
       <span className={styles.item}>

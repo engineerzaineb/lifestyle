@@ -1,8 +1,3 @@
-/* ============================================================
-   EventsGrid — grille de cartes d'événements
-   ============================================================ */
-
-/* Mode grille (vertical cards) */
 .grid {
   display: grid;
   gap: 18px;
@@ -15,24 +10,16 @@
 .grid2 { grid-template-columns: repeat(2, 1fr); }
 .grid3 { grid-template-columns: repeat(3, 1fr); }
 .grid4 { grid-template-columns: repeat(4, 1fr); }
-
-/* Mode liste verticale (horizontal cards) */
 .list {
   display: flex;
   flex-direction: column;
   gap: 14px;
 }
-
-/* Mode compact (sidebar) */
 .compactList {
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
-
-/* ============================================================
-   ÉTAT VIDE
-   ============================================================ */
 .empty {
   background: var(--color-surface);
   border: 2px dashed var(--color-border-strong);
@@ -91,10 +78,6 @@
 .emptyAction:hover {
   transform: translateY(-1px);
 }
-
-/* ============================================================
-   SKELETON LOADER (pendant chargement)
-   ============================================================ */
 .skeleton {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
@@ -135,10 +118,6 @@
 .skeletonLineShort { width: 40%; }
 .skeletonLineMid { width: 70%; }
 .skeletonLineLong { width: 90%; }
-
-/* ============================================================
-   RESPONSIVE
-   ============================================================ */
 @media (max-width: 720px) {
   .grid2,
   .grid3,

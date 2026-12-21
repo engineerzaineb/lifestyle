@@ -11,22 +11,18 @@ export default function SearchFilters({ filters, onChange, onReset }) {
   const [categorieSearch, setCategorieSearch] = useState("");
   const [categories, setCategories] = useState([]);
 
-  // Charge les catégories validées depuis la base
   useEffect(() => {
     let cancelled = false;
     fetchCategories()
       .then((data) => { if (!cancelled) setCategories(data); })
-      .catch(() => { /* silencieux */ });
+      .catch(() => { });
     return () => { cancelled = true; };
   }, []);
 
-
-  // Helper pour update un champ
   const update = (field, value) => {
     onChange({ ...filters, [field]: value });
   };
 
-  // Toggle catégorie (ajoute/retire de la liste)
   const toggleCategorie = (slug) => {
     const current = filters.categorie_slugs || [];
     const newList = current.includes(slug)
@@ -35,7 +31,6 @@ export default function SearchFilters({ filters, onChange, onReset }) {
     update("categorie_slugs", newList);
   };
 
-  // Toggle ville
   const toggleVille = (ville) => {
     const current = filters.villes || [];
     const newList = current.includes(ville)
@@ -44,7 +39,6 @@ export default function SearchFilters({ filters, onChange, onReset }) {
     update("villes", newList);
   };
 
-  // Toggle public cible (enfants / jeunes / adultes)
   const togglePublic = (value) => {
     const current = filters.publics || [];
     const newList = current.includes(value)
@@ -53,20 +47,17 @@ export default function SearchFilters({ filters, onChange, onReset }) {
     update("publics", newList);
   };
 
-  // Filtrer les villes selon la recherche
   const villesFiltered = useMemo(() => {
     if (!villeSearch) return VILLES_TUNISIE;
     const q = villeSearch.toLowerCase();
     return VILLES_TUNISIE.filter((v) => v.toLowerCase().includes(q));
   }, [villeSearch]);
-    // Filtrer les catégories selon la recherche
   const categoriesFiltered = useMemo(() => {
     if (!categorieSearch) return categories;
     const q = categorieSearch.toLowerCase();
     return categories.filter((cat) => cat.nom.toLowerCase().includes(q));
   }, [categorieSearch, categories]);
 
-  // Slider prix
   const handlePriceMinChange = (e) => {
     const value = parseInt(e.target.value, 10);
     if (value <= filters.prix_max - 10) {
@@ -81,14 +72,12 @@ export default function SearchFilters({ filters, onChange, onReset }) {
     }
   };
 
-  // Calcule la position du range pour le slider visuel
   const minPercent = ((filters.prix_min - PRIX_MIN_DEFAULT) / (PRIX_MAX_DEFAULT - PRIX_MIN_DEFAULT)) * 100;
   const maxPercent = ((filters.prix_max - PRIX_MIN_DEFAULT) / (PRIX_MAX_DEFAULT - PRIX_MIN_DEFAULT)) * 100;
 
   return (
     <aside className={styles.sidebar}>
       <div className={styles.card}>
-        {/* Header */}
         <div className={styles.header}>
           <p className={styles.headerTitle}>
             <SlidersHorizontal size={14} />
@@ -105,7 +94,6 @@ export default function SearchFilters({ filters, onChange, onReset }) {
           </button>
         </div>
 
-                {/* Catégories (multi-sélection + recherche) */}
         <FilterSection title="Catégories">
           <div style={{ position: "relative" }}>
             <Search size={12} style={{ position: "absolute", left: 10, top: 11, color: "var(--color-text-muted)" }} />
@@ -135,7 +123,6 @@ export default function SearchFilters({ filters, onChange, onReset }) {
           </div>
         </FilterSection>
 
-        {/* Villes (multi-sélection + recherche) */}
         <FilterSection title="Villes">
           <div style={{ position: "relative" }}>
             <Search size={12} style={{ position: "absolute", left: 10, top: 11, color: "var(--color-text-muted)" }} />
@@ -169,7 +156,6 @@ export default function SearchFilters({ filters, onChange, onReset }) {
           </div>
         </FilterSection>
 
-        {/* Public cible (enfants / jeunes / adultes) */}
         <FilterSection title="Public">
           <div className={styles.chipsGrid}>
             {PUBLIC_OPTIONS.map((opt) => {
@@ -188,7 +174,6 @@ export default function SearchFilters({ filters, onChange, onReset }) {
           </div>
         </FilterSection>
 
-        {/* Date prédéfinie */}
         <FilterSection title="Quand ?">
           <div className={styles.datePills}>
             <DatePill label="Aujourd'hui" value="today" current={filters.date} onClick={(v) => update("date", v)} />
@@ -196,7 +181,6 @@ export default function SearchFilters({ filters, onChange, onReset }) {
             <DatePill label="Ce mois-ci" value="month" current={filters.date} onClick={(v) => update("date", v)} />
           </div>
 
-          {/* Date spécifique */}
           <input
             type="date"
             value={filters.date_exacte || ""}
@@ -206,7 +190,6 @@ export default function SearchFilters({ filters, onChange, onReset }) {
           />
         </FilterSection>
 
-        {/* Prix (slider double) */}
         <FilterSection title={`Prix (${filters.prix_min} — ${filters.prix_max} DT)`}>
           <div className={styles.priceSliderWrapper}>
             <div className={styles.priceValues}>
@@ -244,7 +227,6 @@ export default function SearchFilters({ filters, onChange, onReset }) {
           </div>
         </FilterSection>
 
-        {/* Bons plans */}
         <FilterSection title="Offres">
           <button
             type="button"
@@ -262,7 +244,6 @@ export default function SearchFilters({ filters, onChange, onReset }) {
   );
 }
 
-// Helper : section de filtre
 function FilterSection({ title, children }) {
   return (
     <div className={styles.section}>
@@ -272,7 +253,6 @@ function FilterSection({ title, children }) {
   );
 }
 
-// Pill de date prédéfinie
 function DatePill({ label, value, current, onClick }) {
   const isActive = current === value;
   return (

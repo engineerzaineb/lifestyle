@@ -3,14 +3,6 @@ import { useAuth } from "../context/useAuth";
 import { useToastContext } from "../components/iu/Toast/ToastProvider";
 import { updateProfile, updateLocation } from "../services/authService";
 
-/**
- * useChangerVille — enregistre la ville de l'utilisateur connecté.
- * Utilisé par l'accueil et par le profil : le comportement est identique partout.
- *
- * const { changerVille, enregistrement } = useChangerVille();
- * const profilMisAJour = await changerVille("Sousse");               // choix dans la liste
- * const profilMisAJour = await changerVille(ville, resultatPosition); // « Utiliser ma position »
- */
 export function useChangerVille() {
   const { user, updateUser } = useAuth();
   const toast = useToastContext();
@@ -24,11 +16,10 @@ export function useChangerVille() {
     }
     setEnregistrement(true);
     try {
-      // La position n'est conservée que si l'utilisateur a lui-même cliqué sur le bouton
       if (position) {
         await updateLocation({
           latitude: position.latitude, longitude: position.longitude, source: "manual",
-        }).catch(() => { /* la ville reste prioritaire */ });
+        }).catch(() => { });
       }
       const profil = await updateProfile({ ville });
       updateUser(profil);

@@ -36,7 +36,6 @@ export default function ForgotPassword() {
     }
   };
 
-  // === Écran de confirmation ===
   if (sent) {
     return (
       <div className={styles.page}>
@@ -76,7 +75,6 @@ export default function ForgotPassword() {
     );
   }
 
-  // === Formulaire ===
   return (
     <div className={styles.page}>
       <div className={styles.container}>

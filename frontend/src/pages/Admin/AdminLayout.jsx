@@ -6,7 +6,6 @@ import { useAuth } from "../../context/useAuth";
 import { useSync } from "../../context/useSync";
 import styles from "./AdminLayout.module.css";
 
-// `compteur` : clé du badge affiché à droite de l'entrée (voir `compteurs` plus bas)
 const MENU_ITEMS = [
   { to: "/admin", label: "Vue d'ensemble", icon: LayoutDashboard, end: true },
   { to: "/admin/demandes", label: "Demandes", icon: Inbox, compteur: "demandes" },
@@ -16,14 +15,12 @@ const MENU_ITEMS = [
   { to: "/admin/packs", label: "Packs", icon: Package },
   { to: "/admin/journal", label: "Journal d'activité", icon: History },
   { to: "/admin/notifications", label: "Notifications", icon: Bell, compteur: "notifications" },
-  // L'administrateur peut aussi créer ses propres événements (page de l'organisateur)
   { to: "/organizer/create", label: "Créer un événement", icon: CalendarPlus },
 ];
 
 export default function AdminLayout() {
   const navigate = useNavigate();
   const { user } = useAuth();
-  // Mêmes chiffres que la vue d'ensemble et la cloche : une seule source
   const { adminStats, nonVues } = useSync();
   const compteurs = {
     demandes: adminStats?.demandes?.en_attente || 0,
@@ -32,14 +29,12 @@ export default function AdminLayout() {
     notifications: nonVues,
   };
 
-  // Initiales pour l'avatar (repli sur la 1re lettre de l'email)
   const initials =
     `${(user?.prenom || "")[0] || ""}${(user?.nom || "")[0] || ""}`.toUpperCase()
     || (user?.email || "A")[0].toUpperCase();
 
   return (
     <div className={styles.layout}>
-      {/* Menu latéral */}
       <aside className={styles.sidebar}>
         <div className={styles.sidebarHeader}>
           <div className={styles.logo}>
@@ -78,7 +73,6 @@ export default function AdminLayout() {
           })}
         </nav>
 
-        {/* Pied de sidebar : identité + sorties */}
         <div className={styles.sidebarFooter}>
           <div className={styles.userBox}>
             <div className={styles.userAvatar}>{initials}</div>
@@ -105,7 +99,6 @@ export default function AdminLayout() {
         </div>
       </aside>
 
-      {/* Zone de contenu */}
       <main className={styles.content}>
         <Outlet />
       </main>

@@ -35,7 +35,6 @@ export default function ResetPassword() {
     try {
       await confirmPasswordReset(uid, token, password);
       setDone(true);
-      // Redirection après un court délai pour laisser lire le message
       setTimeout(() => navigate("/login"), 2500);
     } catch (err) {
       console.error("Erreur réinitialisation :", err);
@@ -58,7 +57,6 @@ export default function ResetPassword() {
     }
   };
 
-  // === Succès ===
   if (done) {
     return (
       <div className={styles.page}>
@@ -80,7 +78,6 @@ export default function ResetPassword() {
     );
   }
 
-  // === Formulaire ===
   return (
     <div className={styles.page}>
       <div className={styles.container}>

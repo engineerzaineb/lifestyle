@@ -1,6 +1,3 @@
-/* ============================================================
-   EventCard — carte d'événement réutilisable
-   ============================================================ */
 .card {
   display: block;
   background: var(--color-surface);
@@ -21,10 +18,6 @@
   box-shadow: 0 18px 40px rgba(15, 23, 42, 0.12);
   border-color: rgba(79, 70, 229, 0.3);
 }
-
-/* ============================================================
-   COVER — image de couverture
-   ============================================================ */
 .cover {
   position: relative;
   height: 200px;
@@ -50,10 +43,6 @@
   transform: translate(-50%, -50%);
   color: rgba(255, 255, 255, 0.6);
 }
-
-/* ============================================================
-   BADGES (HOT, BON PLAN, GRATUIT)
-   ============================================================ */
 .badgeTopLeft {
   position: absolute;
   top: 12px;
@@ -81,10 +70,6 @@
 .badgeFree {
   background: var(--color-success);
 }
-
-/* ============================================================
-   BOUTON LIKE (cœur)
-   ============================================================ */
 .likeBtn {
   position: absolute;
   top: 12px;
@@ -112,18 +97,12 @@
 .likeBtn.liked {
   color: var(--color-pink);
 }
-
-/* ============================================================
-   CONTENU
-   ============================================================ */
 .content {
   padding: 16px 18px 18px;
   display: flex;
   flex-direction: column;
   flex: 1;
 }
-
-/* Catégorie badge */
 .categoryBadge {
   display: inline-flex;
   align-items: center;
@@ -135,8 +114,6 @@
   font-weight: 600;
   margin-bottom: 10px;
 }
-
-/* Titre */
 .title {
   font-size: 17px;
   font-weight: 600;
@@ -152,8 +129,6 @@
   overflow: hidden;
   min-height: 44px;
 }
-
-/* Méta-infos (date, lieu) */
 .meta {
   display: flex;
   flex-direction: column;
@@ -168,8 +143,6 @@
   align-items: center;
   gap: 4px;
 }
-
-/* Footer (prix + flèche) */
 .footer {
   display: flex;
   justify-content: space-between;
@@ -212,10 +185,6 @@
   transform: translateX(4px);
   color: var(--color-primary);
 }
-
-/* ============================================================
-   VARIANTE HORIZONTAL — carte horizontale (page recherche)
-   ============================================================ */
 .cardHorizontal {
   display: flex;
   flex-direction: row;
@@ -279,10 +248,6 @@
   gap: 5px;
   font-family: inherit;
 }
-
-/* ============================================================
-   VARIANTE COMPACT — mini-carte (sidebar / recommandations)
-   ============================================================ */
 .cardCompact {
   display: flex;
   flex-direction: row;
@@ -331,10 +296,6 @@
   color: var(--color-text-muted);
   margin: 0;
 }
-
-/* ============================================================
-   RESPONSIVE
-   ============================================================ */
 @media (max-width: 720px) {
   .cardHorizontal {
     flex-direction: column;

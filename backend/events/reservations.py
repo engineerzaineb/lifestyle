@@ -1,9 +1,3 @@
-"""Cycle de vie d'une réservation : confirmation, émission des billets, annulation.
-
-- Événement gratuit : la réservation est confirmée tout de suite et les billets émis.
-- Événement payant : la réservation reste « en attente de paiement » (places
-  bloquées jusqu'à `expire_le`) ; elle est confirmée par le paiement (webhook Stripe).
-"""
 import secrets
 from datetime import timedelta
 
@@ -13,20 +7,15 @@ from django.utils import timezone
 
 from .models import Billet, Reservation, notifier
 
-# Sans 0/O ni 1/I : un code lisible et sans erreur de saisie au contrôle
 ALPHABET_CODE = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 
 
 def delai_paiement():
-    """Durée pendant laquelle les places restent bloquées en attendant le paiement.
-    Bornée entre 31 minutes et 24 heures : Stripe impose qu'une page de paiement
-    reste ouverte au moins 30 minutes et au plus 24 heures."""
     minutes = int(getattr(settings, 'PAIEMENT_DELAI_MINUTES', 35))
     return timedelta(minutes=min(max(minutes, 31), 24 * 60))
 
 
 def generer_code_billet():
-    """Code aléatoire non devinable (32^10 possibilités) : c'est lui que porte le QR code."""
     while True:
         code = "BLT-" + "".join(secrets.choice(ALPHABET_CODE) for _ in range(10))
         if not Billet.objects.filter(code=code).exists():
@@ -34,7 +23,6 @@ def generer_code_billet():
 
 
 def emettre_billets(reservation):
-    """Crée un billet par place réservée. Sans effet si les billets existent déjà."""
     if reservation.billets.exists():
         return list(reservation.billets.all())
     billets = [
@@ -47,9 +35,6 @@ def emettre_billets(reservation):
 
 
 def confirmer_reservation(reservation, via_paiement=False):
-    """Confirme une réservation et émet ses billets. Idempotent : un deuxième
-    appel (webhook reçu deux fois, retour de paiement + webhook) ne fait rien.
-    Renvoie (réservation, True si elle vient d'être confirmée)."""
     with transaction.atomic():
         r = Reservation.objects.select_for_update().get(pk=reservation.pk)
         if r.statut != 'en_attente_paiement':
@@ -80,7 +65,6 @@ def confirmer_reservation(reservation, via_paiement=False):
 
 
 def annuler_reservation(reservation, motif=''):
-    """Annule une réservation et ses billets (les places redeviennent disponibles)."""
     with transaction.atomic():
         r = Reservation.objects.select_for_update().get(pk=reservation.pk)
         if r.statut == 'annulee':

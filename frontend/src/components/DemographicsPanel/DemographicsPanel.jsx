@@ -2,11 +2,6 @@ import { useState } from "react";
 import { Users, MapPin, Cake, UserRound } from "lucide-react";
 import styles from "./DemographicsPanel.module.css";
 
-/**
- * Panneau démographique : répartition par ville, âge et genre.
- * Bascule entre les utilisateurs qui RÉSERVENT et ceux qui CONSULTENT.
- * @param {object} data - { reservateurs: {...}, visiteurs: {...} }
- */
 export default function DemographicsPanel({ data }) {
   const [vue, setVue] = useState("reservateurs");
 

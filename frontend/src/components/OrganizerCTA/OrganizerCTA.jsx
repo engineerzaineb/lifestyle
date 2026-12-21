@@ -4,7 +4,6 @@ import {
 } from "lucide-react";
 import styles from "./OrganizerCTA.module.css";
 
-
 export default function OrganizerCTA({
   ctaTo = "/register",
   ctaLabel = "Devenir organisateur",
@@ -18,12 +17,10 @@ export default function OrganizerCTA({
 
   return (
     <section className={styles.section}>
-      {/* Blobs animés en arrière-plan */}
       <div className={styles.blob1} />
       <div className={styles.blob2} />
 
       <div className={styles.inner}>
-        {/* Colonne gauche — Texte */}
         <div>
           <p className={styles.eyebrow}>Pour les organisateurs</p>
           <h2 className={styles.title}>
@@ -35,7 +32,6 @@ export default function OrganizerCTA({
             les plus susceptibles d'y assister.
           </p>
 
-          {/* Liste de features */}
           <div className={styles.features}>
             {features.map((f, i) => (
               <div key={i} className={styles.feature}>
@@ -56,13 +52,11 @@ export default function OrganizerCTA({
           </Link>
         </div>
 
-        {/* Colonne droite — Mock dashboard */}
         <DashboardPreview />
       </div>
     </section>
   );
 }
-
 
 function DashboardPreview() {
   const bars = [30, 45, 25, 65, 80, 50, 95];
@@ -72,7 +66,6 @@ function DashboardPreview() {
       <p className={styles.dashboardLabel}>✨ Mon tableau de bord</p>
       <p className={styles.dashboardTitle}>Soirée Jazz au Carthage</p>
 
-      {/* Stats clés */}
       <div className={styles.dashStats}>
         <div className={styles.dashStat}>
           <p className={styles.dashStatLabel}>Vues</p>
@@ -86,7 +79,6 @@ function DashboardPreview() {
         </div>
       </div>
 
-      {/* Graphique en barres */}
       <div className={styles.chartCard}>
         <div className={styles.chartHeader}>
           <p className={styles.chartLabel}>Inscriptions cette semaine</p>
@@ -105,7 +97,6 @@ function DashboardPreview() {
         </div>
       </div>
 
-      {/* Bandeau revenus */}
       <div className={styles.revenue}>
         <span className={styles.revenueLabel}>
           <Zap size={13} fill="currentColor" />

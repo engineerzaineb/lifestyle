@@ -2,7 +2,6 @@ import { Link } from "react-router-dom";
 import { ShieldCheck, Globe } from "lucide-react";
 import styles from "./Footer.module.css";
 
-
 export default function Footer() {
   const columns = [
     {
@@ -47,7 +46,6 @@ export default function Footer() {
     <footer className={styles.footer}>
       <div className={styles.inner}>
         <div className={styles.grid}>
-          {/* Colonne Brand */}
           <div className={styles.brand}>
             <Link to="/" className={styles.brandHeader}>
               <div className={styles.brandIcon}>E</div>
@@ -58,7 +56,6 @@ export default function Footer() {
             </p>
           </div>
 
-          {/* Colonnes de liens */}
           {columns.map((col, colIndex) => (
   <div key={`${col.title}-${colIndex}`} className={styles.column}>
     <p className={styles.columnTitle}>{col.title}</p>
@@ -76,7 +73,6 @@ export default function Footer() {
 ))}
         </div>
 
-        {/* Barre du bas */}
         <div className={styles.bottomBar}>
           <p className={styles.copyright}>
             © 2026 Eventu. Tous droits réservés. Fait avec{" "}

@@ -5,7 +5,6 @@ from .models import Pack, Abonnement
 
 
 class PackSerializer(serializers.ModelSerializer):
-    """Sérialise un pack d'abonnement (lecture + écriture admin)."""
     avantages_liste = serializers.ListField(read_only=True)
     est_gratuit = serializers.BooleanField(read_only=True)
     est_illimite = serializers.BooleanField(read_only=True)
@@ -19,11 +18,8 @@ class PackSerializer(serializers.ModelSerializer):
             'limite_evenements', 'commission_pct',
             'avantages', 'avantages_liste',
             'is_actif', 'ordre',
-            # Options incluses
             'mise_en_avant', 'stats_avancees', 'support_prioritaire', 'badge_verifie',
-            # Limites supplémentaires
             'max_billets_par_event', 'max_types_billets', 'mises_en_avant_mois',
-            # Présentation commerciale
             'couleur', 'etiquette', 'prix_barre', 'essai_jours',
             'est_gratuit', 'est_illimite', 'nb_abonnes',
             'created_at', 'updated_at',
@@ -49,7 +45,6 @@ class PackSerializer(serializers.ModelSerializer):
         return value
 
     def validate(self, attrs):
-        # Le prix barré n'a de sens que s'il est supérieur au prix actuel
         prix = attrs.get('prix', getattr(self.instance, 'prix', 0))
         prix_barre = attrs.get('prix_barre', getattr(self.instance, 'prix_barre', None))
         if prix_barre is not None and prix_barre <= prix:
@@ -59,7 +54,6 @@ class PackSerializer(serializers.ModelSerializer):
 
 
 class AbonnementSerializer(serializers.ModelSerializer):
-    """Sérialise l'abonnement d'un organisateur (avec détails du pack)."""
     pack = PackSerializer(read_only=True)
     pack_id = serializers.PrimaryKeyRelatedField(
         queryset=Pack.objects.all(), source='pack', write_only=True

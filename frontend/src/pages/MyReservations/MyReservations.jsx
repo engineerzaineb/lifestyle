@@ -10,7 +10,6 @@ import {
 } from "../../services/reservationService";
 import { useToastContext } from "../../components/iu/Toast/ToastProvider";
 
-
 import ReservationsHeader from "../../components/Reservations/ReservationsHeader/ReservationsHeader";
 import ReservationsTabs from "../../components/Reservations/ReservationsTabs/ReservationsTabs";
 import ReservationCard from "../../components/Reservations/ReservationCard/ReservationCard";
@@ -19,19 +18,14 @@ import ReservationsEmptyState from "../../components/Reservations/ReservationsEm
 import styles from "./MyReservations.module.css";
 import { useSync } from "../../context/useSync";
 
-
 export default function MyReservations() {
   const [searchParams, setSearchParams] = useSearchParams();
   const toast = useToastContext();
 
-  // etats
   const [reservations, setReservations] = useState([]);
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState(searchParams.get("tab") || "all");
 
-  // Chargement
-  // Recharge silencieusement à chaque nouveauté (décision de l'admin,
-  // annulation par l'organisateur…) : la page reste cohérente avec les notifications.
   const { version } = useSync();
   const dejaCharge = useRef(false);
   useEffect(() => {
@@ -51,14 +45,12 @@ export default function MyReservations() {
     return () => { cancelled = true; };
   }, [toast, version]);
 
-  // Sync URL → tab
   useEffect(() => {
     const params = new URLSearchParams();
     if (tab !== "all") params.set("tab", tab);
     setSearchParams(params, { replace: true });
   }, [tab, setSearchParams]);
 
-  // Filtrage + calculs 
   const filteredReservations = useMemo(
     () => filterByReservationTab(reservations, tab),
     [reservations, tab]
@@ -66,10 +58,8 @@ export default function MyReservations() {
   const stats = useMemo(() => calculateUserStats(reservations), [reservations]);
   const counts = useMemo(() => countByReservationTab(reservations), [reservations]);
 
-  // ACTIONS
   const handleAction = async (action, reservation) => {
     if (action === "payer") {
-      // Reprend le paiement sur la page Stripe tant que les places sont gardées
       window.location.assign(reservation.paiement.url);
     } else if (action === "cancel") {
       const paye = reservation.paiement?.statut === "reussi";
@@ -135,7 +125,6 @@ export default function MyReservations() {
   );
 }
 
-//Skeletons de chargement 
 function SkeletonList() {
   return (
     <div className={styles.list}>

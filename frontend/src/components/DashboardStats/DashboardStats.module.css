@@ -1,16 +1,9 @@
-/* ============================================================
-   DashboardStats — grille de cartes de stats clés
-   ============================================================ */
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 16px;
   margin-bottom: 32px;
 }
-
-/* ============================================================
-   CARTE
-   ============================================================ */
 .card {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
@@ -27,16 +20,10 @@
   transform: translateY(-4px);
   box-shadow: 0 14px 32px rgba(15, 23, 42, 0.08);
 }
-
-/* Bordure colorée au hover */
 .cardPrimary:hover { border-color: var(--color-primary); }
 .cardPink:hover { border-color: var(--color-pink); }
 .cardCoral:hover { border-color: var(--color-coral); }
 .cardSuccess:hover { border-color: var(--color-success); }
-
-/* ============================================================
-   DÉCOR ARRIÈRE-PLAN (cercle coloré)
-   ============================================================ */
 .cardDecor {
   position: absolute;
   top: -30px;
@@ -57,10 +44,6 @@
 .cardPink .cardDecor { background: var(--color-pink); }
 .cardCoral .cardDecor { background: var(--color-coral); }
 .cardSuccess .cardDecor { background: var(--color-success); }
-
-/* ============================================================
-   ICÔNE
-   ============================================================ */
 .iconWrapper {
   width: 40px;
   height: 40px;
@@ -93,10 +76,6 @@
   background: linear-gradient(135deg, var(--color-success), #22C55E);
   box-shadow: 0 6px 16px rgba(22, 163, 74, 0.3);
 }
-
-/* ============================================================
-   LABEL
-   ============================================================ */
 .label {
   font-size: 12px;
   color: var(--color-text-muted);
@@ -107,10 +86,6 @@
   position: relative;
   z-index: 1;
 }
-
-/* ============================================================
-   VALEUR (gros chiffre)
-   ============================================================ */
 .value {
   font-size: 32px;
   font-weight: 400;
@@ -122,10 +97,6 @@
   position: relative;
   z-index: 1;
 }
-
-/* ============================================================
-   DELTA (variation +12%)
-   ============================================================ */
 .delta {
   font-size: 12px;
   font-weight: 600;
@@ -140,10 +111,6 @@
 .deltaPositive { color: var(--color-success); }
 .deltaNegative { color: var(--color-danger); }
 .deltaNeutral { color: var(--color-text-muted); }
-
-/* ============================================================
-   SUBTITLE (texte secondaire)
-   ============================================================ */
 .subtitle {
   font-size: 12px;
   color: var(--color-text-muted);
@@ -151,10 +118,6 @@
   position: relative;
   z-index: 1;
 }
-
-/* ============================================================
-   RESPONSIVE
-   ============================================================ */
 @media (max-width: 640px) {
   .grid {
     grid-template-columns: repeat(2, 1fr);

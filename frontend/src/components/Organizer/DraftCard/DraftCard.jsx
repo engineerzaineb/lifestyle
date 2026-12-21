@@ -6,15 +6,12 @@ import {
 import { formatDate, timeAgo } from "../../../utils/formatters";
 import styles from "./DraftCard.module.css";
 
-
 export default function DraftCard({ event, onAction }) {
-  // Calcule la complétude du brouillon 
   const completion = calculateCompletion(event);
   const isReadyToPublish = completion === 100;
 
   return (
     <div className={styles.card}>
-      {/* Cover */}
       <div className={styles.cover}>
         {event.cover ? (
           <img src={event.cover} alt={event.titre || "Brouillon"} className={styles.coverImg} />
@@ -29,7 +26,6 @@ export default function DraftCard({ event, onAction }) {
         </div>
       </div>
 
-      {/* Contenu */}
       <div className={styles.content}>
         <h3 className={`${styles.title} ${!event.titre ? styles.titleEmpty : ""}`}>
           {event.titre || "Sans titre"}
@@ -39,7 +35,6 @@ export default function DraftCard({ event, onAction }) {
           {event.description || "Aucune description"}
         </p>
 
-        {/* Métadonnées */}
         <div className={styles.metaList}>
           {event.date_evenement ? (
             <span className={styles.metaItem}>
@@ -85,7 +80,6 @@ export default function DraftCard({ event, onAction }) {
           </span>
         </div>
 
-        {/* Barre de complétude */}
         <div className={styles.completion}>
           <div className={styles.completionHeader}>
             <span className={styles.completionLabel}>Complétude</span>
@@ -99,7 +93,6 @@ export default function DraftCard({ event, onAction }) {
           </div>
         </div>
 
-        {/* Actions */}
         <div className={styles.actions}>
           <Link to={`/organizer/edit/${event.id}`} className={styles.btnPrimary}>
             <Edit3 size={12} />
@@ -141,7 +134,6 @@ export default function DraftCard({ event, onAction }) {
     </div>
   );
 }
-
 
 function calculateCompletion(event) {
   let filled = 0;

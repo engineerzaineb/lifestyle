@@ -3,7 +3,6 @@ import { Search, Compass } from "lucide-react";
 import EventCard from "../EventCard/EventCard";
 import styles from "./EventsGrid.module.css";
 
-
 export default function EventsGrid({
   events = [],
   variant = "default",
@@ -17,7 +16,6 @@ export default function EventsGrid({
   onUnfavorite,
 }) {
 
-  // ÉTAT LOADING — afficher des skeletons
   if (loading) {
     const skeletons = Array.from({ length: skeletonCount }, (_, i) => i);
 
@@ -44,7 +42,6 @@ export default function EventsGrid({
     );
   }
 
-  // ÉTAT VIDE
   if (events.length === 0) {
     return (
       <div className={styles.empty}>
@@ -63,7 +60,6 @@ export default function EventsGrid({
     );
   }
 
-  // VARIANTE HORIZONTAL — liste verticale de cartes horizontales
   if (variant === "horizontal") {
     return (
       <div className={styles.list}>
@@ -74,7 +70,6 @@ export default function EventsGrid({
     );
   }
 
-  // VARIANTE COMPACT — sidebar / recommandations
   if (variant === "compact") {
     return (
       <div className={styles.compactList}>
@@ -85,7 +80,6 @@ export default function EventsGrid({
     );
   }
 
-  // VARIANTE DEFAULT — grille verticale
   return (
     <div className={`${styles.grid} ${getColumnsClass(columns)}`}>
       
@@ -96,7 +90,6 @@ export default function EventsGrid({
   );
 }
 
-
 function getColumnsClass(columns) {
   if (columns === 2) return styles.grid2;
   if (columns === 3) return styles.grid3;
@@ -104,8 +97,6 @@ function getColumnsClass(columns) {
   return styles.gridAuto;
 }
 
-//SKELETON CARD — carte pendant le chargement
-   
 function SkeletonCard() {
   return (
     <div className={styles.skeleton}>

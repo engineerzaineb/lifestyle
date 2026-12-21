@@ -6,9 +6,6 @@ import { useSync } from "../../context/useSync";
 import styles from "./AdminOverview.module.css";
 
 export default function AdminOverview() {
-  // Les statistiques viennent de la source commune : ce sont exactement les
-  // chiffres des badges du menu, mis à jour en même temps (toutes les 10 s,
-  // à chaque changement de page et après chaque décision de l'admin).
   const { adminStats: stats } = useSync();
   const loading = stats === null;
 
@@ -56,7 +53,6 @@ export default function AdminOverview() {
     },
   ];
 
-  // Actions nécessitant l'attention de l'admin
   const todos = [];
   if (stats) {
     if (stats.demandes.en_attente > 0) {
@@ -92,7 +88,6 @@ export default function AdminOverview() {
         <p className={styles.subtitle}>Tableau de bord administrateur</p>
       </div>
 
-      {/* Cartes de statistiques */}
       <div className={styles.cardsGrid}>
         {cards.map((card, i) => {
           const Icon = card.icon;
@@ -125,7 +120,6 @@ export default function AdminOverview() {
         })}
       </div>
 
-      {/* Réservations */}
       {!loading && stats && (
         <div className={styles.secondaryRow}>
           <div className={styles.miniCard}>
@@ -141,7 +135,6 @@ export default function AdminOverview() {
         </div>
       )}
 
-      {/* À traiter */}
       {!loading && (
         <div className={styles.welcomeBox}>
           <TrendingUp size={20} className={styles.welcomeIcon} />

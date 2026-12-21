@@ -15,7 +15,6 @@ export default function Register() {
   const navigate = useNavigate();
   const { login } = useAuth();
 
-  // États du formulaire
   const [formData, setFormData] = useState({
     prenom: "",
     nom: "",
@@ -35,8 +34,6 @@ export default function Register() {
   const [globalError, setGlobalError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
-  // Ville : choisie dans la liste, ou ville la plus proche si l'utilisateur
-  // clique sur « Utiliser ma position » (la position n'est jamais demandée d'office)
   const { localiser, enCours: localisationEnCours } = useVilleDepuisPosition();
   const [positionChoisie, setPositionChoisie] = useState(null);
   const [messageVille, setMessageVille] = useState("");
@@ -60,7 +57,6 @@ export default function Register() {
     }
   };
 
-  // Force du mot de passe
   const getPasswordStrength = (password) => {
     if (!password) return 0;
     let strength = 0;
@@ -73,7 +69,6 @@ export default function Register() {
   const passwordStrength = getPasswordStrength(formData.password);
   const strengthLabel = ["", "Faible", "Moyen", "Fort"][passwordStrength];
 
-  // Validation
   const validateForm = () => {
     const newErrors = {};
 
@@ -96,7 +91,6 @@ export default function Register() {
       newErrors.passwordConfirm = "Les mots de passe ne correspondent pas";
     }
 
-    // Date de naissance obligatoire + âge minimum 13 ans
     if (!formData.date_naissance) {
       newErrors.date_naissance = "Date de naissance requise";
     } else {
@@ -112,7 +106,6 @@ export default function Register() {
       }
     }
 
-    // Genre obligatoire
     if (!formData.genre) {
       newErrors.genre = "Genre requis";
     }
@@ -125,22 +118,18 @@ export default function Register() {
     return Object.keys(newErrors).length === 0;
   };
 
-  // Soumission du formulaire
   const handleSubmit = (e) => {
     e.preventDefault();
     setGlobalError("");
     if (!validateForm()) return;
 
-    // La position n'est envoyée que si l'utilisateur l'a lui-même partagée
     submitRegistration(positionChoisie);
   };
 
-  // Inscription au backend
   const submitRegistration = async (position) => {
     setIsLoading(true);
 
     try {
-      // Tous les nouveaux comptes sont créés comme "utilisateur"
       const payload = {
         email: formData.email.trim().toLowerCase(),
         nom: formData.nom.trim(),
@@ -161,13 +150,10 @@ export default function Register() {
       const response = await registerApi(payload);
       const { access, refresh, user } = response;
 
-      // Auto-connexion
       login(user, access, refresh);
 
-      // Étape de succès
       setStep(2);
 
-      // Tous les nouveaux comptes vont à l'onboarding des intérêts
       setTimeout(() => {
         navigate("/onboarding/interests");
       }, 2000);
@@ -231,7 +217,6 @@ export default function Register() {
   );
 }
 
-// Indicateur d'étapes (2 étapes maintenant)
 function Steps({ currentStep }) {
   return (
     <div className={styles.steps}>
@@ -254,7 +239,6 @@ function StepDot({ number, currentStep }) {
   );
 }
 
-// Étape 1 : formulaire d'inscription
 function Step1Form({
   formData, errors, globalError, isLoading,
   showPassword, showPasswordConfirm,
@@ -290,7 +274,6 @@ function Step1Form({
       )}
 
       <form onSubmit={onSubmit} className={styles.form}>
-        {/* Prénom + Nom */}
         <div className={styles.formRow}>
           <Field
             label="Prénom"
@@ -313,7 +296,6 @@ function Step1Form({
           />
         </div>
 
-        {/* Email */}
         <Field
           label="Email"
           required
@@ -325,7 +307,6 @@ function Step1Form({
           error={errors.email}
         />
 
-        {/* Téléphone */}
         <Field
           label="Téléphone"
           optional
@@ -337,7 +318,6 @@ function Step1Form({
           error={errors.telephone}
         />
 
-        {/* Ville */}
         <div className={styles.field}>
           <label className={styles.label}>
             Ville
@@ -371,7 +351,6 @@ function Step1Form({
           {messageVille && <p className={styles.villeHint}>{messageVille}</p>}
         </div>
 
-        {/* Date de naissance (obligatoire) */}
         <div className={styles.field}>
           <label className={styles.label}>
             Date de naissance
@@ -389,7 +368,6 @@ function Step1Form({
           {errors.date_naissance && <p className={styles.errorMsg}>{errors.date_naissance}</p>}
         </div>
 
-        {/* Genre (obligatoire) */}
         <div className={styles.field}>
           <label className={styles.label}>
             Genre
@@ -411,7 +389,6 @@ function Step1Form({
           {errors.genre && <p className={styles.errorMsg}>{errors.genre}</p>}
         </div>
 
-        {/* Mot de passe */}
         <div className={styles.field}>
           <label className={styles.label}>
             Mot de passe
@@ -455,7 +432,6 @@ function Step1Form({
           )}
         </div>
 
-        {/* Confirmation mot de passe */}
         <div className={styles.field}>
           <label className={styles.label}>
             Confirmer le mot de passe
@@ -484,7 +460,6 @@ function Step1Form({
           {errors.passwordConfirm && <p className={styles.errorMsg}>{errors.passwordConfirm}</p>}
         </div>
 
-        {/* CGU */}
         <label className={styles.cguWrapper}>
           <button
             type="button"
@@ -504,14 +479,12 @@ function Step1Form({
         </label>
         {errors.cgu && <p className={styles.errorMsg}>{errors.cgu}</p>}
 
-        {/* Note : devenir organisateur plus tard */}
         <div className={styles.infoBox}>
           <p style={{ fontSize: 12, color: "var(--color-text-muted)", margin: 0 }}>
             💡 Vous voulez organiser des événements ? Après inscription, vous pourrez en faire la demande depuis votre profil.
           </p>
         </div>
 
-        {/* Bouton submit */}
         <div className={styles.actions}>
           <button
             type="submit"
@@ -533,7 +506,6 @@ function Step1Form({
   );
 }
 
-// Field réutilisable
 function Field({
   label, required, optional, type = "text", icon: Icon,
   value, onChange, placeholder, error, autoFocus,
@@ -565,7 +537,6 @@ function Field({
   );
 }
 
-// Étape 2 : succès
 function Step2Success() {
   return (
     <div className={styles.success}>

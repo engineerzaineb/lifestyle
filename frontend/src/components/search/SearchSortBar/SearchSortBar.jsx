@@ -3,7 +3,6 @@ import { SORT_OPTIONS } from "../../../services/searchService";
 import { CATEGORIES } from "../../../utils/constants";
 import styles from "./SearchSortBar.module.css";
 
-
 export default function SearchSortBar({
   count,
   filters,
@@ -11,7 +10,6 @@ export default function SearchSortBar({
   onSortChange,
   onRemoveFilter,
 }) {
-  // Liste des chips actives à afficher
   const chips = buildActiveChips(filters);
 
   return (
@@ -38,7 +36,6 @@ export default function SearchSortBar({
         </div>
       </div>
 
-      {/* Chips des filtres actifs */}
       {chips.length > 0 && (
         <div className={styles.activeChips}>
           {chips.map((chip) => (
@@ -59,7 +56,6 @@ export default function SearchSortBar({
     </>
   );
 }
-
 
 function buildActiveChips(filters) {
   const chips = [];

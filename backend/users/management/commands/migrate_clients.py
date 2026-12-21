@@ -8,24 +8,19 @@ class Command(BaseCommand):
     help = "Migre les anciens 'client' vers 'organisateur' avec une demande validée"
 
     def handle(self, *args, **options):
-        # Récupère tous les users avec l'ancien rôle "client"
-        # (s'ils existent encore - sinon on cherche ceux qui ont créé des events)
         from events.models import Event
         
-        # Tous les users qui sont organisateurs d'au moins un event
         organisateurs_ids = Event.objects.values_list('organisateur_id', flat=True).distinct()
         users = User.objects.filter(id__in=organisateurs_ids)
 
         admin_user = User.objects.filter(role='admin').first()
 
         for user in users:
-            # Le user devient organisateur validé
             user.is_organisateur = True
             if user.role != 'admin':
-                user.role = 'utilisateur'  # garde le rôle de base
+                user.role = 'utilisateur'
             user.save()
 
-            # Crée une demande validée fictive si elle n'existe pas
             if not hasattr(user, 'demande_organisateur'):
                 DemandeOrganisateur.objects.create(
                     user=user,

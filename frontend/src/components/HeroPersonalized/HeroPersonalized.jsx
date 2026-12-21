@@ -4,7 +4,6 @@ import { Search, ArrowRight, Calendar, Heart, Compass, Ticket } from "lucide-rea
 import { getInitials } from "../../utils/formatters";
 import styles from "./HeroPersonalized.module.css";
 
-
 export default function HeroPersonalized({ user, subtitle, children }) {
   const [searchQuery, setSearchQuery] = useState("");
   const navigate = useNavigate();
@@ -28,7 +27,6 @@ export default function HeroPersonalized({ user, subtitle, children }) {
       <div className={styles.blob2} />
 
       <div className={styles.inner}>
-        {/* Salutation */}
         <div className={styles.greeting}>
           <div className={styles.avatar}>{initials}</div>
           <div className={styles.greetingText}>
@@ -42,7 +40,6 @@ export default function HeroPersonalized({ user, subtitle, children }) {
 
         <p className={styles.subtitle}>{subtitle || defaultSubtitle}</p>
 
-        {/* Recherche */}
         <form onSubmit={handleSearch} className={styles.searchBar}>
           <div className={styles.searchInputWrapper}>
             <Search size={16} color="var(--color-text-muted)" />
@@ -59,10 +56,8 @@ export default function HeroPersonalized({ user, subtitle, children }) {
           </button>
         </form>
 
-        {/* Contenu complémentaire fourni par la page (ex. choix de la ville) */}
         {children && <div className={styles.extra}>{children}</div>}
 
-        {/* Raccourcis */}
         <div className={styles.quickActions}>
           <span className={styles.quickActionLabel}>Accès rapide :</span>
           <Link to="/discover" className={styles.quickActionBtn}>

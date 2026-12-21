@@ -34,19 +34,15 @@ export default function EventDetail() {
   const [selection, setSelection] = useState({});
   const [favorite, setFavorite] = useState(false);
 
-  // Ref sur toast pour éviter que sa nouvelle identité à chaque render
-  // ne redéclenche le useEffect de chargement (bug de boucle infinie).
   const toastRef = useRef(toast);
   useEffect(() => { toastRef.current = toast; }, [toast]);
 
-  // Chargement de l'événement + des similaires (en parallèle)
   useEffect(() => {
     let cancelled = false;
 
     async function load() {
       setLoading(true);
       try {
-        // Charge l'événement
         const data = await fetchEvent(id);
         if (cancelled) return;
 
@@ -59,7 +55,6 @@ export default function EventDetail() {
         setFavorite(data.is_favori || false);
         setSelection(createEmptySelection(data.types_billets || []));
 
-        // Charge les événements similaires en parallèle
         try {
           const similar = await fetchSimilarEvents(id);
           if (!cancelled) {
@@ -88,15 +83,12 @@ export default function EventDetail() {
     };
   }, [id, navigate]);
 
-  // Track view (fire-and-forget, ne bloque pas le rendu)
   useEffect(() => {
     if (!id) return;
     api.post(`/events/${id}/track-view/`).catch(() => {
-      // On ignore les erreurs — c'est du tracking non-critique
     });
   }, [id]);
 
-  // Handlers
   const handleQtyChange = (key, delta) => {
     setSelection((prev) => updateQuantity(prev, key, delta));
   };
@@ -107,17 +99,16 @@ export default function EventDetail() {
       return navigate("/login");
     }
     const previous = favorite;
-    setFavorite(!previous); // mise à jour optimiste
+    setFavorite(!previous);
     try {
       await toggleFavori(event.id, previous);
       toast.success(previous ? "Retiré des favoris" : "Ajouté aux favoris");
     } catch {
-      setFavorite(previous); // rollback si échec
+      setFavorite(previous);
       toast.error("Action impossible");
     }
   };
 
- 
   const handleBook = () => {
     if (!isSelectionValid(selection)) {
       return toast.warning("Sélectionnez au moins un billet");
@@ -129,7 +120,6 @@ export default function EventDetail() {
     navigate(`/booking/${id}`, { state: { selection } });
   };
 
-  // Loading state
   if (loading || !event) {
     return (
       <div className={styles.page}>

@@ -13,7 +13,6 @@ from events.models import Categorie
 
 
 def valider_date_naissance(value):
-    """Date de naissance plausible : pas dans le futur, au moins 13 ans."""
     if value is None:
         return value
     from datetime import date
@@ -26,9 +25,7 @@ def valider_date_naissance(value):
     return value
 
 
-# Serializer pour un centre d'intérêt
 class CategorieDInteretSerializer(serializers.ModelSerializer):
-    """Catégorie d'un centre d'intérêt (pour regrouper les intérêts à l'écran)."""
     class Meta:
         model = Categorie
         fields = ['id', 'nom', 'icone', 'couleur']
@@ -42,7 +39,6 @@ class InteretSerializer(serializers.ModelSerializer):
         fields = ['id', 'nom', 'slug', 'is_official', 'categorie']
 
 
-# Serializer pour une entrée d'historique de position
 class UserLocationSerializer(serializers.ModelSerializer):
     class Meta:
         model = UserLocation
@@ -57,7 +53,6 @@ class UserLocationSerializer(serializers.ModelSerializer):
         read_only_fields = ['id', 'detected_at']
 
 
-# Serializer pour afficher les infos publiques d'un utilisateur
 class UserSerializer(serializers.ModelSerializer):
     has_location = serializers.BooleanField(read_only=True)
     interets = InteretSerializer(many=True, read_only=True)
@@ -86,7 +81,6 @@ class UserSerializer(serializers.ModelSerializer):
         read_only_fields = ['id', 'is_active', 'created_at', 'last_location_update']
 
 
-# Serializer pour l'inscription
 class RegisterSerializer(serializers.ModelSerializer):
     password = serializers.CharField(
         write_only=True,
@@ -95,7 +89,6 @@ class RegisterSerializer(serializers.ModelSerializer):
         min_length=8,
     )
 
-    # Champs temporaires (pas dans le modèle mais reçus du frontend)
     latitude = serializers.DecimalField(
         max_digits=11,
         decimal_places=6,
@@ -132,43 +125,33 @@ class RegisterSerializer(serializers.ModelSerializer):
             'genre': {'required': False, 'allow_blank': True},
         }
 
-    # validation : au moins 13 ans, pas de date dans le futur
     def validate_date_naissance(self, value):
         return valider_date_naissance(value)
 
-    # validation : email unique et en minuscules
     def validate_email(self, value):
         if User.objects.filter(email=value.lower()).exists():
             raise serializers.ValidationError("Cet email est déjà utilisé.")
         return value.lower()
 
-    # validation : latitude entre -90 et 90
     def validate_latitude(self, value):
         if value is not None and (value < -90 or value > 90):
             raise serializers.ValidationError("La latitude doit être entre -90 et 90.")
         return value
 
-    # validation : longitude entre -180 et 180
     def validate_longitude(self, value):
         if value is not None and (value < -180 or value > 180):
             raise serializers.ValidationError("La longitude doit être entre -180 et 180.")
         return value
 
-    # Crée le user et enregistre la position (si fournie)
-    # Le rôle est TOUJOURS 'utilisateur' au signup.
-    # Devenir organisateur passe par DemandeOrganisateur (validée par un admin).
-    # Devenir admin passe par `createsuperuser`.
     def create(self, validated_data):
         latitude = validated_data.pop('latitude', None)
         longitude = validated_data.pop('longitude', None)
         password = validated_data.pop('password')
 
-        # Forçage du rôle, peu importe ce que le frontend envoie
         validated_data['role'] = 'utilisateur'
 
         user = User.objects.create_user(password=password, **validated_data)
 
-        # Si la position est fournie, on l'enregistre via la méthode du modèle
         if latitude is not None and longitude is not None:
             user.update_location(latitude, longitude, source='register')
 
@@ -183,7 +166,6 @@ class RegisterSerializer(serializers.ModelSerializer):
         return value.strip()
 
 
-# Serializer pour mettre à jour la localisation d'un user existant
 class UpdateLocationSerializer(serializers.Serializer):
     latitude = serializers.DecimalField(max_digits=11, decimal_places=6)
     longitude = serializers.DecimalField(max_digits=11, decimal_places=6)
@@ -204,16 +186,13 @@ class UpdateLocationSerializer(serializers.Serializer):
         return value
 
 
-# Serializer pour mettre à jour les centres d'intérêt d'un user
 class UpdateInteretsSerializer(serializers.Serializer):
-    # Liste des IDs d'intérêts officiels que l'utilisateur a sélectionnés
     interet_ids = serializers.ListField(
         child=serializers.IntegerField(),
         required=False,
         default=list,
     )
 
-    # Liste des noms d'intérêts personnalisés que l'utilisateur a tapés
     custom_interets = serializers.ListField(
         child=serializers.CharField(max_length=50),
         required=False,
@@ -221,7 +200,6 @@ class UpdateInteretsSerializer(serializers.Serializer):
     )
 
 
-# Helper pour générer la réponse complète après login/register (user + tokens)
 class AuthResponseSerializer:
     @staticmethod
     def get_response_data(user):
@@ -233,12 +211,7 @@ class AuthResponseSerializer:
         }
 
 
-
 class DemandeOrganisateurCreateSerializer(serializers.ModelSerializer):
-    """Pour créer une demande (côté user)"""
-
-    # L'organisateur peut aussi PROPOSER des catégories qui n'existent pas encore.
-    # Elles sont créées en attente de validation admin (is_validee=False).
     nouvelles_categories = serializers.ListField(
         child=serializers.CharField(max_length=100),
         required=False, write_only=True,
@@ -264,11 +237,9 @@ class DemandeOrganisateurCreateSerializer(serializers.ModelSerializer):
 
         demande = DemandeOrganisateur.objects.create(**validated_data)
 
-        # Catégories existantes cochées
         if categories:
             demande.categories_prevues.set(categories)
 
-        # Catégories proposées : on les crée (ou récupère) en attente de validation
         for nom in nouvelles:
             nom = (nom or '').strip()
             if not nom:
@@ -283,7 +254,6 @@ class DemandeOrganisateurCreateSerializer(serializers.ModelSerializer):
 
 
 class DemandeOrganisateurReadSerializer(serializers.ModelSerializer):
-    """Pour afficher une demande (côté user et admin)"""
     user_email = serializers.CharField(source='user.email', read_only=True)
     user_nom = serializers.CharField(source='user.nom', read_only=True)
     user_prenom = serializers.CharField(source='user.prenom', read_only=True)
@@ -307,7 +277,6 @@ class DemandeOrganisateurReadSerializer(serializers.ModelSerializer):
 
 
 class HistoriqueDemandeSerializer(serializers.ModelSerializer):
-    """Historique des événements de demande organisateur (côté user)."""
     evenement_label = serializers.CharField(source='get_evenement_display', read_only=True)
 
     class Meta:
@@ -315,10 +284,8 @@ class HistoriqueDemandeSerializer(serializers.ModelSerializer):
         model = HistoriqueDemandeOrganisateur
         fields = ['id', 'evenement', 'evenement_label', 'motif', 'nom_organisation', 'created_at']
     
-# ADMINISTRATION DES UTILISATEURS 
 
 class AdminUserListSerializer(serializers.ModelSerializer):
-    """Vue admin d'un utilisateur, avec compteurs d'activité."""
     nom_complet = serializers.SerializerMethodField()
     nb_events = serializers.SerializerMethodField()
     nb_reservations = serializers.SerializerMethodField()
@@ -356,13 +323,8 @@ class AdminUserListSerializer(serializers.ModelSerializer):
             return None
         from .serializers_packs import AbonnementSerializer
         return AbonnementSerializer(abonnement).data
-# MISE À JOUR DU PROFIL 
 
 class UserUpdateSerializer(serializers.ModelSerializer):
-    """Champs qu'un utilisateur peut modifier lui-même.
-    Liste blanche stricte : email, role et is_organisateur en sont
-    volontairement exclus (identifiant de connexion et privilèges).
-    """
     class Meta:
         model = User
         fields = ['nom', 'prenom', 'telephone', 'ville', 'date_naissance', 'genre']
@@ -398,8 +360,6 @@ class UserUpdateSerializer(serializers.ModelSerializer):
 
 
 class ChangePasswordSerializer(serializers.Serializer):
-    """Changement de mot de passe. L'ancien est exigé pour empêcher
-    la prise de contrôle d'une session laissée ouverte."""
     old_password = serializers.CharField(write_only=True)
     new_password = serializers.CharField(
         write_only=True,
@@ -425,11 +385,8 @@ class ChangePasswordSerializer(serializers.Serializer):
         user.set_password(self.validated_data['new_password'])
         user.save(update_fields=['password'])
         return user
-# RÉINITIALISATION DE MOT DE PASSE 
 
 class PasswordResetRequestSerializer(serializers.Serializer):
-    """Demande d'envoi d'un lien. On ne révèle jamais si l'email existe,
-    pour ne pas transformer ce point d'entrée en annuaire de comptes."""
     email = serializers.EmailField()
 
     def get_user(self):
@@ -439,7 +396,6 @@ class PasswordResetRequestSerializer(serializers.Serializer):
 
 
 class PasswordResetConfirmSerializer(serializers.Serializer):
-    """Applique le nouveau mot de passe si le jeton est valide."""
     uid = serializers.CharField()
     token = serializers.CharField()
     new_password = serializers.CharField(
@@ -467,8 +423,6 @@ class PasswordResetConfirmSerializer(serializers.Serializer):
         user.save(update_fields=['password'])
         return user
 
-
-# JOURNAL D'ACTIVITÉ
 
 class JournalActiviteSerializer(serializers.ModelSerializer):
     type_label = serializers.CharField(source='get_type_cible_display', read_only=True)

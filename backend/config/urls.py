@@ -14,10 +14,7 @@ urlpatterns = [
     
 ]
 
-# Servir les fichiers media (images des événements, logos)
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
 else:
-    # Démonstration avec DEBUG=False (tunnel ngrok) : Django sert encore les images,
-    # mais n'affiche plus le détail des erreurs aux visiteurs.
     urlpatterns += [re_path(r'^media/(?P<path>.*)$', serve, {'document_root': settings.MEDIA_ROOT})]

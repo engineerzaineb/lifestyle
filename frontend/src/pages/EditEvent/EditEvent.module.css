@@ -2,10 +2,6 @@
   min-height: 100vh;
   background: var(--color-bg);
 }
-
-/* ============================================================
-   HEADER
-   ============================================================ */
 .header {
   background: linear-gradient(
     180deg,
@@ -112,10 +108,6 @@
   border-radius: 50%;
   background: currentColor;
 }
-
-/* ============================================================
-   STEPPER
-   ============================================================ */
 .steps {
   display: flex;
   align-items: center;
@@ -178,10 +170,6 @@
 }
 
 .stepLine.completed { background: var(--color-success); }
-
-/* ============================================================
-   FORM CONTENT
-   ============================================================ */
 .main {
   max-width: 900px;
   margin: 0 auto;
@@ -230,8 +218,6 @@
   grid-template-columns: 1fr 1fr;
   gap: 14px;
 }
-
-/* Select natif joli */
 .selectWrapper {
   display: flex;
   flex-direction: column;
@@ -268,8 +254,6 @@
 .select:focus {
   border-color: var(--color-primary);
 }
-
-/* Tags */
 .tagsRow {
   display: flex;
   flex-wrap: wrap;
@@ -302,10 +286,6 @@
 .tagRemove:hover {
   opacity: 1;
 }
-
-/* ============================================================
-   NAVIGATION FOOTER
-   ============================================================ */
 .footer {
   display: flex;
   justify-content: space-between;
@@ -424,10 +404,6 @@
 @keyframes spin {
   to { transform: rotate(360deg); }
 }
-
-/* ============================================================
-   LOADING STATE
-   ============================================================ */
 .loadingPage {
   display: flex;
   align-items: center;
@@ -454,10 +430,6 @@
   color: var(--color-text-muted);
   margin: 0;
 }
-
-/* ============================================================
-   ZONE DANGER (suppression)
-   ============================================================ */
 .dangerZone {
   margin-top: 32px;
   background: var(--color-surface);

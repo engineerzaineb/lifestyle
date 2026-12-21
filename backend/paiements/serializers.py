@@ -33,6 +33,5 @@ class PaiementSerializer(serializers.ModelSerializer):
         return {'id': obj.pack_id, 'nom': obj.pack.nom} if obj.pack_id else None
 
     def get_checkout_url(self, obj):
-        # Lien de paiement utilisable seulement tant que la page Stripe est ouverte
         ouvert = obj.statut == 'en_attente' and obj.expire_le and obj.expire_le > timezone.now()
         return obj.checkout_url if ouvert else None
