@@ -2,7 +2,7 @@ import api from "./api";
 
 const USE_MOCK = false;
 
-// API : connexion par e-mail et mot de passe
+// Connexion par e-mail et mot de passe
 export async function login(credentials) {
   if (USE_MOCK) {
     await new Promise((r) => setTimeout(r, 800));
@@ -20,7 +20,7 @@ export async function login(credentials) {
   return data;
 }
 
-// API : inscription
+// Inscription
 export async function register(userData) {
   if (USE_MOCK) {
     await new Promise((r) => setTimeout(r, 1000));
@@ -35,19 +35,19 @@ export async function register(userData) {
   return data;
 }
 
-// API : connexion avec Google
+// Connexion avec Google
 export async function loginWithGoogle(token, type = "id_token") {
   const { data } = await api.post("/auth/social/google/", { token, type });
   return data;
 }
 
-// API : connexion avec Facebook
+// Connexion avec Facebook
 export async function loginWithFacebook(token) {
   const { data } = await api.post("/auth/social/facebook/", { token });
   return data;
 }
 
-// API : déconnexion
+// Déconnexion
 export async function logout() {
   if (USE_MOCK) {
     return { success: true };
@@ -68,7 +68,7 @@ export async function logout() {
   }
 }
 
-// API : profil de l'utilisateur connecté
+// Profil de l'utilisateur connecté
 export async function getCurrentUser() {
   if (USE_MOCK) {
     return null;
@@ -78,7 +78,7 @@ export async function getCurrentUser() {
   return data;
 }
 
-// API : mettre à jour la position
+// Mettre à jour la position
 export async function updateLocation(location) {
   if (USE_MOCK) {
     return { success: true };
@@ -92,7 +92,7 @@ export async function updateLocation(location) {
   return data;
 }
 
-// API : historique des positions
+// Historique des positions
 export async function getMyLocations() {
   if (USE_MOCK) {
     return [];
@@ -101,7 +101,7 @@ export async function getMyLocations() {
   const { data } = await api.get("/auth/me/locations/");
   return data.results || data;
 }
-// API : ma demande d'organisateur
+// Ma demande d'organisateur
 export async function getMyDemandeOrganisateur() {
   if (USE_MOCK) {
     return null;
@@ -118,14 +118,14 @@ export async function getMyDemandeOrganisateur() {
   }
 }
 
-// API : historique de mes demandes
+// Historique de mes demandes
 export async function fetchMonHistoriqueDemandes() {
   if (USE_MOCK) return [];
   const { data } = await api.get("/auth/demande-organisateur/historique/");
   return data.results || data;
 }
 
-// API : envoyer une demande d'organisateur
+// Envoyer une demande d'organisateur
 export async function createDemandeOrganisateur(demandeData) {
   if (USE_MOCK) {
     return { id: Date.now(), statut: "en_attente" };
@@ -140,7 +140,7 @@ export async function createDemandeOrganisateur(demandeData) {
   return data;
 }
 
-// API : annuler ma demande
+// Annuler ma demande
 export async function cancelMyDemandeOrganisateur() {
   if (USE_MOCK) {
     return { detail: "Demande annulée" };
@@ -150,7 +150,7 @@ export async function cancelMyDemandeOrganisateur() {
   return data;
 }
  
-// API : demander la réinitialisation du mot de passe
+// Demander la réinitialisation du mot de passe
 export async function requestPasswordReset(email) {
   if (USE_MOCK) {
     await new Promise((r) => setTimeout(r, 500));
@@ -160,13 +160,13 @@ export async function requestPasswordReset(email) {
   const { data } = await api.post("/auth/password-reset/", { email });
   return data;
 }
-// API : modifier le profil
+// Modifier le profil
 export async function updateProfile(payload) {
   const { data } = await api.patch("/auth/me/", payload);
   return data;
 }
 
-// API : changer de mot de passe
+// Changer de mot de passe
 export async function changePassword(oldPassword, newPassword) {
   const { data } = await api.post("/auth/me/password/", {
     old_password: oldPassword,
@@ -175,7 +175,7 @@ export async function changePassword(oldPassword, newPassword) {
   return data;
 }
 
-// API : choisir un nouveau mot de passe
+// Choisir un nouveau mot de passe
 export async function confirmPasswordReset(uid, token, newPassword) {
   const { data } = await api.post("/auth/password-reset/confirm/", {
     uid,

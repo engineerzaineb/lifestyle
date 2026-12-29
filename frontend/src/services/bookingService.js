@@ -54,7 +54,7 @@ export function isSelectionValid(selection) {
   return getTotalQuantity(selection) > 0;
 }
 
-// Prépare les billets choisis pour l'API
+// Prépare les billets choisis pour la réservation
 export function formatSelectionForAPI(selection, tickets) {
   if (!tickets || !selection) return [];
   return tickets
@@ -70,7 +70,7 @@ export function formatSelectionForAPI(selection, tickets) {
     .filter(Boolean);
 }
 
-// API : créer une réservation
+// Créer une réservation
 export async function createReservation(eventId, selection, tickets) {
   const payload = {
     event_id: eventId,

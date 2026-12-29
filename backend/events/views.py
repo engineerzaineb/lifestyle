@@ -190,7 +190,7 @@ def _notifier_participants(event, message, lien=""):
         notifier(resa.user, message, lien=lien)
 
 
-# API des événements : liste, détail, création, modification et actions
+# Événements : liste, détail, création, modification et actions
 class EventViewSet(viewsets.ModelViewSet):
     queryset = Event.objects.all()
     permission_classes = [IsOrganisateurOrReadOnly]
@@ -1345,7 +1345,7 @@ class EventViewSet(viewsets.ModelViewSet):
         return Response({'status': 'refusé', 'motif': event.motif_refus})
 
 
-# API des catégories : liste, proposition, validation et refus
+# Catégories : liste, proposition, validation et refus
 class CategorieViewSet(viewsets.ModelViewSet):
     serializer_class = CategorieSerializer
 
@@ -1462,14 +1462,14 @@ class CategorieViewSet(viewsets.ModelViewSet):
         return Response({'detail': 'Proposition supprimée.', 'deleted': True})
 
 
-# API des tags (lecture seule)
+# Tags (lecture seule)
 class TagViewSet(viewsets.ReadOnlyModelViewSet):
     queryset = Tag.objects.all()
     serializer_class = TagSerializer
     permission_classes = [permissions.AllowAny]
 
 
-# API des réservations de l'utilisateur connecté
+# Réservations de l'utilisateur connecté
 class ReservationViewSet(viewsets.ModelViewSet):
     permission_classes = [permissions.IsAuthenticated]
     http_method_names = ['get', 'post', 'head', 'options']
@@ -1576,7 +1576,7 @@ class ReservationViewSet(viewsets.ModelViewSet):
         return reponse
 
 
-# API des favoris de l'utilisateur
+# Favoris de l'utilisateur
 class FavoriViewSet(viewsets.ViewSet):
     permission_classes = [permissions.IsAuthenticated]
 
@@ -1620,7 +1620,7 @@ class FavoriViewSet(viewsets.ViewSet):
     
 from .fidelite import get_palier_info
 
-# API de la fidélité (palier et remise)
+# Fidélité (palier et remise)
 class FideliteView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
@@ -1630,7 +1630,7 @@ class FideliteView(APIView):
 from .models import Notification
 from .serializers import NotificationSerializer
 
-# API des notifications de l'utilisateur
+# Notifications de l'utilisateur
 class NotificationViewSet(viewsets.ViewSet):
     permission_classes = [permissions.IsAuthenticated]
     TAILLE_PAGE = 20

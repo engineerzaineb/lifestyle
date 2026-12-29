@@ -4,7 +4,7 @@ from .views import EventViewSet, CategorieViewSet, TagViewSet, ReservationViewSe
 from .views import FideliteView
 from .views_billets import BilletDetailView, ValiderBilletView
 
-# Routes automatiques des API (liste, détail, actions)
+# Routes automatiques (liste, détail, actions)
 router = DefaultRouter()
 router.register(r'events', EventViewSet, basename='event')
 router.register(r'categories', CategorieViewSet, basename='categorie')

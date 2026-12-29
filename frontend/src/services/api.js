@@ -1,7 +1,7 @@
 import axios from "axios";
 import { API_BASE_URL, STORAGE_KEYS } from "../utils/constants";
 
-// Client HTTP qui appelle l'API Django
+// Client HTTP qui appelle le serveur Django
 const api = axios.create({
   baseURL: API_BASE_URL,
   headers: {

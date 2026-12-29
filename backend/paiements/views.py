@@ -30,7 +30,7 @@ class StripeWebhookView(APIView):
         return Response({'recu': True})
 
 
-# API : état d'un paiement au retour de Stripe
+# État d'un paiement au retour de Stripe
 class PaiementSessionView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
@@ -42,7 +42,7 @@ class PaiementSessionView(APIView):
         return Response(PaiementSerializer(p).data)
 
 
-# API : annuler un paiement en cours
+# Annuler un paiement en cours
 class AnnulerPaiementView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
@@ -55,7 +55,7 @@ class AnnulerPaiementView(APIView):
         return Response(PaiementSerializer(p).data)
 
 
-# API : payer un pack d'abonnement
+# Payer un pack d'abonnement
 class PayerPackView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
@@ -75,7 +75,7 @@ class PayerPackView(APIView):
         return Response(PaiementSerializer(p).data, status=status.HTTP_201_CREATED)
 
 
-# API : historique des paiements de l'utilisateur
+# Historique des paiements de l'utilisateur
 class MesPaiementsView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 

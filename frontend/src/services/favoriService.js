@@ -1,12 +1,12 @@
 import api from "./api";
 
-// API : ajouter aux favoris
+// Ajouter aux favoris
 export async function addFavori(eventId) {
   const { data } = await api.post("/favoris/", { event_id: eventId });
   return data;
 }
 
-// API : retirer des favoris
+// Retirer des favoris
 export async function removeFavori(eventId) {
   const { data } = await api.delete(`/favoris/${eventId}/`);
   return data;
@@ -17,7 +17,7 @@ export async function toggleFavori(eventId, isCurrentlyFavori) {
   return isCurrentlyFavori ? removeFavori(eventId) : addFavori(eventId);
 }
 
-// API : liste des favoris
+// Liste des favoris
 export async function fetchFavoris() {
   const { data } = await api.get("/favoris/");
   return data.results || data;

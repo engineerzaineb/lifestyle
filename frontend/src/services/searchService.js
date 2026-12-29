@@ -102,7 +102,7 @@ export function buildUrlFromFilters(filters, sort) {
   return params;
 }
 
-// Prépare les filtres pour l'API
+// Prépare les filtres de la recherche
 export function buildApiParamsFromFilters(filters, sort) {
   const params = {};
 

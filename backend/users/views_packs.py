@@ -11,7 +11,7 @@ from .views_admin import IsAdminRole
 from events.models import notifier
 
 
-# API : packs disponibles pour les organisateurs
+# Packs disponibles pour les organisateurs
 class PackListPublicView(generics.ListAPIView):
     serializer_class = PackSerializer
     permission_classes = [permissions.IsAuthenticated]
@@ -22,7 +22,7 @@ class PackListPublicView(generics.ListAPIView):
         return Pack.objects.filter(is_actif=True)
 
 
-# API : mon abonnement
+# Mon abonnement
 class MonAbonnementView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
@@ -34,7 +34,7 @@ class MonAbonnementView(APIView):
         return Response(AbonnementSerializer(abo).data)
 
 
-# API admin : liste et création des packs
+# Admin : liste et création des packs
 class AdminPackListCreateView(generics.ListCreateAPIView):
     serializer_class = PackSerializer
     permission_classes = [IsAdminRole]
@@ -58,7 +58,7 @@ class AdminPackListCreateView(generics.ListCreateAPIView):
                              'limite_evenements': pack.limite_evenements})
 
 
-# API admin : détail, modification et suppression d'un pack
+# Admin : détail, modification et suppression d'un pack
 class AdminPackDetailView(generics.RetrieveUpdateDestroyAPIView):
     serializer_class = PackSerializer
     permission_classes = [IsAdminRole]
@@ -93,7 +93,7 @@ class AdminPackDetailView(generics.RetrieveUpdateDestroyAPIView):
         return super().destroy(request, *args, **kwargs)
 
 
-# API admin : liste des abonnements
+# Admin : liste des abonnements
 class AdminAbonnementListView(generics.ListAPIView):
     serializer_class = AbonnementSerializer
     permission_classes = [IsAdminRole]
@@ -103,7 +103,7 @@ class AdminAbonnementListView(generics.ListAPIView):
     ).all()
 
 
-# API admin : attribuer un pack à un organisateur
+# Admin : attribuer un pack à un organisateur
 class AdminAssignerPackView(APIView):
     permission_classes = [IsAdminRole]
 
@@ -156,7 +156,7 @@ class AdminAssignerPackView(APIView):
         return Response(AbonnementSerializer(abo).data, status=status.HTTP_200_OK)
 
 
-# API admin : retirer le pack d'un organisateur
+# Admin : retirer le pack d'un organisateur
 class AdminRetirerPackView(APIView):
     permission_classes = [IsAdminRole]
 

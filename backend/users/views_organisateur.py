@@ -15,7 +15,7 @@ from events.models import notifier, notifier_admins
 from .models import historiser_demande, journaliser
 
 
-# API : historique de mes demandes d'organisateur
+# Historique de mes demandes d'organisateur
 class MonHistoriqueDemandesView(ListAPIView):
     serializer_class = HistoriqueDemandeSerializer
     permission_classes = [permissions.IsAuthenticated]
@@ -25,7 +25,7 @@ class MonHistoriqueDemandesView(ListAPIView):
         return HistoriqueDemandeOrganisateur.objects.filter(user=self.request.user)
 
 
-# API : demande de statut d'organisateur
+# Demande de statut d'organisateur
 class DemandeOrganisateurView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
@@ -100,7 +100,7 @@ class IsAdmin(permissions.BasePermission):
         return request.user.is_authenticated and request.user.role == 'admin'
 
 
-# API admin : liste des demandes d'organisateur
+# Admin : liste des demandes d'organisateur
 class AdminDemandesListView(ListAPIView):
     serializer_class = DemandeOrganisateurReadSerializer
     permission_classes = [IsAdmin]
@@ -115,7 +115,7 @@ class AdminDemandesListView(ListAPIView):
         return qs
 
 
-# API admin : détail d'une demande
+# Admin : détail d'une demande
 class AdminDemandeDetailView(APIView):
     permission_classes = [IsAdmin]
 
@@ -135,7 +135,7 @@ class AdminDemandeDetailView(APIView):
         return Response(data)
 
 
-# API admin : accepter une demande
+# Admin : accepter une demande
 class AdminValiderDemandeView(APIView):
     permission_classes = [IsAdmin]
 
@@ -174,7 +174,7 @@ class AdminValiderDemandeView(APIView):
         })
 
 
-# API admin : refuser une demande
+# Admin : refuser une demande
 class AdminRefuserDemandeView(APIView):
     permission_classes = [IsAdmin]
 

@@ -23,7 +23,7 @@ class IsAdminRole(permissions.BasePermission):
         )
 
 
-# API admin : liste des utilisateurs
+# Admin : liste des utilisateurs
 class AdminUsersListView(generics.ListAPIView):
     serializer_class = AdminUserListSerializer
     permission_classes = [IsAdminRole]
@@ -61,7 +61,7 @@ class AdminUsersListView(generics.ListAPIView):
         return qs
 
 
-# API admin : activer ou désactiver un compte
+# Admin : activer ou désactiver un compte
 class AdminUserToggleActiveView(APIView):
     permission_classes = [IsAdminRole]
 
@@ -92,7 +92,7 @@ class AdminUserToggleActiveView(APIView):
         return Response(AdminUserListSerializer(user).data)
 
 
-# API admin : retirer ou rendre le statut d'organisateur
+# Admin : retirer ou rendre le statut d'organisateur
 class AdminUserToggleOrganisateurView(APIView):
     permission_classes = [IsAdminRole]
 
@@ -139,7 +139,7 @@ class AdminUserToggleOrganisateurView(APIView):
         return Response(AdminUserListSerializer(user).data)
 
 
-# API admin : chiffres du tableau de bord
+# Admin : chiffres du tableau de bord
 class AdminStatsView(APIView):
     permission_classes = [IsAdminRole]
 
@@ -173,7 +173,7 @@ class AdminStatsView(APIView):
         })
 
 
-# API admin : abonnement d'un organisateur
+# Admin : abonnement d'un organisateur
 class AdminUserAbonnementView(APIView):
     permission_classes = [IsAdminRole]
 
@@ -245,7 +245,7 @@ class AdminUserAbonnementView(APIView):
         return Response(AdminUserListSerializer(user).data)
 
 
-# API admin : journal d'activité
+# Admin : journal d'activité
 class AdminJournalView(generics.ListAPIView):
     permission_classes = [IsAdminRole]
 

@@ -18,7 +18,7 @@ function normalizeReservation(r) {
     event: r.event ? { ...r.event, cover: r.event.image_url } : r.event,
   };
 }
-// API : mes réservations
+// Mes réservations
 export async function fetchMyReservations() {
   if (USE_MOCK) {
     await new Promise((r) => setTimeout(r, 400));
@@ -31,7 +31,7 @@ export async function fetchMyReservations() {
   return list.map(normalizeReservation);
 }
 
-// API : détail d'une réservation
+// Détail d'une réservation
 export async function fetchReservation(id) {
   if (USE_MOCK) {
     await new Promise((r) => setTimeout(r, 300));
@@ -158,7 +158,7 @@ export function canCancelReservation(reservation) {
   return hoursUntil > 48;
 }
 
-// API : annuler une réservation
+// Annuler une réservation
 export async function cancelReservation(reservationId, reason = "") {
   if (USE_MOCK) {
     await new Promise((r) => setTimeout(r, 500));
@@ -169,7 +169,7 @@ export async function cancelReservation(reservationId, reason = "") {
   return data;
 }
 
-// API : télécharger les billets PDF
+// Télécharger les billets PDF
 export async function downloadTickets(reservationId, codeReference = "") {
   const { data } = await api.get(`/reservations/${reservationId}/tickets-pdf/`, {
     responseType: "blob",

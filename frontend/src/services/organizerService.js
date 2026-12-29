@@ -2,7 +2,7 @@ import api from "./api";
 
 const USE_MOCK = false;
 
-// API : mes événements d'organisateur
+// Mes événements d'organisateur
 export async function fetchMyEvents() {
   if (USE_MOCK) {
     await new Promise((r) => setTimeout(r, 400));
@@ -165,7 +165,7 @@ export function getAvailableActions(statut) {
   return actions[statut] || [];
 }
 
-// API : supprimer mon événement
+// Supprimer mon événement
 export async function deleteMyEvent(eventId) {
   if (USE_MOCK) {
     await new Promise((r) => setTimeout(r, 400));
@@ -176,7 +176,7 @@ export async function deleteMyEvent(eventId) {
   return { success: true };
 }
 
-// API : dupliquer un événement
+// Dupliquer un événement
 export async function duplicateEvent(eventId) {
   if (USE_MOCK) {
     await new Promise((r) => setTimeout(r, 400));
@@ -187,7 +187,7 @@ export async function duplicateEvent(eventId) {
   return data;
 }
 
-// API : annuler un événement
+// Annuler un événement
 export async function cancelEvent(eventId, reason = "") {
   if (USE_MOCK) {
     await new Promise((r) => setTimeout(r, 400));
@@ -198,7 +198,7 @@ export async function cancelEvent(eventId, reason = "") {
   return data;
 }
 
-// API : soumettre un brouillon à validation
+// Soumettre un brouillon à validation
 export async function publishDraft(eventId) {
   if (USE_MOCK) {
     await new Promise((r) => setTimeout(r, 400));

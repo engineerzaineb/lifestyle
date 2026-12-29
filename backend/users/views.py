@@ -24,7 +24,7 @@ from .serializers import (
 )
 from .emails import send_password_reset_email, send_password_changed_email
 
-# API d'inscription (nombre d'essais limité)
+# Inscription (nombre d'essais limité)
 class RegisterView(generics.CreateAPIView):
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = 'inscription'
@@ -56,14 +56,14 @@ class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
         return data
 
 
-# API de connexion (nombre d'essais limité)
+# Connexion (nombre d'essais limité)
 class CustomTokenObtainPairView(TokenObtainPairView):
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = 'connexion'
     serializer_class = CustomTokenObtainPairSerializer
 
 
-# API de déconnexion
+# Déconnexion
 class LogoutView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
@@ -89,7 +89,7 @@ class LogoutView(APIView):
             )
 
 
-# API du profil de l'utilisateur connecté
+# Profil de l'utilisateur connecté
 class MeView(generics.RetrieveUpdateAPIView):
     permission_classes = [permissions.IsAuthenticated]
     http_method_names = ['get', 'patch', 'head', 'options']
@@ -110,7 +110,7 @@ class MeView(generics.RetrieveUpdateAPIView):
         return Response(UserSerializer(request.user).data)
 
 
-# API : mettre à jour la position
+# Mettre à jour la position
 class UpdateLocationView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
@@ -130,7 +130,7 @@ class UpdateLocationView(APIView):
         return Response(UserSerializer(user).data, status=status.HTTP_200_OK)
 
 
-# API : historique des positions
+# Historique des positions
 class MyLocationsView(generics.ListAPIView):
     serializer_class = UserLocationSerializer
     permission_classes = [permissions.IsAuthenticated]
@@ -138,7 +138,7 @@ class MyLocationsView(generics.ListAPIView):
     # Les 50 dernières positions de l'utilisateur
     def get_queryset(self):
         return UserLocation.objects.filter(user=self.request.user)[:50]
-# API : liste des centres d'intérêt officiels
+# Liste des centres d'intérêt officiels
 class InteretListView(generics.ListAPIView):
     queryset = (Interet.objects.filter(is_official=True, categorie__is_validee=True)
                 .select_related('categorie').order_by('categorie__nom', 'nom'))
@@ -147,7 +147,7 @@ class InteretListView(generics.ListAPIView):
     pagination_class = None
 
 
-# API : modifier ses centres d'intérêt
+# Modifier ses centres d'intérêt
 class UpdateUserInteretsView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
@@ -176,7 +176,7 @@ class UpdateUserInteretsView(APIView):
             user.interets.add(interet)
 
         return Response(UserSerializer(user).data, status=status.HTTP_200_OK)
-# API : changer de mot de passe
+# Changer de mot de passe
 class ChangePasswordView(APIView):
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = 'mot_de_passe'
@@ -190,7 +190,7 @@ class ChangePasswordView(APIView):
         serializer.is_valid(raise_exception=True)
         serializer.save()
         return Response({'detail': 'Mot de passe modifié avec succès.'})
-# API : demander la réinitialisation du mot de passe
+# Demander la réinitialisation du mot de passe
 class PasswordResetRequestView(APIView):
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = 'mot_de_passe'
@@ -214,7 +214,7 @@ class PasswordResetRequestView(APIView):
         })
 
 
-# API : choisir un nouveau mot de passe
+# Choisir un nouveau mot de passe
 class PasswordResetConfirmView(APIView):
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = 'mot_de_passe'

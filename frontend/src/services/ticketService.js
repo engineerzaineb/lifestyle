@@ -136,7 +136,7 @@ export function getDeals(tickets) {
   return tickets.filter((t) => t.is_bon_plan && t.pourcentage_reduction > 0);
 }
 
-// Prépare les types de billets pour l'API
+// Prépare les types de billets à enregistrer
 export function formatTicketsForAPI(tickets) {
   return tickets.map((t) => {
     const formatted = {
@@ -154,7 +154,7 @@ export function formatTicketsForAPI(tickets) {
   });
 }
 
-// Lit les types de billets reçus de l'API
+// Lit les types de billets reçus du serveur
 export function parseTicketsFromAPI(apiTickets) {
   if (!apiTickets || !Array.isArray(apiTickets)) {
     return [createEmptyTicket({ nom: "Standard" })];

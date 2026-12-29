@@ -71,7 +71,7 @@ def _google_access_token(token, expected_client_id):
     return data, None
 
 
-# API : connexion avec Google
+# Connexion avec Google
 class GoogleLoginView(APIView):
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = 'connexion'
@@ -138,7 +138,7 @@ class GoogleLoginView(APIView):
         return Response(_jwt_response_for(user), status=status.HTTP_200_OK)
 
 
-# API : connexion avec Facebook
+# Connexion avec Facebook
 class FacebookLoginView(APIView):
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = 'connexion'

@@ -66,7 +66,7 @@ def _billet_autorise(request, code):
     return billet, None
 
 
-# API : consulter un billet à partir de son code
+# Consulter un billet à partir de son code
 class BilletDetailView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
@@ -76,7 +76,7 @@ class BilletDetailView(APIView):
         return refus or Response(_donnees(billet))
 
 
-# API : valider un billet à l'entrée
+# Valider un billet à l'entrée
 class ValiderBilletView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
