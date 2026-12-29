@@ -1,11 +1,19 @@
+// Date à venir : dans « jours » jours, à l'heure donnée
+function dans(jours, heure, minute = 0) {
+  const d = new Date();
+  d.setDate(d.getDate() + jours);
+  d.setHours(heure, minute, 0, 0);
+  return d.toISOString();
+}
+
 export const mockEvents = [
   {
     id: 1,
     titre: "Soirée Jazz au Carthage",
     description: "Une soirée intimiste au cœur de Carthage avec un trio jazz live de renommée internationale. Cocktails artisanaux signature, tapas méditerranéens, et vue mer panoramique au coucher du soleil.\n\nAu programme : 3 sets de jazz manouche et bebop, une scène ouverte pour les passionnés, et une ambiance unique sous les étoiles. La salle est limitée à 200 personnes pour préserver l'intimité de l'événement.\n\nDress code : élégant casual recommandé.",
     cover: "https://images.unsplash.com/photo-1511192336575-5a79af67a629?w=1200&q=80",
-    date_evenement: "2026-05-27T21:00:00",
-    date_fin: "2026-05-28T01:00:00",
+    date_evenement: dans(5, 21),
+    date_fin: dans(6, 1),
     lieu: "La Villa Carthage",
     adresse: "Avenue de Carthage, La Marsa",
     ville: "La Marsa",
@@ -36,8 +44,8 @@ export const mockEvents = [
     titre: "Brunch dominical à Sidi Bou Saïd",
     description: "Le meilleur brunch de Sidi Bou Saïd avec gastronomie tunisienne revisitée et vue mer imprenable. Buffet illimité, mocktails maison, et set DJ chill.\n\nAu menu : briks revisitées, msemen au miel, salades fraîches, plats principaux et desserts artisanaux. Brunch servi de 11h à 15h.",
     cover: "https://images.unsplash.com/photo-1533089860892-a7c6f0a88666?w=1200&q=80",
-    date_evenement: "2026-05-26T11:00:00",
-    date_fin: "2026-05-26T15:00:00",
+    date_evenement: dans(4, 11),
+    date_fin: dans(4, 15),
     lieu: "Restaurant Dar Zarrouk",
     adresse: "Rue Sidi Bou Saïd, Sidi Bou Saïd",
     ville: "Sidi Bou Saïd",
@@ -69,8 +77,8 @@ export const mockEvents = [
     titre: "Vernissage Galerie Selma",
     description: "Exposition d'art contemporain tunisien. Vernissage avec présence des artistes pour une soirée d'échanges et de découvertes. Une dizaine d'artistes émergents exposent leurs œuvres récentes mêlant peinture, photographie et installation.\n\nEntrée libre. Cocktail offert.",
     cover: "https://images.unsplash.com/photo-1577720580479-7d839d829c73?w=1200&q=80",
-    date_evenement: "2026-05-25T19:00:00",
-    date_fin: "2026-05-25T22:00:00",
+    date_evenement: dans(3, 19),
+    date_fin: dans(3, 22),
     lieu: "Galerie Selma Feriani",
     adresse: "Centre Ville, Tunis",
     ville: "Tunis",
@@ -99,8 +107,8 @@ export const mockEvents = [
     titre: "Marathon de la Médina",
     description: "Course populaire à travers la médina de Tunis. 10km à travers le patrimoine. Parcours unique au cœur des souks et monuments historiques. Médaille finisher pour tous les participants.\n\nDépart : Place de la Kasbah à 7h. Ravitaillements tous les 2km.",
     cover: "https://images.unsplash.com/photo-1452626038306-9aae5e071dd3?w=1200&q=80",
-    date_evenement: "2026-06-08T07:00:00",
-    date_fin: "2026-06-08T11:00:00",
+    date_evenement: dans(17, 7),
+    date_fin: dans(17, 11),
     lieu: "Médina de Tunis",
     adresse: "Place de la Kasbah, Tunis",
     ville: "Tunis",
@@ -130,8 +138,8 @@ export const mockEvents = [
     titre: "Stand-up Show Théâtre Municipal",
     description: "Soirée comedy avec les meilleurs talents tunisiens. 4 humoristes confirmés, 1h30 de rire garanti.",
     cover: "https://images.unsplash.com/photo-1585699324551-f6c309eedeca?w=1200&q=80",
-    date_evenement: "2026-05-30T20:30:00",
-    date_fin: "2026-05-30T22:30:00",
+    date_evenement: dans(8, 20, 30),
+    date_fin: dans(8, 22, 30),
     lieu: "Théâtre Municipal",
     adresse: "Avenue Habib Bourguiba, Tunis",
     ville: "Tunis",
@@ -163,8 +171,8 @@ export const mockEvents = [
     titre: "Festival Musique Hammamet",
     description: "3 jours de musique sous les étoiles avec des artistes internationaux. Pass 3 jours disponible. Le rendez-vous incontournable de l'été en Tunisie avec une programmation éclectique : musique du monde, électro, jazz et concerts symphoniques.",
     cover: "https://images.unsplash.com/photo-1459749411175-04bf5292ceea?w=1200&q=80",
-    date_evenement: "2026-07-15T18:00:00",
-    date_fin: "2026-07-17T23:00:00",
+    date_evenement: dans(54, 18),
+    date_fin: dans(56, 23),
     lieu: "Théâtre de Plein Air",
     adresse: "Centre Culturel International, Hammamet",
     ville: "Hammamet",
