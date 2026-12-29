@@ -17,6 +17,8 @@ def _jwt_response_for(user):
         'access': str(refresh.access_token),
         'refresh': str(refresh),
         'user': UserSerializer(user).data,
+        # Vrai si le compte vient d'être créé (inscription avec Google ou Facebook)
+        'nouveau': getattr(user, 'est_nouveau', False),
     }
 
 
@@ -29,6 +31,7 @@ def _get_or_create_user(email, prenom='', nom=''):
     user = User(email=email, prenom=prenom or '', nom=nom or '')
     user.set_unusable_password()
     user.save()
+    user.est_nouveau = True
     return user
 
 

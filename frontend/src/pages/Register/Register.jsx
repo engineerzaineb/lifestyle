@@ -8,6 +8,7 @@ import { useAuth } from "../../context/useAuth";
 import { register as registerApi } from "../../services/authService";
 import { VILLES_TUNISIE } from "../../utils/constants";
 import { useVilleDepuisPosition } from "../../hooks/useVilleDepuisPosition";
+import SocialLogin from "../../components/SocialLogin/SocialLogin";
 import styles from "./Register.module.css";
 
 // Page d'inscription
@@ -121,6 +122,15 @@ export default function Register() {
   };
 
   // Vérifie le formulaire puis lance l'inscription
+  // Fin de l'inscription Google/Facebook (un compte existant est simplement connecté)
+  const finishSocialSignup = ({ access, refresh, user, nouveau }) => {
+    login(user, access, refresh);
+    if (nouveau) navigate("/onboarding/interests");
+    else if (user.role === "admin") navigate("/admin");
+    else if (user.is_organisateur) navigate("/dashboard");
+    else navigate("/home");
+  };
+
   const handleSubmit = (e) => {
     e.preventDefault();
     setGlobalError("");
@@ -211,6 +221,8 @@ export default function Register() {
             onUtiliserPosition={utiliserPosition}
             localisationEnCours={localisationEnCours}
             messageVille={messageVille}
+            onSocialSuccess={finishSocialSignup}
+            onSocialError={setGlobalError}
           />
         )}
 
@@ -253,6 +265,7 @@ function Step1Form({
   onFieldChange, onTogglePassword, onTogglePasswordConfirm,
   onCguToggle, onSubmit,
   onUtiliserPosition, localisationEnCours, messageVille,
+  onSocialSuccess, onSocialError,
 }) {
   return (
     <>
@@ -504,6 +517,13 @@ function Step1Form({
           </button>
         </div>
       </form>
+
+      <SocialLogin
+        separateur="OU S'INSCRIRE AVEC"
+        verbe="S'inscrire"
+        onSuccess={onSocialSuccess}
+        onError={onSocialError}
+      />
 
       <p className={styles.loginLink}>
         Vous avez déjà un compte ?{" "}
