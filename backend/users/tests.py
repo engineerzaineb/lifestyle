@@ -134,3 +134,92 @@ class ConnexionFacebook(Base):
             r = self.client.post('/api/auth/social/facebook/', {'token': 'x'}, format='json')
         self.assertEqual(r.status_code, 503)
         self.assertFalse(User.objects.filter(email='f@test.tn').exists())
+
+
+class SuppressionDuCompte(Base):
+    URL = '/api/auth/me/supprimer/'
+
+    def evenement(self, jours, organisateur=None, statut='publie'):
+        from datetime import timedelta
+        from decimal import Decimal
+        from django.utils import timezone
+        from events.models import Event, TypeBillet
+        orga = organisateur or User.objects.create_user(
+            f'orga{jours}@test.tn', MDP, prenom='O', nom='O', is_organisateur=True)
+        e = Event.objects.create(
+            titre='Concert', description='Test', lieu='Salle', ville='Tunis', statut=statut,
+            is_valide=True, organisateur=orga, date_evenement=timezone.now() + timedelta(days=jours))
+        TypeBillet.objects.create(event=e, nom='Standard', prix=Decimal('0'), capacite=10)
+        return e
+
+    def reserver(self, event, user=None):
+        from events.models import Reservation
+        return Reservation.objects.create(user=user or self.user, event=event,
+                                          statut='confirmee', total_prix=0)
+
+    def test_mauvais_mot_de_passe_refuse(self):
+        self.client.force_authenticate(self.user)
+        r = self.client.post(self.URL, {'mot_de_passe': 'faux'}, format='json')
+        self.assertEqual(r.status_code, 400)
+        self.assertTrue(User.objects.get(pk=self.user.pk).is_active)
+
+    def test_suppression_efface_les_donnees_et_garde_l_historique(self):
+        from events.models import Favori, Reservation
+        passe = self.evenement(-5)
+        resa = self.reserver(passe)
+        Favori.objects.create(user=self.user, event=self.evenement(20))
+        self.client.force_authenticate(self.user)
+        r = self.client.post(self.URL, {'mot_de_passe': MDP}, format='json')
+        self.assertEqual(r.status_code, 200, r.data)
+        u = User.objects.get(pk=self.user.pk)
+        self.assertFalse(u.is_active)
+        self.assertEqual(u.email, f'supprime-{u.pk}@eventu.invalid')
+        self.assertEqual((u.prenom, u.telephone, u.ville), ('Compte', '', ''))
+        self.assertFalse(u.has_usable_password())
+        self.assertFalse(Favori.objects.filter(user=u).exists())
+        self.assertTrue(Reservation.objects.filter(pk=resa.pk).exists())
+        # L'e-mail est de nouveau libre pour une inscription
+        r = self.client.post('/api/auth/register/', {
+            'email': 'user@test.tn', 'password': MDP, 'nom': 'N', 'prenom': 'P'}, format='json')
+        self.assertEqual(r.status_code, 201, r.data)
+
+    def test_connexion_et_sessions_bloquees_apres_suppression(self):
+        r = self.client.post('/api/auth/login/', {'email': 'user@test.tn', 'password': MDP}, format='json')
+        refresh = r.data['refresh']
+        self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {r.data['access']}")
+        self.assertEqual(self.client.post(self.URL, {'mot_de_passe': MDP}, format='json').status_code, 200)
+        self.client.credentials()
+        r = self.client.post('/api/auth/token/refresh/', {'refresh': refresh}, format='json')
+        self.assertEqual(r.status_code, 401)
+        r = self.client.post('/api/auth/login/', {'email': 'user@test.tn', 'password': MDP}, format='json')
+        self.assertEqual(r.status_code, 401)
+
+    def test_reservation_a_venir_empeche_la_suppression(self):
+        self.reserver(self.evenement(10))
+        self.client.force_authenticate(self.user)
+        r = self.client.post(self.URL, {'mot_de_passe': MDP}, format='json')
+        self.assertEqual(r.status_code, 400)
+        self.assertIn('réservation', r.data['detail'])
+        self.assertTrue(User.objects.get(pk=self.user.pk).is_active)
+
+    def test_evenement_a_venir_empeche_la_suppression(self):
+        orga = User.objects.create_user('o@test.tn', MDP, prenom='O', nom='O', is_organisateur=True)
+        self.evenement(10, organisateur=orga)
+        self.client.force_authenticate(orga)
+        r = self.client.post(self.URL, {'mot_de_passe': MDP}, format='json')
+        self.assertEqual(r.status_code, 400)
+        self.assertIn('événement', r.data['detail'])
+
+    def test_compte_google_confirme_avec_supprimer(self):
+        u = User.objects.create_user('google@test.tn', None, prenom='G', nom='G')
+        u.set_unusable_password(); u.save()
+        self.client.force_authenticate(u)
+        self.assertEqual(self.client.post(self.URL, {}, format='json').status_code, 400)
+        r = self.client.post(self.URL, {'confirmation': 'supprimer'}, format='json')
+        self.assertEqual(r.status_code, 200, r.data)
+
+    def test_admin_ne_peut_pas_supprimer_son_compte(self):
+        admin = User.objects.create_user('a@test.tn', MDP, prenom='A', nom='A', role='admin')
+        self.client.force_authenticate(admin)
+        r = self.client.post(self.URL, {'mot_de_passe': MDP}, format='json')
+        self.assertEqual(r.status_code, 403)

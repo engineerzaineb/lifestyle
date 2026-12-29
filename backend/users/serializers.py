@@ -61,6 +61,8 @@ class UserLocationSerializer(serializers.ModelSerializer):
 class UserSerializer(serializers.ModelSerializer):
     has_location = serializers.BooleanField(read_only=True)
     interets = InteretSerializer(many=True, read_only=True)
+    # Faux pour un compte créé avec Google ou Facebook (pas de mot de passe)
+    a_mot_de_passe = serializers.BooleanField(source='has_usable_password', read_only=True)
 
     class Meta:
         model = User
@@ -82,6 +84,7 @@ class UserSerializer(serializers.ModelSerializer):
             'interets',
             'is_active',
             'created_at',
+            'a_mot_de_passe',
         ]
         read_only_fields = ['id', 'is_active', 'created_at', 'last_location_update']
 

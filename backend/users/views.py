@@ -176,6 +176,39 @@ class UpdateUserInteretsView(APIView):
             user.interets.add(interet)
 
         return Response(UserSerializer(user).data, status=status.HTTP_200_OK)
+# Supprimer son compte (mot de passe, ou le mot SUPPRIMER pour un compte Google/Facebook)
+class SupprimerCompteView(APIView):
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'mot_de_passe'
+    permission_classes = [permissions.IsAuthenticated]
+
+    # Vérifie la confirmation et les réservations ou événements à venir, puis supprime
+    def post(self, request):
+        from .suppression import raison_de_garder_compte, supprimer_compte
+
+        user = request.user
+        if user.role == 'admin' or user.is_superuser:
+            return Response(
+                {'detail': "Un compte administrateur ne peut pas être supprimé depuis le profil."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+
+        if user.has_usable_password():
+            if not user.check_password(request.data.get('mot_de_passe') or ''):
+                return Response({'mot_de_passe': ["Mot de passe incorrect."]},
+                                status=status.HTTP_400_BAD_REQUEST)
+        elif (request.data.get('confirmation') or '').strip().upper() != 'SUPPRIMER':
+            return Response({'confirmation': ["Écrivez SUPPRIMER pour confirmer."]},
+                            status=status.HTTP_400_BAD_REQUEST)
+
+        raison = raison_de_garder_compte(user)
+        if raison:
+            return Response({'detail': raison}, status=status.HTTP_400_BAD_REQUEST)
+
+        supprimer_compte(user)
+        return Response({'detail': "Votre compte a été supprimé."})
+
+
 # Changer de mot de passe
 class ChangePasswordView(APIView):
     throttle_classes = [ScopedRateThrottle]

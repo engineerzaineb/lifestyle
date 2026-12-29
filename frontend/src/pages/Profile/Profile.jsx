@@ -1,15 +1,15 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, startTransition } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Mail, Phone, MapPin, Heart, Edit3, Plus,
   ShieldCheck, Sparkles, Ticket, CheckCircle, AlertCircle,
   Briefcase, Clock, XCircle, ArrowRight, Store,
-  Lock, Save, X, Eye, EyeOff, Loader2, LocateFixed,
+  Lock, Save, X, Eye, EyeOff, Loader2, LocateFixed, Trash2,
 } from "lucide-react";
 import { useAuth } from "../../context/useAuth";
 import {
   getCurrentUser, getMyDemandeOrganisateur,
-  updateProfile, changePassword,
+  updateProfile, changePassword, supprimerCompte,
 } from "../../services/authService";
 import { useToastContext } from "../../components/iu/Toast/ToastProvider";
 import { VILLES_TUNISIE } from "../../utils/constants";
@@ -22,7 +22,7 @@ import { useChangerVille } from "../../hooks/useChangerVille";
 
 // Page du profil
 export default function Profile() {
-  const { user, updateUser } = useAuth();
+  const { user, updateUser, logout } = useAuth();
   const navigate = useNavigate();
   const toast = useToastContext();
 
@@ -37,6 +37,7 @@ export default function Profile() {
   const [saving, setSaving] = useState(false);
 
   const [showPasswordModal, setShowPasswordModal] = useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
 
   const { localiser, enCours: locating } = useVilleDepuisPosition();
   const { changerVille } = useChangerVille();
@@ -364,6 +365,24 @@ export default function Profile() {
               Modifier
             </button>
           </div>
+          {profileData.role !== "admin" && (
+            <div className={`${styles.securityRow} ${styles.securityRowDanger}`}>
+              <div>
+                <p className={styles.securityLabel}>Supprimer mon compte</p>
+                <p className={styles.securityHint}>
+                  Vos données personnelles seront effacées. Cette action est définitive.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowDeleteModal(true)}
+                className={styles.dangerBtn}
+              >
+                <Trash2 size={13} />
+                Supprimer
+              </button>
+            </div>
+          )}
         </div>
 
         <div className={styles.card}>
@@ -432,6 +451,102 @@ export default function Profile() {
           toast={toast}
         />
       )}
+
+      {showDeleteModal && (
+        <DeleteAccountModal
+          aMotDePasse={profileData.a_mot_de_passe !== false}
+          onClose={() => setShowDeleteModal(false)}
+          onDeleted={() => {
+            toast.success("Votre compte a été supprimé");
+            // Déconnexion et départ vers l'accueil ensemble, sinon la page protégée renvoie à la connexion
+            startTransition(() => {
+              logout();
+              navigate("/", { replace: true });
+            });
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
+// Fenêtre de suppression du compte
+function DeleteAccountModal({ aMotDePasse, onClose, onDeleted }) {
+  const [valeur, setValeur] = useState("");
+  const [erreur, setErreur] = useState("");
+  const [enCours, setEnCours] = useState(false);
+
+  const pret = aMotDePasse ? valeur.length > 0 : valeur.trim().toUpperCase() === "SUPPRIMER";
+
+  // Envoie la demande de suppression
+  const handleDelete = async () => {
+    setErreur("");
+    setEnCours(true);
+    try {
+      await supprimerCompte(aMotDePasse ? { motDePasse: valeur } : { confirmation: valeur });
+      onDeleted();
+    } catch (err) {
+      const data = err.response?.data;
+      setErreur(
+        data?.detail || data?.mot_de_passe?.[0] || data?.confirmation?.[0]
+          || "Impossible de supprimer le compte. Réessayez."
+      );
+      setEnCours(false);
+    }
+  };
+
+  return (
+    <div className={styles.modalOverlay} onClick={onClose}>
+      <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
+        <div className={styles.modalHeader}>
+          <h2>Supprimer mon compte</h2>
+          <button onClick={onClose} className={styles.modalClose}>
+            <X size={18} />
+          </button>
+        </div>
+
+        <div className={styles.modalBody}>
+          {erreur && (
+            <div className={styles.globalError}>
+              <AlertCircle size={14} />
+              {erreur}
+            </div>
+          )}
+
+          <div className={styles.deleteInfo}>
+            <p><strong>Seront effacés :</strong> nom, e-mail, téléphone, ville, date de naissance,
+              favoris, centres d'intérêt, notifications et historique de recherche.</p>
+            <p><strong>Restent, sans votre nom :</strong> les réservations passées et les paiements,
+              pour la comptabilité des organisateurs.</p>
+            <p>Si vous avez des réservations ou des événements à venir, annulez-les d'abord.</p>
+          </div>
+
+          <div className={styles.formField}>
+            <label className={styles.formLabel}>
+              {aMotDePasse ? "Votre mot de passe" : "Écrivez SUPPRIMER pour confirmer"}
+            </label>
+            <input
+              type={aMotDePasse ? "password" : "text"}
+              value={valeur}
+              onChange={(e) => setValeur(e.target.value)}
+              onKeyDown={(e) => { if (e.key === "Enter" && pret && !enCours) handleDelete(); }}
+              className={styles.formInput}
+              placeholder={aMotDePasse ? "" : "SUPPRIMER"}
+              autoFocus
+            />
+          </div>
+        </div>
+
+        <div className={styles.modalFooter}>
+          <button onClick={onClose} disabled={enCours} className={styles.btnCancel}>
+            Annuler
+          </button>
+          <button onClick={handleDelete} disabled={!pret || enCours} className={styles.btnDanger}>
+            <Trash2 size={14} />
+            {enCours ? "Suppression..." : "Supprimer définitivement"}
+          </button>
+        </div>
+      </div>
     </div>
   );
 }

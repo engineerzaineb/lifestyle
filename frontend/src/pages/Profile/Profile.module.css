@@ -637,3 +637,64 @@
 .passwordToggle:hover {
   color: var(--color-text, #1f2937);
 }
+/* Suppression du compte */
+.securityRowDanger {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--color-border, #e5e7eb);
+}
+
+.dangerBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  background: var(--color-surface, #fff);
+  color: var(--color-danger, #dc2626);
+  border: 1px solid var(--color-danger-light, #fee2e2);
+  border-radius: var(--radius-md, 8px);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.15s;
+}
+
+.dangerBtn:hover {
+  background: var(--color-danger, #dc2626);
+  color: white;
+}
+
+.btnDanger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 19px;
+  border: none;
+  border-radius: var(--radius-md, 8px);
+  background: var(--color-danger, #dc2626);
+  color: #fff;
+  font-size: 13.5px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.btnDanger:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.deleteInfo {
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  background: var(--color-surface-alt, #f9fafb);
+  border-radius: var(--radius-md, 8px);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--color-text-muted, #6b7280);
+}
+
+.deleteInfo p { margin: 0 0 6px; }
+.deleteInfo p:last-child { margin-bottom: 0; }
+.deleteInfo strong { color: var(--color-text, #1f2937); }

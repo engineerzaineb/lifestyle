@@ -1,6 +1,6 @@
 from django.urls import path
 from rest_framework_simplejwt.views import TokenRefreshView
-from .views import MeView, ChangePasswordView
+from .views import MeView, ChangePasswordView, SupprimerCompteView
 from .views import (
     RegisterView,
     LogoutView,
@@ -56,6 +56,7 @@ urlpatterns = [
     # Profil de l'utilisateur connecté
     path('me/', MeView.as_view(), name='me'),
     path('me/password/', ChangePasswordView.as_view(), name='change_password'),
+    path('me/supprimer/', SupprimerCompteView.as_view(), name='supprimer_compte'),
     path('me/location/', UpdateLocationView.as_view(), name='update_location'),
     path('me/locations/', MyLocationsView.as_view(), name='my_locations'),
     path('me/interets/', UpdateUserInteretsView.as_view(), name='update_interets'),

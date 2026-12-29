@@ -175,6 +175,15 @@ export async function changePassword(oldPassword, newPassword) {
   return data;
 }
 
+// Supprimer son compte (mot de passe, ou le mot SUPPRIMER pour un compte Google/Facebook)
+export async function supprimerCompte({ motDePasse = "", confirmation = "" }) {
+  const { data } = await api.post("/auth/me/supprimer/", {
+    mot_de_passe: motDePasse,
+    confirmation,
+  });
+  return data;
+}
+
 // Choisir un nouveau mot de passe
 export async function confirmPasswordReset(uid, token, newPassword) {
   const { data } = await api.post("/auth/password-reset/confirm/", {
