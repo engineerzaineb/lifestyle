@@ -20,6 +20,7 @@ const FILTRES = [
   { key: "inactifs", label: "Désactivés", params: { is_active: "false" } },
 ];
 
+// Admin : gestion des utilisateurs
 export default function AdminUsers() {
   const toast = useToastContext();
   const { signalerChangement } = useSync();
@@ -77,6 +78,7 @@ useEffect(() => {
     signalerChangement();
   };
 
+  // Active ou désactive un compte
   const handleToggleActive = async (u) => {
     const action = u.is_active ? "désactiver" : "réactiver";
     if (!window.confirm(`Voulez-vous ${action} le compte de ${u.nom_complet} ?`)) return;
@@ -96,6 +98,7 @@ useEffect(() => {
     }
   };
 
+  // Donne ou retire le statut d'organisateur
   const handleToggleOrganisateur = async (u) => {
     const action = u.is_organisateur
       ? "retirer le statut d'organisateur à"
@@ -119,6 +122,7 @@ useEffect(() => {
     }
   };
 
+  // Attribue ou retire un pack
   const handleAssignerPack = async (u) => {
     setProcessing(true);
     try {

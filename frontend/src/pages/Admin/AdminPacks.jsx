@@ -15,6 +15,7 @@ const TABS = [
   { value: "false", label: "Archivés", icon: Archive },
 ];
 
+// Admin : liste des packs
 export default function AdminPacks() {
   const toast = useToastContext();
   const navigate = useNavigate();
@@ -43,6 +44,7 @@ export default function AdminPacks() {
     loadPacks();
   }, [loadPacks]);
 
+  // Archive ou réactive un pack
   const handleToggleArchive = async (pack) => {
     const action = pack.is_actif ? "Archiver" : "Réactiver";
     if (!window.confirm(`${action} le pack "${pack.nom}" ?`)) return;
@@ -60,6 +62,7 @@ export default function AdminPacks() {
     }
   };
 
+  // Supprime un pack sans abonnés
   const handleDelete = async (pack) => {
     if (pack.nb_abonnes > 0) {
       toast.warning(

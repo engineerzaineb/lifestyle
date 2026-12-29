@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { ShieldCheck, Globe } from "lucide-react";
 import styles from "./Footer.module.css";
 
+// Pied de page
 export default function Footer() {
   const columns = [
     {

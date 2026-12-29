@@ -1,6 +1,7 @@
 import events from '../../data/events';
 import EventCard from '../EventCard/EventCard';
 
+// Section des événements à la une
 export default function FeaturedEvents() {
   return (
     <section

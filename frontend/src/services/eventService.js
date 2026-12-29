@@ -2,18 +2,21 @@ import api from "./api";
 
 const USE_MOCK = false;
 
+// API : liste des événements avec filtres
 export async function fetchEvents(filters = {}) {
   if (USE_MOCK) return { results: [], count: 0 };
   const { data } = await api.get("/events/", { params: filters });
   return data;
 }
 
+// API : statistiques de l'organisateur
 export async function fetchOrganizerStats() {
   if (USE_MOCK) return null;
   const { data } = await api.get("/events/stats-organisateur/");
   return data;
 }
 
+// API : tableau de bord détaillé de l'organisateur
 export async function fetchOrganizerDashboard(periode = 30) {
   if (USE_MOCK) return null;
   const { data } = await api.get("/events/dashboard-detaille/", {
@@ -22,12 +25,14 @@ export async function fetchOrganizerDashboard(periode = 30) {
   return data;
 }
 
+// API : profil du public de l'organisateur
 export async function fetchOrganizerDemographics() {
   if (USE_MOCK) return null;
   const { data } = await api.get("/events/demographie/");
   return data;
 }
 
+// API : détail d'un événement
 export async function fetchEvent(id, forEdit = false) {
   if (USE_MOCK) return null;
   const params = forEdit ? { edit: "true" } : {};
@@ -35,6 +40,7 @@ export async function fetchEvent(id, forEdit = false) {
   return data;
 }
 
+// API : recommandations personnalisées
 export async function fetchRecommendations() {
   if (USE_MOCK) return { results: [], count: 0 };
   try {
@@ -46,12 +52,14 @@ export async function fetchRecommendations() {
   }
 }
 
+// API : découvertes (hors centres d'intérêt)
 export async function fetchDiscoveries() {
   if (USE_MOCK) return { results: [], count: 0 };
   const { data } = await api.get("/events/decouvertes/");
   return data;
 }
 
+// API : suggestions de la barre de recherche
 export async function fetchSuggestions(q) {
   if (USE_MOCK || !q || q.trim().length < 2) {
     return { events: [], categories: [] };
@@ -60,24 +68,28 @@ export async function fetchSuggestions(q) {
   return data;
 }
 
+// API : événements populaires
 export async function fetchPopular() {
   if (USE_MOCK) return { results: [], count: 0 };
   const { data } = await api.get("/events/populaires/");
   return data;
 }
 
+// API : événements des 7 prochains jours
 export async function fetchSoon() {
   if (USE_MOCK) return { results: [], count: 0 };
   const { data } = await api.get("/events/bientot/");
   return data;
 }
 
+// API : événements similaires
 export async function fetchSimilarEvents(eventId) {
   if (USE_MOCK) return { results: [], count: 0 };
   const { data } = await api.get(`/events/${eventId}/similaires/`);
   return data;
 }
 
+// Sépare l'image des autres données de l'événement
 function separerImage(eventData) {
   const reste = { ...(eventData || {}) };
   const cover = reste.cover;
@@ -86,6 +98,7 @@ function separerImage(eventData) {
   return { reste, fichier: cover instanceof File ? cover : null };
 }
 
+// API : envoyer l'image d'un événement
 export async function envoyerImage(id, fichier) {
   const fd = new FormData();
   fd.append("image", fichier);
@@ -95,6 +108,7 @@ export async function envoyerImage(id, fichier) {
   return data;
 }
 
+// API : créer un événement (puis envoyer son image)
 export async function createEvent(eventData) {
   if (USE_MOCK) return { id: Date.now(), ...eventData };
   const { reste, fichier } = separerImage(eventData);
@@ -102,6 +116,7 @@ export async function createEvent(eventData) {
   return fichier ? envoyerImage(data.id, fichier) : data;
 }
 
+// API : modifier un événement
 export async function updateEvent(id, eventData) {
   if (USE_MOCK) return { id, ...eventData };
   const { reste, fichier } = separerImage(eventData);
@@ -109,24 +124,28 @@ export async function updateEvent(id, eventData) {
   return fichier ? envoyerImage(id, fichier) : data;
 }
 
+// API : supprimer un événement
 export async function deleteEvent(id) {
   if (USE_MOCK) return { success: true };
   await api.delete(`/events/${id}/`);
   return { success: true };
 }
 
+// API : liste des catégories
 export async function fetchCategories() {
   if (USE_MOCK) return [];
   const { data } = await api.get("/categories/");
   return data.results || data;
 }
  
+// API : mes brouillons
 export async function fetchMyBrouillons() {
   if (USE_MOCK) return [];
   const { data } = await api.get("/events/", { params: { mes_brouillons: "true" } });
   return data.results || data;
 }
 
+// API : créer un brouillon
 export async function createBrouillon(brouillonData) {
   if (USE_MOCK) return { id: Date.now(), ...brouillonData };
   const { reste, fichier } = separerImage(brouillonData);
@@ -135,6 +154,7 @@ export async function createBrouillon(brouillonData) {
   return fichier ? envoyerImage(data.id, fichier) : data;
 }
 
+// API : modifier un brouillon
 export async function updateBrouillon(id, brouillonData) {
   if (USE_MOCK) return { id, ...brouillonData };
   const { reste, fichier } = separerImage(brouillonData);

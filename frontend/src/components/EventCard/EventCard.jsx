@@ -24,6 +24,7 @@ const CATEGORY_MAP = {
   nightlife: { icon: Moon, color: "#7C3AED" },
 };
 
+// Carte d'un événement (image, catégorie, prix, favori)
 export default function EventCard({
   event,
   variant = "default",
@@ -52,6 +53,7 @@ export default function EventCard({
 
   const { isAuthenticated } = useAuth();
 
+  // Ajoute ou retire l'événement des favoris
   const handleLike = async (e) => {
     e.preventDefault();
     e.stopPropagation();
@@ -163,6 +165,7 @@ export default function EventCard({
   );
 }
 
+// Image de couverture de la carte
 function Cover({ event, CatIcon, catColor, liked, onLike, showLikeButton, isFree }) {
   return (
     <div
@@ -215,6 +218,7 @@ function Cover({ event, CatIcon, catColor, liked, onLike, showLikeButton, isFree
   );
 }
 
+// Badge de la catégorie
 function CategoryBadge({ categorie, CatIcon, catColor }) {
   if (!categorie) return null;
   return (
@@ -231,6 +235,7 @@ function CategoryBadge({ categorie, CatIcon, catColor }) {
   );
 }
 
+// Affichage du prix (bon plan barré, gratuit)
 function PriceDisplay({ event, priceLabel }) {
   return (
     <div className={styles.price}>

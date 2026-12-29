@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Users, MapPin, Cake, UserRound } from "lucide-react";
 import styles from "./DemographicsPanel.module.css";
 
+// Profil du public : villes, tranches d'âge et genre
 export default function DemographicsPanel({ data }) {
   const [vue, setVue] = useState("reservateurs");
 
@@ -59,6 +60,7 @@ export default function DemographicsPanel({ data }) {
   );
 }
 
+// Groupe de barres d'un critère
 function BarGroup({ icon: Icon, titre, items, total }) {
   if (!items || items.length === 0) return null;
   const max = Math.max(...items.map((i) => i.value), 1);

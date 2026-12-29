@@ -16,6 +16,7 @@ MESSAGES = {
 }
 
 
+# Résultat du contrôle d'un billet (valide, déjà utilisé, annulé...)
 def _verdict(billet):
     if billet.reservation.event.statut == 'annule':
         return 'evenement_annule'
@@ -28,6 +29,7 @@ def _verdict(billet):
     return 'valide'
 
 
+# Informations du billet affichées au contrôle
 def _donnees(billet):
     r, event = billet.reservation, billet.reservation.event
     verdict = _verdict(billet)
@@ -51,6 +53,7 @@ def _donnees(billet):
     }
 
 
+# Récupère le billet si l'organisateur ou l'admin a le droit de le contrôler
 def _billet_autorise(request, code):
     billet = get_object_or_404(
         Billet.objects.select_related('reservation__event', 'reservation__user', 'type_billet', 'controle_par'),
@@ -63,26 +66,32 @@ def _billet_autorise(request, code):
     return billet, None
 
 
+# API : consulter un billet à partir de son code
 class BilletDetailView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
+    # Renvoie les informations du billet
     def get(self, request, code):
         billet, refus = _billet_autorise(request, code)
         return refus or Response(_donnees(billet))
 
 
+# API : valider un billet à l'entrée
 class ValiderBilletView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
+    # Marque le billet comme utilisé (verrou pour éviter un double passage)
     def post(self, request, code):
         billet, refus = _billet_autorise(request, code)
         if refus:
             return refus
+        # Verrou : un billet ne peut pas être validé deux fois
         with transaction.atomic():
             billet = Billet.objects.select_for_update().select_related(
                 'reservation__event', 'reservation__user', 'type_billet').get(pk=billet.pk)
             if _verdict(billet) != 'valide':
                 return Response(_donnees(billet), status=status.HTTP_409_CONFLICT)
+            # Marque le billet comme utilisé
             billet.statut = 'utilise'
             billet.utilise_le = timezone.now()
             billet.controle_par = request.user

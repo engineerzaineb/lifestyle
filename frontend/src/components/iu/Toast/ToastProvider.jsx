@@ -4,6 +4,7 @@ import styles from "./Toast.module.css";
 
 const ToastContext = createContext(null);
 
+// Fournit les messages (toasts) à toute l'application
 export function ToastProvider({ children }) {
   const [toasts, setToasts] = useState([]);
 
@@ -36,6 +37,7 @@ export function ToastProvider({ children }) {
   );
 }
 
+// Un message (succès, erreur, alerte, info)
 function ToastItem({ toast, onClose }) {
   const icons = {
     success: CheckCircle2,
@@ -58,6 +60,7 @@ function ToastItem({ toast, onClose }) {
   );
 }
 
+// Accès aux messages depuis un composant
 export function useToastContext() {
   const ctx = useContext(ToastContext);
   if (!ctx) throw new Error("useToastContext doit être utilisé dans ToastProvider");

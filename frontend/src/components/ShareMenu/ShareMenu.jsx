@@ -3,6 +3,7 @@ import { Share2, Link as LinkIcon, Check, MessageCircle, Send, Smartphone } from
 import { lienPartageEvent, textePartageEvent } from "../../utils/partage";
 import styles from "./ShareMenu.module.css";
 
+// Liens de partage (Facebook, WhatsApp, X, Telegram, LinkedIn)
 function buildShareLinks(url, text) {
   const u = encodeURIComponent(url);
   const t = encodeURIComponent(text);
@@ -15,6 +16,7 @@ function buildShareLinks(url, text) {
   ];
 }
 
+// Icône Facebook
 function FacebookIcon({ size = 15 }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor">
@@ -23,6 +25,7 @@ function FacebookIcon({ size = 15 }) {
   );
 }
 
+// Icône Instagram
 function InstagramIcon({ size = 15 }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -33,6 +36,7 @@ function InstagramIcon({ size = 15 }) {
   );
 }
 
+// Icône LinkedIn
 function LinkedInIcon({ size = 15 }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor">
@@ -41,6 +45,7 @@ function LinkedInIcon({ size = 15 }) {
   );
 }
 
+// Menu de partage d'un événement
 export default function ShareMenu({ event, url, text, trigger }) {
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -73,6 +78,7 @@ export default function ShareMenu({ event, url, text, trigger }) {
     }
   };
 
+  // Copie le lien de l'événement
   const handleCopy = async () => {
     if (await copier(shareUrl)) {
       setCopied(true);
@@ -80,6 +86,7 @@ export default function ShareMenu({ event, url, text, trigger }) {
     }
   };
 
+  // Partage avec le menu du téléphone
   const handleNatif = async () => {
     try {
       await navigator.share({ title: event?.titre || shareText, text: shareText, url: shareUrl });
@@ -87,6 +94,7 @@ export default function ShareMenu({ event, url, text, trigger }) {
     } catch { }
   };
 
+  // Partage sur Instagram (copie du texte et du lien)
   const handleInstagram = async () => {
     if (partageNatif) {
       handleNatif();

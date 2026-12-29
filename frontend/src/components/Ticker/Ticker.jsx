@@ -1,6 +1,7 @@
 import { Flame, Zap } from "lucide-react";
 import styles from "./Ticker.module.css";
 
+// Bandeau défilant
 export default function Ticker({ items }) {
   const defaultItems = [
     { type: "text", emoji: "🎷", text: "Soirée Jazz au Carthage" },
@@ -29,6 +30,7 @@ export default function Ticker({ items }) {
   );
 }
 
+// Élément du bandeau
 function TickerItem({ item, index }) {
   const animationDelay = `${(index % 5) * 0.3}s`;
 

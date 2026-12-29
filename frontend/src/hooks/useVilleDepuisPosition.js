@@ -1,6 +1,7 @@
 import { useState, useCallback } from "react";
 import { villeLaPlusProche } from "../utils/villes";
 
+// Trouve la ville à partir de la position
 export function useVilleDepuisPosition() {
   const [enCours, setEnCours] = useState(false);
 

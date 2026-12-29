@@ -2,9 +2,11 @@ from django.core.management.base import BaseCommand
 from events.models import Categorie
 
 
+# Commande : crée les catégories par défaut
 class Command(BaseCommand):
     help = "Crée les catégories par défaut"
 
+    # Crée chaque catégorie si elle n'existe pas encore
     def handle(self, *args, **kwargs):
         categories = [
             {'nom': 'Musique', 'icone': 'Music', 'couleur': '#EC4899'},

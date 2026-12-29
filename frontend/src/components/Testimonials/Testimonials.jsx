@@ -3,6 +3,7 @@ import { Quote, Star, CheckCircle2 } from "lucide-react";
 import Header from "../Header/Header";
 import styles from "./Testimonials.module.css";
 
+// Témoignages
 export default function Testimonials({ showHeader = true, testimonials }) {
   const defaultTestimonials = [
     {
@@ -55,6 +56,7 @@ export default function Testimonials({ showHeader = true, testimonials }) {
   );
 }
 
+// Carte d'un témoignage
 function TestimonialCard({ testimonial, index }) {
   const ref = useRef(null);
   const [isVisible, setIsVisible] = useState(false);

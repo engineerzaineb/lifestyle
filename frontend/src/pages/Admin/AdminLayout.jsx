@@ -18,6 +18,7 @@ const MENU_ITEMS = [
   { to: "/organizer/create", label: "Créer un événement", icon: CalendarPlus },
 ];
 
+// Mise en page de l'espace administrateur
 export default function AdminLayout() {
   const navigate = useNavigate();
   const { user } = useAuth();

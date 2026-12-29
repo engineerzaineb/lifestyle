@@ -9,6 +9,7 @@ import styles from "./PaiementRetour.module.css";
 
 const ATTENTE_MAX_MS = 20000;
 
+// Page de retour après le paiement Stripe
 export default function PaiementRetour({ mode }) {
   const [params] = useSearchParams();
   const sessionId = params.get("session_id");
@@ -109,6 +110,7 @@ export default function PaiementRetour({ mode }) {
   return <div className={styles.page}>{contenu}</div>;
 }
 
+// Affichage de l'état du paiement
 function Etat({ icone: Icone, ton, titre, texte, tourne = false, children }) {
   return (
     <div className={styles.carte}>

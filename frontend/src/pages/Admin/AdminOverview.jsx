@@ -5,6 +5,7 @@ import {
 import { useSync } from "../../context/useSync";
 import styles from "./AdminOverview.module.css";
 
+// Admin : tableau de bord (chiffres clés)
 export default function AdminOverview() {
   const { adminStats: stats } = useSync();
   const loading = stats === null;

@@ -1,6 +1,7 @@
 import { Eye, Users, Banknote, TrendingUp, ArrowUp, ArrowDown } from "lucide-react";
 import styles from "./DashboardStats.module.css";
 
+// Cartes de statistiques du tableau de bord
 export default function DashboardStats({ stats }) {
   const emptyStats = {
     views: { value: 0, delta: 0 },
@@ -49,6 +50,7 @@ export default function DashboardStats({ stats }) {
   );
 }
 
+// Carte d'une statistique (valeur et évolution)
 function StatCard({ icon: Icon, label, value, delta, deltaLabel, color }) {
   const cardClass = {
     primary: styles.cardPrimary,

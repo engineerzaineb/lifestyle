@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { FileText, Plus, Lightbulb, Save, Clock } from "lucide-react";
 import styles from "./DraftsEmptyState.module.css";
 
+// Message quand il n'y a aucun brouillon
 export default function DraftsEmptyState() {
   return (
     <div className={styles.empty}>

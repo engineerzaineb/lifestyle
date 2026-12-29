@@ -9,6 +9,7 @@ import {
 } from "../../services/ticketService";
 import styles from "./TicketsManager.module.css";
 
+// Gestion des types de billets d'un événement
 export default function TicketsManager({
   tickets = [],
   onChange,
@@ -17,6 +18,7 @@ export default function TicketsManager({
   required = true,
 }) {
 
+  // Ajoute un type de billet
   const handleAdd = () => {
     if (tickets.length >= maxTickets) return;
     const newTicket = createEmptyTicket({
@@ -25,12 +27,14 @@ export default function TicketsManager({
     onChange([...tickets, newTicket]);
   };
 
+  // Supprime un type de billet (il en faut au moins un)
   const handleRemove = (index) => {
     if (tickets.length <= 1) return;
     const updated = tickets.filter((_, i) => i !== index);
     onChange(updated);
   };
 
+  // Modifie un champ d'un type de billet
   const handleFieldChange = (index, field, value) => {
     const updated = [...tickets];
     updated[index] = updateTicketField(updated[index], field, value);

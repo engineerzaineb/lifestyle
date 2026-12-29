@@ -4,6 +4,7 @@ import {
 } from "lucide-react";
 import styles from "./OrganizerCTA.module.css";
 
+// Bloc qui invite à devenir organisateur
 export default function OrganizerCTA({
   ctaTo = "/register",
   ctaLabel = "Devenir organisateur",
@@ -58,6 +59,7 @@ export default function OrganizerCTA({
   );
 }
 
+// Aperçu illustratif du tableau de bord
 function DashboardPreview() {
   const bars = [30, 45, 25, 65, 80, 50, 95];
 

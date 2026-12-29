@@ -11,18 +11,22 @@ from .views_admin import IsAdminRole
 from events.models import notifier
 
 
+# API : packs disponibles pour les organisateurs
 class PackListPublicView(generics.ListAPIView):
     serializer_class = PackSerializer
     permission_classes = [permissions.IsAuthenticated]
     pagination_class = None
 
+    # Packs actifs
     def get_queryset(self):
         return Pack.objects.filter(is_actif=True)
 
 
+# API : mon abonnement
 class MonAbonnementView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
+    # Renvoie l'abonnement de l'organisateur
     def get(self, request):
         abo = getattr(request.user, 'abonnement', None)
         if not abo:
@@ -30,11 +34,13 @@ class MonAbonnementView(APIView):
         return Response(AbonnementSerializer(abo).data)
 
 
+# API admin : liste et création des packs
 class AdminPackListCreateView(generics.ListCreateAPIView):
     serializer_class = PackSerializer
     permission_classes = [IsAdminRole]
     pagination_class = None
 
+    # Liste des packs (filtre actifs ou archivés)
     def get_queryset(self):
         qs = Pack.objects.all()
         is_actif = self.request.query_params.get('is_actif')
@@ -44,6 +50,7 @@ class AdminPackListCreateView(generics.ListCreateAPIView):
             qs = qs.filter(is_actif=False)
         return qs
 
+    # Crée un pack et l'écrit dans le journal
     def perform_create(self, serializer):
         pack = serializer.save()
         journaliser('pack', 'cree', pack, acteur=self.request.user,
@@ -51,6 +58,7 @@ class AdminPackListCreateView(generics.ListCreateAPIView):
                              'limite_evenements': pack.limite_evenements})
 
 
+# API admin : détail, modification et suppression d'un pack
 class AdminPackDetailView(generics.RetrieveUpdateDestroyAPIView):
     serializer_class = PackSerializer
     permission_classes = [IsAdminRole]
@@ -58,6 +66,7 @@ class AdminPackDetailView(generics.RetrieveUpdateDestroyAPIView):
 
     CHAMPS_SUIVIS = ('nom', 'prix', 'duree', 'limite_evenements', 'commission_pct', 'max_billets_par_event', 'max_types_billets', 'is_actif')
 
+    # Modifie un pack et note les changements dans le journal
     def perform_update(self, serializer):
         avant = {k: getattr(serializer.instance, k) for k in self.CHAMPS_SUIVIS}
         pack = serializer.save()
@@ -70,6 +79,7 @@ class AdminPackDetailView(generics.RetrieveUpdateDestroyAPIView):
         journaliser('pack', action, pack, acteur=self.request.user,
                     details={'changements': changes} if changes else {})
 
+    # Supprime un pack s'il n'est utilisé par aucun organisateur
     def destroy(self, request, *args, **kwargs):
         pack = self.get_object()
         if pack.abonnements.exists():
@@ -83,6 +93,7 @@ class AdminPackDetailView(generics.RetrieveUpdateDestroyAPIView):
         return super().destroy(request, *args, **kwargs)
 
 
+# API admin : liste des abonnements
 class AdminAbonnementListView(generics.ListAPIView):
     serializer_class = AbonnementSerializer
     permission_classes = [IsAdminRole]
@@ -92,9 +103,11 @@ class AdminAbonnementListView(generics.ListAPIView):
     ).all()
 
 
+# API admin : attribuer un pack à un organisateur
 class AdminAssignerPackView(APIView):
     permission_classes = [IsAdminRole]
 
+    # Attribue ou renouvelle le pack et prévient l'organisateur
     def post(self, request, pk):
         user = get_object_or_404(User, pk=pk)
 
@@ -143,9 +156,11 @@ class AdminAssignerPackView(APIView):
         return Response(AbonnementSerializer(abo).data, status=status.HTTP_200_OK)
 
 
+# API admin : retirer le pack d'un organisateur
 class AdminRetirerPackView(APIView):
     permission_classes = [IsAdminRole]
 
+    # Retire l'abonnement : l'organisateur revient au pack gratuit
     def post(self, request, pk):
         user = get_object_or_404(User, pk=pk)
         abo = getattr(user, 'abonnement', None)

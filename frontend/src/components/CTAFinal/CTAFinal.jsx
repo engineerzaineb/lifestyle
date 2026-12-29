@@ -9,6 +9,7 @@ import { useAuth } from "../../context/useAuth";
 
 import styles from "./CTAFinal.module.css";
 
+// Bloc final d'appel à l'action, adapté au rôle
 export default function CTAFinal({
   title,
   subtitle = "Rejoignez 350 000 personnes qui sortent intelligemment grâce à Eventu.",
@@ -124,6 +125,7 @@ export default function CTAFinal({
   );
 }
 
+// Met la première lettre en majuscule
 function capitalize(str) {
   return str.charAt(0).toUpperCase() + str.slice(1);
 }

@@ -10,6 +10,7 @@ const LABELS = {
   Platinum: "Platinum",
 };
 
+// Carte du palier de fidélité
 export default function FideliteCard() {
   const [info, setInfo] = useState(null);
 

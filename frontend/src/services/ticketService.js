@@ -1,3 +1,4 @@
+// Nouveau type de billet vide
 export function createEmptyTicket(defaults = {}) {
   return {
     nom: "",
@@ -10,6 +11,7 @@ export function createEmptyTicket(defaults = {}) {
   };
 }
 
+// Pourcentage de réduction d'un bon plan
 export function calculateReduction(prixOriginal, prixActuel) {
   const original = parseFloat(prixOriginal);
   const current = parseFloat(prixActuel);
@@ -21,6 +23,7 @@ export function calculateReduction(prixOriginal, prixActuel) {
   return Math.round(((original - current) / original) * 100);
 }
 
+// Modifie un champ et recalcule la réduction
 export function updateTicketField(ticket, field, value) {
   const updated = { ...ticket, [field]: value };
 
@@ -39,6 +42,7 @@ export function updateTicketField(ticket, field, value) {
   return updated;
 }
 
+// Vérifie un type de billet
 export function validateTicket(ticket, index = 0) {
   const errors = {};
   const prefix = `billet_${index}`;
@@ -74,6 +78,7 @@ export function validateTicket(ticket, index = 0) {
   };
 }
 
+// Vérifie tous les types de billets
 export function validateTickets(tickets) {
   if (!tickets || tickets.length === 0) {
     return {
@@ -95,11 +100,13 @@ export function validateTickets(tickets) {
   };
 }
 
+// Capacité totale
 export function getTotalCapacity(tickets) {
   if (!tickets || tickets.length === 0) return 0;
   return tickets.reduce((total, t) => total + (parseInt(t.capacite) || 0), 0);
 }
 
+// Prix le plus bas
 export function getMinPrice(tickets) {
   if (!tickets || tickets.length === 0) return 0;
   const prices = tickets
@@ -108,11 +115,13 @@ export function getMinPrice(tickets) {
   return prices.length > 0 ? Math.min(...prices) : 0;
 }
 
+// Vrai s'il y a un bon plan
 export function hasBonPlan(tickets) {
   if (!tickets || tickets.length === 0) return false;
   return tickets.some((t) => t.is_bon_plan && t.pourcentage_reduction > 0);
 }
 
+// Plus grande réduction
 export function getMaxReduction(tickets) {
   if (!tickets || tickets.length === 0) return 0;
   const reductions = tickets
@@ -121,11 +130,13 @@ export function getMaxReduction(tickets) {
   return reductions.length > 0 ? Math.max(...reductions) : 0;
 }
 
+// Types de billets en bon plan
 export function getDeals(tickets) {
   if (!tickets || tickets.length === 0) return [];
   return tickets.filter((t) => t.is_bon_plan && t.pourcentage_reduction > 0);
 }
 
+// Prépare les types de billets pour l'API
 export function formatTicketsForAPI(tickets) {
   return tickets.map((t) => {
     const formatted = {
@@ -143,6 +154,7 @@ export function formatTicketsForAPI(tickets) {
   });
 }
 
+// Lit les types de billets reçus de l'API
 export function parseTicketsFromAPI(apiTickets) {
   if (!apiTickets || !Array.isArray(apiTickets)) {
     return [createEmptyTicket({ nom: "Standard" })];
@@ -160,6 +172,7 @@ export function parseTicketsFromAPI(apiTickets) {
   }));
 }
 
+// Total d'une sélection de billets
 export function calculateBookingTotal(selections, tickets) {
   if (!selections || !tickets) return 0;
 

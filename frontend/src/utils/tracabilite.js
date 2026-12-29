@@ -1,3 +1,4 @@
+// Date et heure en français
 export const formatDateHeure = (d) =>
   d
     ? new Date(d).toLocaleString("fr-FR", {
@@ -5,6 +6,7 @@ export const formatDateHeure = (d) =>
       })
     : "";
 
+// Étapes d'un événement pour la frise (créé, soumis, accepté...)
 export function etapesEvent(event) {
   const etapes = [
     { cle: "creation", label: "Créé", date: event.created_at },
@@ -19,6 +21,7 @@ export function etapesEvent(event) {
     .sort((a, b) => new Date(a.date) - new Date(b.date));
 }
 
+// Résumé du statut avec sa date
 export function resumeStatut(event) {
   const fmt = (d) => formatDateHeure(d);
   switch (event.statut) {

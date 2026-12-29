@@ -3,7 +3,9 @@ from django.db import models
 from django.utils.text import slugify
 
 
+# Création des comptes utilisateurs
 class UserManager(BaseUserManager):
+    # Crée un utilisateur avec un mot de passe chiffré
     def create_user(self, email, password=None, **extra_fields):
         if not email:
             raise ValueError('Email obligatoire')
@@ -13,6 +15,7 @@ class UserManager(BaseUserManager):
         user.save()
         return user
 
+    # Crée un administrateur
     def create_superuser(self, email, password=None, **extra_fields):
         extra_fields.setdefault('role', 'admin')
         extra_fields.setdefault('is_staff', True)
@@ -20,6 +23,7 @@ class UserManager(BaseUserManager):
         return self.create_user(email, password, **extra_fields)
 
 
+# Utilisateur : compte, rôle, profil, position et centres d'intérêt
 class User(AbstractBaseUser, PermissionsMixin):
     ROLE_CHOICES = [
         ('utilisateur', 'Utilisateur'),
@@ -65,22 +69,27 @@ class User(AbstractBaseUser, PermissionsMixin):
     def __str__(self):
         return f"{self.nom} {self.prenom} ({self.role})"
 
+    # Vrai si le rôle est client
     @property
     def is_client(self):
         return self.role == 'client'
 
+    # Vrai si le rôle est administrateur
     @property
     def is_admin_role(self):
         return self.role == 'admin'
 
+    # Vrai si le rôle est utilisateur
     @property
     def is_utilisateur(self):
         return self.role == 'utilisateur'
 
+    # Vrai si la position de l'utilisateur est connue
     @property
     def has_location(self):
         return self.current_latitude is not None and self.current_longitude is not None
 
+    # Enregistre la position de l'utilisateur et son historique
     def update_location(self, latitude, longitude, source='login'):
         from django.utils import timezone
 
@@ -97,6 +106,7 @@ class User(AbstractBaseUser, PermissionsMixin):
         )
 
 
+# Historique des positions de l'utilisateur
 class UserLocation(models.Model):
     SOURCE_CHOICES = [
         ('register', 'Inscription'),
@@ -126,6 +136,7 @@ class UserLocation(models.Model):
         return f"{self.user.email} - ({self.latitude}, {self.longitude}) - {self.detected_at}"
 
 
+# Centre d'intérêt, rangé dans une catégorie d'événements
 class Interet(models.Model):
     nom = models.CharField(max_length=50, unique=True)
     categorie = models.ForeignKey(
@@ -146,6 +157,7 @@ class Interet(models.Model):
     class Meta:
         ordering = ['-is_official', 'nom']
 
+    # Crée le slug à partir du nom avant d'enregistrer
     def save(self, *args, **kwargs):
         if not self.slug:
             self.slug = slugify(self.nom)
@@ -155,6 +167,7 @@ class Interet(models.Model):
         return f"{self.icone} {self.nom}" if self.icone else self.nom
     
     
+# Demande pour devenir organisateur
 class DemandeOrganisateur(models.Model):
     STATUT_CHOICES = (
         ('en_attente', 'En attente'),
@@ -212,6 +225,7 @@ class DemandeOrganisateur(models.Model):
         return f"{self.user.email} - {self.nom_organisation} ({self.statut})"
 
 
+# Historique des demandes d'organisateur (soumise, acceptée, refusée...)
 class HistoriqueDemandeOrganisateur(models.Model):
     EVENEMENT_CHOICES = (
         ('soumise', 'Demande soumise'),
@@ -238,6 +252,7 @@ class HistoriqueDemandeOrganisateur(models.Model):
         return f"{self.user.email} — {self.get_evenement_display()} ({self.created_at:%Y-%m-%d})"
 
 
+# Ajoute une ligne à l'historique des demandes
 def historiser_demande(user, evenement, motif='', nom_organisation=''):
     return HistoriqueDemandeOrganisateur.objects.create(
         user=user, evenement=evenement, motif=motif or '',
@@ -245,6 +260,7 @@ def historiser_demande(user, evenement, motif='', nom_organisation=''):
     )
 
 
+# Pack d'abonnement de l'organisateur (prix, durée, limites)
 class Pack(models.Model):
     DUREE_CHOICES = (
         ('mensuel', 'Mensuel'),
@@ -311,25 +327,30 @@ class Pack(models.Model):
     def __str__(self):
         return f"{self.nom} ({self.prix} DT / {self.get_duree_display().lower()})"
 
+    # Vrai si le pack est gratuit
     @property
     def est_gratuit(self):
         return self.prix == 0
 
     is_gratuit = est_gratuit
 
+    # Vrai si le nombre d'événements est illimité
     @property
     def est_illimite(self):
         return self.limite_evenements is None
 
+    # Liste des avantages du pack
     @property
     def avantages_liste(self):
         return [a.strip() for a in (self.avantages or '').splitlines() if a.strip()]
 
+    # Durée du pack en jours
     @property
     def nb_jours(self):
         return 365 if self.duree == 'annuel' else 30
 
 
+# Abonnement d'un organisateur à un pack
 class Abonnement(models.Model):
     STATUT_CHOICES = (
         ('actif', 'Actif'),
@@ -360,28 +381,34 @@ class Abonnement(models.Model):
     def __str__(self):
         return f"{self.organisateur.email} — {self.pack.nom} ({self.statut})"
 
+    # Vrai si la date de fin est dépassée
     @property
     def est_expire(self):
         from django.utils import timezone
         return self.date_fin is not None and self.date_fin < timezone.now()
 
+    # Vrai si l'abonnement est actif et non expiré
     @property
     def est_actif(self):
         return self.statut == 'actif' and not self.est_expire
 
+    # Nombre d'événements actifs de l'organisateur
     def events_utilises(self):
         return compter_evenements_actifs(self.organisateur)
 
+    # Nombre d'événements que l'organisateur peut encore soumettre
     def events_restants(self):
         if self.pack.limite_evenements is None:
             return None
         return max(self.pack.limite_evenements - self.events_utilises(), 0)
 
 
+# Pack gratuit appliqué par défaut
 def pack_par_defaut():
     return Pack.objects.filter(is_actif=True, prix=0).order_by('ordre').first()
 
 
+# Pack réellement appliqué à l'organisateur
 def pack_effectif(user):
     abonnement = getattr(user, 'abonnement', None)
     if abonnement and abonnement.est_actif:
@@ -389,6 +416,7 @@ def pack_effectif(user):
     return pack_par_defaut()
 
 
+# Compte les événements actifs (en attente ou publiés à venir)
 def compter_evenements_actifs(user):
     from django.db.models import Q
     from django.utils import timezone
@@ -401,6 +429,7 @@ def compter_evenements_actifs(user):
     ).count()
 
 
+# Quota d'événements de l'organisateur (utilisés et limite)
 def quota_evenements(user):
     pack = pack_effectif(user)
     utilises = compter_evenements_actifs(user)
@@ -417,6 +446,7 @@ def quota_evenements(user):
     }
 
 
+# Message d'erreur si la limite d'événements du pack est atteinte
 def verifier_quota_evenements(user):
     quota = quota_evenements(user)
     if quota['limite'] is not None and quota['utilises'] >= quota['limite']:
@@ -428,6 +458,7 @@ def verifier_quota_evenements(user):
     return None
 
 
+# Vérifie les limites de billets du pack
 def verifier_limites_billets(user, billets):
     if user.role == 'admin':
         return None
@@ -453,6 +484,7 @@ def verifier_limites_billets(user, billets):
     return None
 
 
+# Journal d'activité : qui a fait quoi, quand et pourquoi
 class JournalActivite(models.Model):
     TYPE_CHOICES = (
         ('evenement', 'Événement'),
@@ -521,6 +553,7 @@ class JournalActivite(models.Model):
         return f"{self.created_at:%Y-%m-%d %H:%M} — {self.get_type_cible_display()} « {self.cible_nom} » {self.get_action_display()}"
 
 
+# Nom et e-mail d'un utilisateur pour le journal
 def _nom_utilisateur(user):
     if not user:
         return ''
@@ -528,6 +561,7 @@ def _nom_utilisateur(user):
     return f"{nom} ({user.email})" if nom else user.email
 
 
+# Résumé de l'abonnement pour le journal
 def resume_abonnement(abonnement):
     if not abonnement:
         return {}
@@ -540,6 +574,7 @@ def resume_abonnement(abonnement):
     }
 
 
+# Ajoute une action au journal d'activité
 def journaliser(type_cible, action, cible=None, acteur=None, concerne=None,
                 motif='', details=None, cible_nom=None, cible_id=None):
     if cible is not None:

@@ -3,6 +3,7 @@ import { VILLES_TUNISIE } from "../../utils/constants";
 import { useVilleDepuisPosition } from "../../hooks/useVilleDepuisPosition";
 import styles from "./VilleSelector.module.css";
 
+// Choix de la ville (liste ou position actuelle)
 export default function VilleSelector({
   value = "", onChange, onErreur, label = "Votre ville", disabled = false,
 }) {

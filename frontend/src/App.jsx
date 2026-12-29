@@ -54,6 +54,7 @@ import ControleBillets from "./pages/ControleBillets/ControleBillets";
 
 import "./App.css";
 
+// Application : routes, connexion et synchronisation
 export default function App() {
   return (
     <ErrorBoundary>
@@ -70,11 +71,13 @@ export default function App() {
   );
 }
 
+// Contenu de l'application : barre de navigation et pages
 function AppContent() {
   const { user } = useAuth();
   const location = useLocation();
   const isAdminArea = location.pathname.startsWith("/admin");
 
+  // Déconnexion
   const handleLogout = () => {
     window.location.href = "/logout";
   };
@@ -193,11 +196,13 @@ function AppContent() {
   );
 }
 
+// Redirige l'ancienne page de recherche vers /discover
 function SearchRedirect() {
   const location = useLocation();
   return <Navigate to={`/discover${location.search}`} replace />;
 }
 
+// Page d'accueil selon le rôle (visiteur, utilisateur, organisateur, admin)
 function HomeRouter() {
   const { user, isAuthenticated, isLoaded } = useAuth();
   if (!isLoaded) return null;
@@ -207,6 +212,7 @@ function HomeRouter() {
   return <Navigate to="/home" replace />;
 }
 
+// Redirige vers l'accueil si l'utilisateur est déjà connecté
 function RedirectIfAuth({ children }) {
   const { isAuthenticated, isLoaded } = useAuth();
   if (!isLoaded) return null;
@@ -214,6 +220,7 @@ function RedirectIfAuth({ children }) {
   return children;
 }
 
+// Page provisoire « bientôt disponible »
 function Placeholder({ name }) {
   return (
     <div className="container" style={{ padding: "100px 24px", textAlign: "center", minHeight: "60vh" }}>

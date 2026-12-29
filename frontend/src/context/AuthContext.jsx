@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { AuthContext } from "./authContextValue";
 import { STORAGE_KEYS } from "../utils/constants";
 
+// Connexion : utilisateur et jetons JWT gardés dans le navigateur
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [token, setToken] = useState(null);

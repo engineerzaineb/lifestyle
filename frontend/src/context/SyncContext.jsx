@@ -11,11 +11,13 @@ import { getCurrentUser } from "../services/authService";
 const INTERVALLE_MS = 10000;
 const CANAL = "lifestyle-sync";
 
+// Synchronisation des données de l'utilisateur connecté
 export function SyncProvider({ children }) {
   const { user } = useAuth();
   return <SyncInner key={user?.id ?? "anonyme"}>{children}</SyncInner>;
 }
 
+// Rafraîchit les notifications et les chiffres toutes les 10 secondes
 function SyncInner({ children }) {
   const { user, isAuthenticated, updateUser } = useAuth();
   const location = useLocation();

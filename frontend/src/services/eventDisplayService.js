@@ -1,5 +1,6 @@
 import { CATEGORIES } from "../utils/constants";
 
+// Statut affiché (à venir, bientôt, en cours, terminé, complet)
 export function getEventDisplayStatus(event) {
   if (!event) return "upcoming";
 
@@ -15,6 +16,7 @@ export function getEventDisplayStatus(event) {
   return "upcoming";
 }
 
+// Badge du statut
 export function getStatusBadge(status) {
   const badges = {
     upcoming: { label: "À venir", variant: "info" },
@@ -26,6 +28,7 @@ export function getStatusBadge(status) {
   return badges[status] || badges.upcoming;
 }
 
+// Message d'urgence (complet, dernières places)
 export function getUrgencyMessage(event) {
   const total = event.capacite_totale || 0;
   const restantes = event.places_restantes;
@@ -37,6 +40,7 @@ export function getUrgencyMessage(event) {
   return null;
 }
 
+// Pourcentage de remplissage
 export function getFillPercentage(event) {
   const total = event.capacite_totale || 0;
   const restantes = event.places_restantes;
@@ -44,6 +48,7 @@ export function getFillPercentage(event) {
   return Math.round(((total - restantes) / total) * 100);
 }
 
+// Informations de la catégorie (nom, emoji, couleur)
 export function getCategoryInfo(event) {
   const slug = event?.categorie?.slug;
   if (!slug) return { nom: "Autre", emoji: "✨", color: "var(--color-primary)" };
@@ -60,6 +65,7 @@ export function getCategoryInfo(event) {
   return cat;
 }
 
+// Informations pour le partage
 export function getShareInfo(event) {
   if (!event) return { title: "", text: "", url: "" };
 
@@ -70,6 +76,7 @@ export function getShareInfo(event) {
   };
 }
 
+// Durée de l'événement en minutes
 export function getDurationMinutes(event) {
   if (!event.date_evenement || !event.date_fin) return null;
   const start = new Date(event.date_evenement);
@@ -77,6 +84,7 @@ export function getDurationMinutes(event) {
   return Math.round((end - start) / (1000 * 60));
 }
 
+// Durée lisible (ex : 2h30)
 export function formatDuration(minutes) {
   if (!minutes || minutes <= 0) return "";
   const hours = Math.floor(minutes / 60);
@@ -86,11 +94,13 @@ export function formatDuration(minutes) {
   return `${hours}h${mins.toString().padStart(2, "0")}`;
 }
 
+// Lien Google Maps du lieu
 export function getMapUrl(event) {
   const query = encodeURIComponent(`${event.lieu}, ${event.ville}, Tunisia`);
   return `https://www.google.com/maps/search/?api=1&query=${query}`;
 }
 
+// Lien pour ajouter l'événement à Google Agenda
 export function getCalendarUrl(event) {
   if (!event.date_evenement) return "";
 

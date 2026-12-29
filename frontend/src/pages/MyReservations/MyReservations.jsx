@@ -18,6 +18,7 @@ import ReservationsEmptyState from "../../components/Reservations/ReservationsEm
 import styles from "./MyReservations.module.css";
 import { useSync } from "../../context/useSync";
 
+// Page « Mes réservations »
 export default function MyReservations() {
   const [searchParams, setSearchParams] = useSearchParams();
   const toast = useToastContext();
@@ -58,6 +59,7 @@ export default function MyReservations() {
   const stats = useMemo(() => calculateUserStats(reservations), [reservations]);
   const counts = useMemo(() => countByReservationTab(reservations), [reservations]);
 
+  // Payer, annuler ou télécharger les billets d'une réservation
   const handleAction = async (action, reservation) => {
     if (action === "payer") {
       window.location.assign(reservation.paiement.url);
@@ -125,6 +127,7 @@ export default function MyReservations() {
   );
 }
 
+// Cartes de chargement
 function SkeletonList() {
   return (
     <div className={styles.list}>

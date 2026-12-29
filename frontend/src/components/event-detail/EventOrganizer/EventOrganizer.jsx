@@ -2,6 +2,7 @@ import { CheckCircle2 } from "lucide-react";
 import { getInitials } from "../../../utils/formatters";
 import styles from "./EventOrganizer.module.css";
 
+// Organisateur de l'événement
 export default function EventOrganizer({ organisateur }) {
   if (!organisateur) return null;
 

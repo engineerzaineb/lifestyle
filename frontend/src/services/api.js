@@ -1,6 +1,7 @@
 import axios from "axios";
 import { API_BASE_URL, STORAGE_KEYS } from "../utils/constants";
 
+// Client HTTP qui appelle l'API Django
 const api = axios.create({
   baseURL: API_BASE_URL,
   headers: {
@@ -10,6 +11,7 @@ const api = axios.create({
   timeout: 15000,
 });
 
+// Ajoute le jeton JWT à chaque requête
 api.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem(STORAGE_KEYS.TOKEN);
@@ -21,6 +23,7 @@ api.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
+// Jeton refusé (401) : déconnexion et retour à la page de connexion
 api.interceptors.response.use(
   (response) => response,
   (error) => {

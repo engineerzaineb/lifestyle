@@ -7,6 +7,7 @@ import {
 import { formatDate } from "../../../utils/formatters";
 import styles from "./EventQuickInfo.module.css";
 
+// Informations rapides (date, durée, places)
 export default function EventQuickInfo({ event }) {
   const urgencyMsg = getUrgencyMessage(event);
   const duration = getDurationMinutes(event);
@@ -40,6 +41,7 @@ export default function EventQuickInfo({ event }) {
   );
 }
 
+// Carte d'une information
 function InfoCard({ icon: Icon, label, value }) {
   return (
     <div className={styles.card}>

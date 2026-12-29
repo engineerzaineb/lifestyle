@@ -19,6 +19,7 @@ import EventsGrid from "../../components/EventsGrid/EventsGrid";
 
 import styles from "./Search.module.css";
 
+// Page de recherche : résultats, filtres et tri
 export default function Search() {
   const [searchParams, setSearchParams] = useSearchParams();
   const { isAuthenticated } = useAuth();
@@ -72,11 +73,13 @@ export default function Search() {
     setSearchParams(params, { replace: true });
   }, [debouncedFilters, sort, setSearchParams]);
 
+  // Remet les filtres par défaut
   const handleReset = () => {
     setFilters(getDefaultFilters());
     setSort("relevance");
   };
 
+  // Retire un filtre
   const handleRemoveFilter = (field, value) => {
     if (field === "categorie_slugs" && value) {
       setFilters({

@@ -5,6 +5,7 @@ from django.utils.encoding import force_bytes
 from django.utils.http import urlsafe_base64_encode
 
 
+# Gabarit HTML commun des e-mails
 def _wrap(titre, corps_html):
     return f"""<!DOCTYPE html>
 <html lang="fr">
@@ -43,6 +44,7 @@ def _wrap(titre, corps_html):
 </html>"""
 
 
+# Bouton HTML d'un e-mail
 def _bouton(url, libelle):
     return f"""
       <table cellpadding="0" cellspacing="0" style="margin:24px 0;">
@@ -55,6 +57,7 @@ def _bouton(url, libelle):
       </table>"""
 
 
+# Envoie un e-mail (version HTML et texte)
 def _envoyer(destinataire, sujet, html, texte):
     message = EmailMultiAlternatives(
         subject=sujet,
@@ -66,12 +69,14 @@ def _envoyer(destinataire, sujet, html, texte):
     message.send(fail_silently=False)
 
 
+# Crée le lien de réinitialisation du mot de passe
 def build_password_reset_link(user):
     uid = urlsafe_base64_encode(force_bytes(user.pk))
     token = default_token_generator.make_token(user)
     return f"{settings.FRONTEND_URL}/reset-password/{uid}/{token}"
 
 
+# Envoie l'e-mail de réinitialisation du mot de passe
 def send_password_reset_email(user):
     lien = build_password_reset_link(user)
     prenom = user.prenom or "Bonjour"
@@ -109,6 +114,7 @@ def send_password_reset_email(user):
              _wrap("Réinitialisation de mot de passe", corps), texte)
 
 
+# Envoie l'e-mail qui confirme le changement de mot de passe
 def send_password_changed_email(user):
     prenom = user.prenom or "Bonjour"
 

@@ -2,6 +2,7 @@ import { Ticket, CalendarCheck, Banknote, Hash } from "lucide-react";
 import { formatCompactNumber } from "../../../utils/formatters";
 import styles from "./ReservationsHeader.module.css";
 
+// En-tête de « Mes réservations » avec les chiffres
 export default function ReservationsHeader({ stats }) {
   return (
     <header className={styles.header}>
@@ -47,6 +48,7 @@ export default function ReservationsHeader({ stats }) {
   );
 }
 
+// Carte d'un chiffre
 function StatCard({ icon: Icon, label, value, suffix, color }) {
   const iconClass = {
     primary: styles.iconPrimary,

@@ -5,6 +5,7 @@ import { consulterBillet, validerBillet } from "../../services/paiementService";
 import { formatDateHeure } from "../../utils/tracabilite";
 import styles from "./ControleBillets.module.css";
 
+// Contrôle des billets à l'entrée
 export default function ControleBillets() {
   const { code: codeUrl } = useParams();
   const navigate = useNavigate();
@@ -41,6 +42,7 @@ export default function ControleBillets() {
     }
   };
 
+  // Valide le billet (entrée)
   const valider = async () => {
     setChargement(true);
     try {
@@ -115,6 +117,7 @@ export default function ControleBillets() {
   );
 }
 
+// Message d'erreur du contrôle
 function messageErreur(err) {
   if (err.response?.status === 404) return "Aucun billet ne correspond à ce code.";
   return err.response?.data?.detail || "Vérification impossible pour le moment.";

@@ -10,6 +10,7 @@ import { getFillPercentage, getEventDisplayStatus } from "../../../services/even
 import { formatPrice } from "../../../utils/formatters";
 import styles from "./BookingCard.module.css";
 
+// Carte de réservation : choix des billets et total
 export default function BookingCard({ event, selection, onQtyChange, onBook }) {
   const totalQty = getTotalQuantity(selection);
   const total = calculateTotal(selection, event.types_billets);
@@ -80,6 +81,7 @@ export default function BookingCard({ event, selection, onQtyChange, onBook }) {
   );
 }
 
+// Prix « à partir de » et taux de remplissage
 function PriceSection({ event, fillPercent }) {
   return (
     <div className={styles.priceSection}>
@@ -110,6 +112,7 @@ function PriceSection({ event, fillPercent }) {
   );
 }
 
+// Ligne d'un type de billet avec le choix de la quantité
 function TicketRow({ ticket, qty, onQtyChange }) {
   const soldout = ticket.places_restantes === 0;
   const maxQty = Math.min(ticket.places_restantes, 10);

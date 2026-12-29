@@ -32,9 +32,12 @@ const EMPTY_FORM = {
   ordre: "0",
 };
 
+// Nombre, ou vide
 const nombreOuNull = (v) => (v === "" || v === null ? null : Number(v));
+// Texte, ou vide
 const texteOuVide = (v) => (v === null || v === undefined ? "" : String(v));
 
+// Remplit le formulaire avec un pack
 function packVersForm(pack) {
   return {
     nom: pack.nom,
@@ -60,6 +63,7 @@ function packVersForm(pack) {
   };
 }
 
+// Prépare les données du pack à envoyer
 function formVersPayload(form) {
   return {
     nom: form.nom.trim(),
@@ -84,6 +88,7 @@ function formVersPayload(form) {
   };
 }
 
+// Admin : formulaire de création ou de modification d'un pack
 export default function AdminPackForm() {
   const { id } = useParams();
   const isEdit = Boolean(id);
@@ -115,6 +120,7 @@ export default function AdminPackForm() {
 
   const set = (key, value) => setForm((f) => ({ ...f, [key]: value }));
 
+  // Vérifie puis enregistre le pack
   const handleSubmit = async (e) => {
     e.preventDefault();
     setFormError("");

@@ -2,6 +2,7 @@ import api from "./api";
 
 const USE_MOCK = false;
 
+// Met la réservation au format de l'interface
 function normalizeReservation(r) {
   if (!r) return r;
   return {
@@ -17,6 +18,7 @@ function normalizeReservation(r) {
     event: r.event ? { ...r.event, cover: r.event.image_url } : r.event,
   };
 }
+// API : mes réservations
 export async function fetchMyReservations() {
   if (USE_MOCK) {
     await new Promise((r) => setTimeout(r, 400));
@@ -29,6 +31,7 @@ export async function fetchMyReservations() {
   return list.map(normalizeReservation);
 }
 
+// API : détail d'une réservation
 export async function fetchReservation(id) {
   if (USE_MOCK) {
     await new Promise((r) => setTimeout(r, 300));
@@ -47,6 +50,7 @@ export const RESERVATION_TABS = [
   { id: "cancelled", label: "Annulées", filter: "cancelled", color: "danger" },
 ];
 
+// Réservations de l'onglet (à venir, passées, annulées)
 export function filterByReservationTab(reservations, tabId) {
   if (!reservations) return [];
 
@@ -75,6 +79,7 @@ export function filterByReservationTab(reservations, tabId) {
   return reservations;
 }
 
+// Nombre de réservations par onglet
 export function countByReservationTab(reservations) {
   if (!reservations) return {};
 
@@ -86,6 +91,7 @@ export function countByReservationTab(reservations) {
   };
 }
 
+// Totaux de l'utilisateur (réservations, dépenses)
 export function calculateUserStats(reservations) {
   if (!reservations || reservations.length === 0) {
     return {
@@ -112,6 +118,7 @@ export function calculateUserStats(reservations) {
   };
 }
 
+// Statut affiché d'une réservation
 export function getReservationStatus(reservation) {
   if (reservation.statut === "annule") return "cancelled";
   if (reservation.statut === "en_attente_paiement") return "pending";
@@ -127,6 +134,7 @@ export function getReservationStatus(reservation) {
   return "upcoming";
 }
 
+// Libellé et couleur du statut
 export function getReservationStatusDisplay(status) {
   const map = {
     upcoming: { label: "À venir", color: "success" },
@@ -138,6 +146,7 @@ export function getReservationStatusDisplay(status) {
   return map[status] || map.upcoming;
 }
 
+// Vrai si la réservation peut encore être annulée
 export function canCancelReservation(reservation) {
   if (reservation.statut === "annule") return false;
   if (reservation.statut === "en_attente_paiement") return true;
@@ -149,6 +158,7 @@ export function canCancelReservation(reservation) {
   return hoursUntil > 48;
 }
 
+// API : annuler une réservation
 export async function cancelReservation(reservationId, reason = "") {
   if (USE_MOCK) {
     await new Promise((r) => setTimeout(r, 500));
@@ -159,6 +169,7 @@ export async function cancelReservation(reservationId, reason = "") {
   return data;
 }
 
+// API : télécharger les billets PDF
 export async function downloadTickets(reservationId, codeReference = "") {
   const { data } = await api.get(`/reservations/${reservationId}/tickets-pdf/`, {
     responseType: "blob",
@@ -174,6 +185,7 @@ export async function downloadTickets(reservationId, codeReference = "") {
   return true;
 }
 
+// Réservations d'exemple
 function getMockReservations() {
   const now = Date.now();
 

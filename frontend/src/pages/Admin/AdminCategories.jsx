@@ -23,6 +23,7 @@ const COULEURS = [
 
 const EMPTY_FORM = { nom: "", icone: "", couleur: COULEURS[0] };
 
+// Admin : gestion des catégories
 export default function AdminCategories() {
   const toast = useToastContext();
 
@@ -73,6 +74,7 @@ export default function AdminCategories() {
     setFormModal({ mode: "edit", id: cat.id });
   };
 
+  // Crée ou modifie une catégorie
   const handleSubmit = async () => {
     const nom = form.nom.trim();
     if (nom.length < 2) {
@@ -103,6 +105,7 @@ export default function AdminCategories() {
     }
   };
 
+  // Supprime une catégorie si aucun événement ne l'utilise
   const handleDelete = async (cat) => {
     if (cat.nb_events > 0) {
       toast.warning(
@@ -127,6 +130,7 @@ export default function AdminCategories() {
     }
   };
 
+  // Valide une catégorie proposée
   const handleValider = async (cat) => {
     setProcessing(true);
     try {
@@ -142,6 +146,7 @@ export default function AdminCategories() {
     }
   };
 
+  // Refuse une catégorie proposée
   const handleRefuser = async (cat) => {
     const motif = window.prompt(
       `Refuser la proposition "${cat.nom}" ?\nMotif (facultatif, envoyé à l'organisateur) :`, ""

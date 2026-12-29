@@ -13,6 +13,7 @@ from .models import Paiement
 from .stripe_service import PaiementIndisponible
 
 
+# Lit une valeur dans un objet Stripe ou un dictionnaire
 def _get(obj, cle, defaut=None):
     try:
         valeur = obj[cle]
@@ -21,6 +22,7 @@ def _get(obj, cle, defaut=None):
     return defaut if valeur is None else valeur
 
 
+# Adresses de retour après le paiement (succès et annulation)
 def _urls_retour():
     front = settings.FRONTEND_URL.rstrip('/')
     return (
@@ -29,10 +31,12 @@ def _urls_retour():
     )
 
 
+# Nom de ce qui est payé (réservation ou pack)
 def _cible(p):
     return f"Réservation {p.reservation.code_reference}" if p.reservation_id else f"Pack {p.pack.nom}"
 
 
+# Écrit l'action du paiement dans le journal d'activité
 def _journal(p, action, acteur=None, motif=''):
     journaliser(
         'paiement', action, cible_id=p.pk, cible_nom=_cible(p),
@@ -44,6 +48,7 @@ def _journal(p, action, acteur=None, motif=''):
     )
 
 
+# Crée la session Stripe Checkout et renvoie son lien
 def _demarrer(paiement, libelle, description):
     succes, annule = _urls_retour()
     try:
@@ -59,6 +64,7 @@ def _demarrer(paiement, libelle, description):
     return paiement
 
 
+# Lance le paiement en ligne d'une réservation
 def demarrer_paiement_reservation(reservation):
     expire = reservation.expire_le or (timezone.now() + delai_paiement())
     paiement = Paiement.objects.create(
@@ -74,6 +80,7 @@ def demarrer_paiement_reservation(reservation):
     )
 
 
+# Lance le paiement en ligne d'un pack
 def demarrer_paiement_pack(user, pack):
     paiement = Paiement.objects.create(
         user=user, type='pack', pack=pack, montant=pack.prix,
@@ -87,6 +94,7 @@ def demarrer_paiement_pack(user, pack):
     )
 
 
+# Retrouve le paiement correspondant à une session Stripe
 def _paiement_depuis_session(session):
     p = Paiement.objects.filter(stripe_session_id=_get(session, 'id')).first()
     if p is None:
@@ -96,6 +104,7 @@ def _paiement_depuis_session(session):
     return p
 
 
+# Traite le résultat d'une session Stripe (réussi, échoué, expiré)
 def traiter_session(session, evenement=None):
     p = _paiement_depuis_session(session)
     if p is None:
@@ -109,7 +118,9 @@ def traiter_session(session, evenement=None):
     return p
 
 
+# Paiement réussi : confirme la réservation ou active le pack (une seule fois)
 def _paiement_reussi(p, payment_intent):
+    # Verrou : le même paiement n'est traité qu'une seule fois
     with transaction.atomic():
         p = Paiement.objects.select_for_update().get(pk=p.pk)
         if p.statut in ('reussi', 'rembourse'):
@@ -120,8 +131,10 @@ def _paiement_reussi(p, payment_intent):
         p.save(update_fields=['statut', 'paye_le', 'stripe_payment_intent', 'updated_at'])
     _journal(p, 'paye', acteur=p.user)
 
+    # Réservation : confirmation et émission des billets
     if p.type == 'reservation':
         r, _ = confirmer_reservation(p.reservation, via_paiement=True)
+        # Paiement arrivé après l'annulation : remboursement automatique
         if r.statut == 'annulee':
             try:
                 rembourser_paiement(p, motif="Paiement reçu après l'annulation de la réservation.")
@@ -129,11 +142,13 @@ def _paiement_reussi(p, payment_intent):
                                  "de la réservation : il vous a été remboursé.", lien="/my-reservations")
             except PaiementIndisponible as e:
                 _signaler_remboursement_manuel(p, e)
+    # Pack : activation de l'abonnement
     elif p.type == 'pack':
         activer_pack(p)
     return p
 
 
+# Paiement terminé sans succès : libère les places
 def _paiement_termine_sans_succes(p, statut, motif):
     with transaction.atomic():
         p = Paiement.objects.select_for_update().get(pk=p.pk)
@@ -148,6 +163,7 @@ def _paiement_termine_sans_succes(p, statut, motif):
     return p
 
 
+# Met à jour le paiement en interrogeant Stripe
 def synchroniser(p):
     if p.statut != 'en_attente' or not p.stripe_session_id:
         return p
@@ -159,6 +175,7 @@ def synchroniser(p):
     return p
 
 
+# Annule un paiement en cours (abandon)
 def annuler_paiement_en_cours(p):
     if p.statut != 'en_attente':
         return p
@@ -167,6 +184,7 @@ def annuler_paiement_en_cours(p):
     return _paiement_termine_sans_succes(p, 'annule', "Paiement abandonné.")
 
 
+# Expire les paiements et réservations dont le délai est dépassé
 def expirer_paiements():
     maintenant = timezone.now()
     for p in Paiement.objects.filter(statut='en_attente', expire_le__lte=maintenant):
@@ -175,6 +193,7 @@ def expirer_paiements():
         annuler_reservation(r, motif="Paiement non effectué dans le délai.")
 
 
+# Active ou prolonge l'abonnement de l'organisateur après paiement
 def activer_pack(p):
     user, pack = p.user, p.pack
     maintenant = timezone.now()
@@ -198,6 +217,7 @@ def activer_pack(p):
     return abo
 
 
+# Rembourse un paiement avec Stripe
 def rembourser_paiement(p, motif='', acteur=None):
     if p.statut == 'rembourse':
         return p
@@ -211,6 +231,7 @@ def rembourser_paiement(p, motif='', acteur=None):
     return p
 
 
+# Prévient les admins quand un remboursement doit être fait à la main
 def _signaler_remboursement_manuel(p, erreur):
     p.erreur = str(erreur)
     p.save(update_fields=['erreur', 'updated_at'])
@@ -218,6 +239,7 @@ def _signaler_remboursement_manuel(p, erreur):
                     f"{p.montant} DT). Raison : {erreur}", lien="/admin/journal")
 
 
+# Annule une réservation et rembourse son paiement si besoin
 def annuler_reservation_avec_paiement(r, motif='', acteur=None, forcer_remboursement=False):
     if r.statut == 'en_attente_paiement':
         for p in r.paiements.filter(statut='en_attente'):
@@ -235,6 +257,7 @@ def annuler_reservation_avec_paiement(r, motif='', acteur=None, forcer_rembourse
     return 'gratuite'
 
 
+# Annule et rembourse toutes les réservations d'un événement annulé
 def annuler_reservations_evenement(event, motif='', acteur=None):
     resultat = {'annulees': 0, 'remboursees': 0, 'a_rembourser': 0}
     for r in Reservation.objects.filter(event=event, statut__in=('confirmee', 'en_attente_paiement')):

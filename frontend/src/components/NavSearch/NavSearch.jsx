@@ -4,6 +4,7 @@ import { Search } from "lucide-react";
 import { fetchSuggestions } from "../../services/eventService";
 import styles from "./NavSearch.module.css";
 
+// Barre de recherche de la navigation, avec suggestions
 export default function NavSearch() {
   const navigate = useNavigate();
   const [q, setQ] = useState("");
@@ -42,6 +43,7 @@ export default function NavSearch() {
     navigate(`/discover?q=${encodeURIComponent(terme)}`);
   };
 
+  // Entrée : lance la recherche, Échap : ferme les suggestions
   const onKeyDown = (e) => {
     if (e.key === "Enter") lancerRecherche();
     if (e.key === "Escape") setOpen(false);

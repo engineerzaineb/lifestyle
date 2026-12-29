@@ -5,6 +5,7 @@ import { createBrouillon, updateBrouillon } from "../../services/eventService";
 import { useToastContext } from "../iu/Toast/ToastProvider";
 import styles from "./BrouillonModal.module.css";
 
+// Fenêtre de création ou de modification d'un brouillon
 export default function BrouillonModal({ brouillon, onClose, onSaved }) {
   const toast = useToastContext();
   const isEdit = !!brouillon;
@@ -49,6 +50,7 @@ export default function BrouillonModal({ brouillon, onClose, onSaved }) {
     if (error) setError("");
   };
 
+  // Enregistre le brouillon (le titre est obligatoire)
   const handleSave = async () => {
     if (!form.titre.trim()) {
       setError("Le titre est obligatoire pour identifier votre brouillon");

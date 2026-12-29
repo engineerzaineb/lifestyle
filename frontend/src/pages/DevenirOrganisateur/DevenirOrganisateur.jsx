@@ -24,6 +24,7 @@ const TYPES = [
   { value: "independant", label: "Indépendant" },
 ];
 
+// Page « Devenir organisateur » : demande et brouillons
 export default function DevenirOrganisateur() {
   const navigate = useNavigate();
   const { user, updateUser } = useAuth();
@@ -77,6 +78,7 @@ export default function DevenirOrganisateur() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [demande]);
 
+  // Charge les brouillons de l'utilisateur
   const loadBrouillons = () => {
     fetchMyBrouillons()
       .then((data) => setBrouillons(data || []))
@@ -104,6 +106,7 @@ export default function DevenirOrganisateur() {
     if (errors[field]) setErrors({ ...errors, [field]: undefined });
   };
 
+  // Coche ou décoche une catégorie prévue
   const toggleCategorie = (catId) => {
     const current = form.categories_prevues;
     const newList = current.includes(catId)
@@ -126,6 +129,7 @@ export default function DevenirOrganisateur() {
     return Object.keys(newErrors).length === 0;
   };
 
+  // Envoie la demande de statut d'organisateur
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!validate()) {
@@ -169,6 +173,7 @@ export default function DevenirOrganisateur() {
     }
   };
 
+  // Annule la demande
   const handleCancel = async () => {
     if (!window.confirm("Êtes-vous sûr de vouloir annuler votre demande ?")) return;
 
@@ -182,16 +187,19 @@ export default function DevenirOrganisateur() {
     }
   };
 
+  // Ouvre la création d'un brouillon
   const handleNewBrouillon = () => {
     setEditingBrouillon(null);
     setShowBrouillonModal(true);
   };
 
+  // Ouvre la modification d'un brouillon
   const handleEditBrouillon = (brouillon) => {
     setEditingBrouillon(brouillon);
     setShowBrouillonModal(true);
   };
 
+  // Supprime un brouillon
   const handleDeleteBrouillon = async (id) => {
     if (!window.confirm("Supprimer ce brouillon ?")) return;
     try {
@@ -481,6 +489,7 @@ export default function DevenirOrganisateur() {
   );
 }
 
+// Formulaire de demande d'organisateur
 function FormulaireDemand({
   form, errors, categories, logo, submitting,
   updateField, toggleCategorie, setLogo, onSubmit,

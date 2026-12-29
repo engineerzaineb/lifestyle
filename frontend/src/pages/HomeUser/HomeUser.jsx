@@ -18,6 +18,7 @@ import { useChangerVille } from "../../hooks/useChangerVille";
 import { useToastContext } from "../../components/iu/Toast/ToastProvider";
 import styles from "./HomeUser.module.css";
 
+// Accueil de l'utilisateur : recommandations et événements proches
 export default function HomeUser() {
   const { user } = useAuth();
   const toast = useToastContext();

@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import styles from "./EventDescription.module.css";
 
+// Description de l'événement
 export default function EventDescription({ event }) {
   return (
     <section className={styles.section}>

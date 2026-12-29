@@ -2,6 +2,7 @@ import api from "./api";
 
 const USE_MOCK = false;
 
+// API : mes événements d'organisateur
 export async function fetchMyEvents() {
   if (USE_MOCK) {
     await new Promise((r) => setTimeout(r, 400));
@@ -13,6 +14,7 @@ export async function fetchMyEvents() {
   return data.results || [];
 }
 
+// Événements d'exemple pour l'organisateur
 function generateMockOrganizerEvents(baseEvents) {
   const statuses = ["publie", "brouillon", "en_attente", "brouillon", "brouillon", "termine"];
 
@@ -35,6 +37,7 @@ export const STATUS_TABS = [
   { id: "refuse", label: "Refusés", statuses: ["refuse", "annule"], color: "danger" },
 ];
 
+// Événements de l'onglet choisi
 export function filterByStatusTab(events, tabId) {
   if (!events) return [];
   const tab = STATUS_TABS.find((t) => t.id === tabId);
@@ -44,6 +47,7 @@ export function filterByStatusTab(events, tabId) {
   return events.filter((e) => tab.statuses.includes(e.statut));
 }
 
+// Nombre d'événements par statut
 export function countByStatus(events) {
   if (!events) return {};
   const counts = { all: events.length };
@@ -57,6 +61,7 @@ export function countByStatus(events) {
   return counts;
 }
 
+// Totaux de l'organisateur (vues, inscriptions, revenus)
 export function calculateGlobalStats(events) {
   if (!events || events.length === 0) {
     return {
@@ -94,6 +99,7 @@ export function calculateGlobalStats(events) {
   };
 }
 
+// Recherche dans les événements de l'organisateur
 export function searchEvents(events, query) {
   if (!query || !events) return events;
   const q = query.toLowerCase().trim();
@@ -113,6 +119,7 @@ export const ORGANIZER_SORT_OPTIONS = [
   { value: "date_event", label: "Date événement" },
 ];
 
+// Trie les événements de l'organisateur
 export function sortOrganizerEvents(events, sortBy) {
   if (!events) return [];
   const sorted = [...events];
@@ -132,6 +139,7 @@ export function sortOrganizerEvents(events, sortBy) {
   }
 }
 
+// Libellé et couleur du statut
 export function getStatusDisplay(statut) {
   const map = {
     publie: { label: "Publié", color: "success" },
@@ -144,6 +152,7 @@ export function getStatusDisplay(statut) {
   return map[statut] || { label: statut, color: "neutral" };
 }
 
+// Actions possibles selon le statut
 export function getAvailableActions(statut) {
   const actions = {
     publie: ["view", "edit", "duplicate", "stats", "cancel"],
@@ -156,6 +165,7 @@ export function getAvailableActions(statut) {
   return actions[statut] || [];
 }
 
+// API : supprimer mon événement
 export async function deleteMyEvent(eventId) {
   if (USE_MOCK) {
     await new Promise((r) => setTimeout(r, 400));
@@ -166,6 +176,7 @@ export async function deleteMyEvent(eventId) {
   return { success: true };
 }
 
+// API : dupliquer un événement
 export async function duplicateEvent(eventId) {
   if (USE_MOCK) {
     await new Promise((r) => setTimeout(r, 400));
@@ -176,6 +187,7 @@ export async function duplicateEvent(eventId) {
   return data;
 }
 
+// API : annuler un événement
 export async function cancelEvent(eventId, reason = "") {
   if (USE_MOCK) {
     await new Promise((r) => setTimeout(r, 400));
@@ -186,6 +198,7 @@ export async function cancelEvent(eventId, reason = "") {
   return data;
 }
 
+// API : soumettre un brouillon à validation
 export async function publishDraft(eventId) {
   if (USE_MOCK) {
     await new Promise((r) => setTimeout(r, 400));

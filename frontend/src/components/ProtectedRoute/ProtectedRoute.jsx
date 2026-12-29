@@ -1,6 +1,7 @@
 import { Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "../../context/useAuth";
 
+// Route protégée : connexion et rôle requis
 export default function ProtectedRoute({ children, roles, requireOrganisateur }) {
   const { user, isAuthenticated, isLoaded } = useAuth();
   const location = useLocation();

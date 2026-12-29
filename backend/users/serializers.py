@@ -12,6 +12,7 @@ from django.utils.http import urlsafe_base64_decode
 from events.models import Categorie
 
 
+# Vérifie la date de naissance (pas dans le futur, au moins 13 ans)
 def valider_date_naissance(value):
     if value is None:
         return value
@@ -25,12 +26,14 @@ def valider_date_naissance(value):
     return value
 
 
+# Catégorie d'un centre d'intérêt
 class CategorieDInteretSerializer(serializers.ModelSerializer):
     class Meta:
         model = Categorie
         fields = ['id', 'nom', 'icone', 'couleur']
 
 
+# Données d'un centre d'intérêt
 class InteretSerializer(serializers.ModelSerializer):
     categorie = CategorieDInteretSerializer(read_only=True)
 
@@ -39,6 +42,7 @@ class InteretSerializer(serializers.ModelSerializer):
         fields = ['id', 'nom', 'slug', 'is_official', 'categorie']
 
 
+# Données d'une position de l'utilisateur
 class UserLocationSerializer(serializers.ModelSerializer):
     class Meta:
         model = UserLocation
@@ -53,6 +57,7 @@ class UserLocationSerializer(serializers.ModelSerializer):
         read_only_fields = ['id', 'detected_at']
 
 
+# Données du profil de l'utilisateur
 class UserSerializer(serializers.ModelSerializer):
     has_location = serializers.BooleanField(read_only=True)
     interets = InteretSerializer(many=True, read_only=True)
@@ -81,6 +86,7 @@ class UserSerializer(serializers.ModelSerializer):
         read_only_fields = ['id', 'is_active', 'created_at', 'last_location_update']
 
 
+# Données reçues pour l'inscription
 class RegisterSerializer(serializers.ModelSerializer):
     password = serializers.CharField(
         write_only=True,
@@ -125,24 +131,29 @@ class RegisterSerializer(serializers.ModelSerializer):
             'genre': {'required': False, 'allow_blank': True},
         }
 
+    # Vérifie la date de naissance
     def validate_date_naissance(self, value):
         return valider_date_naissance(value)
 
+    # Vérifie que l'e-mail n'est pas déjà utilisé
     def validate_email(self, value):
         if User.objects.filter(email=value.lower()).exists():
             raise serializers.ValidationError("Cet email est déjà utilisé.")
         return value.lower()
 
+    # Vérifie la latitude
     def validate_latitude(self, value):
         if value is not None and (value < -90 or value > 90):
             raise serializers.ValidationError("La latitude doit être entre -90 et 90.")
         return value
 
+    # Vérifie la longitude
     def validate_longitude(self, value):
         if value is not None and (value < -180 or value > 180):
             raise serializers.ValidationError("La longitude doit être entre -180 et 180.")
         return value
 
+    # Crée le compte avec le rôle utilisateur
     def create(self, validated_data):
         latitude = validated_data.pop('latitude', None)
         longitude = validated_data.pop('longitude', None)
@@ -157,6 +168,7 @@ class RegisterSerializer(serializers.ModelSerializer):
 
         return user
 
+    # Vérifie le numéro de téléphone
     def validate_telephone(self, value):
         if not value:
             return value
@@ -166,6 +178,7 @@ class RegisterSerializer(serializers.ModelSerializer):
         return value.strip()
 
 
+# Données reçues pour mettre à jour la position
 class UpdateLocationSerializer(serializers.Serializer):
     latitude = serializers.DecimalField(max_digits=11, decimal_places=6)
     longitude = serializers.DecimalField(max_digits=11, decimal_places=6)
@@ -175,17 +188,20 @@ class UpdateLocationSerializer(serializers.Serializer):
         required=False,
     )
 
+    # Vérifie la latitude
     def validate_latitude(self, value):
         if value < -90 or value > 90:
             raise serializers.ValidationError("La latitude doit être entre -90 et 90.")
         return value
 
+    # Vérifie la longitude
     def validate_longitude(self, value):
         if value < -180 or value > 180:
             raise serializers.ValidationError("La longitude doit être entre -180 et 180.")
         return value
 
 
+# Données reçues pour modifier les centres d'intérêt
 class UpdateInteretsSerializer(serializers.Serializer):
     interet_ids = serializers.ListField(
         child=serializers.IntegerField(),
@@ -200,7 +216,9 @@ class UpdateInteretsSerializer(serializers.Serializer):
     )
 
 
+# Réponse après connexion : jetons JWT et profil
 class AuthResponseSerializer:
+    # Crée le jeton d'accès et le jeton de rafraîchissement
     @staticmethod
     def get_response_data(user):
         refresh = RefreshToken.for_user(user)
@@ -211,6 +229,7 @@ class AuthResponseSerializer:
         }
 
 
+# Données reçues pour une demande d'organisateur
 class DemandeOrganisateurCreateSerializer(serializers.ModelSerializer):
     nouvelles_categories = serializers.ListField(
         child=serializers.CharField(max_length=100),
@@ -225,9 +244,11 @@ class DemandeOrganisateurCreateSerializer(serializers.ModelSerializer):
             'categories_prevues', 'nouvelles_categories',
         ]
 
+    # Vérifie la taille du logo
     def validate_logo(self, value):
         return verifier_taille_image(value)
 
+    # Crée la demande et les nouvelles catégories proposées
     def create(self, validated_data):
         from django.utils.text import slugify
         from events.models import Categorie
@@ -253,6 +274,7 @@ class DemandeOrganisateurCreateSerializer(serializers.ModelSerializer):
         return demande
 
 
+# Données d'une demande d'organisateur
 class DemandeOrganisateurReadSerializer(serializers.ModelSerializer):
     user_email = serializers.CharField(source='user.email', read_only=True)
     user_nom = serializers.CharField(source='user.nom', read_only=True)
@@ -272,10 +294,12 @@ class DemandeOrganisateurReadSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ['statut', 'motif_refus', 'date_demande', 'date_traitement']
 
+    # Noms des catégories prévues
     def get_categories_prevues_noms(self, obj):
         return [c.nom for c in obj.categories_prevues.all()]
 
 
+# Données de l'historique des demandes
 class HistoriqueDemandeSerializer(serializers.ModelSerializer):
     evenement_label = serializers.CharField(source='get_evenement_display', read_only=True)
 
@@ -285,6 +309,7 @@ class HistoriqueDemandeSerializer(serializers.ModelSerializer):
         fields = ['id', 'evenement', 'evenement_label', 'motif', 'nom_organisation', 'created_at']
     
 
+# Données d'un utilisateur dans la liste de l'admin
 class AdminUserListSerializer(serializers.ModelSerializer):
     nom_complet = serializers.SerializerMethodField()
     nb_events = serializers.SerializerMethodField()
@@ -302,19 +327,24 @@ class AdminUserListSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = fields
 
+    # Nom complet de l'utilisateur
     def get_nom_complet(self, obj):
         return f"{obj.prenom} {obj.nom}".strip() or obj.email
 
+    # Nombre d'événements organisés
     def get_nb_events(self, obj):
         return obj.evenements_organises.count()
 
+    # Nombre de réservations confirmées
     def get_nb_reservations(self, obj):
         return obj.reservations.filter(statut='confirmee').count()
 
+    # Statut de la demande d'organisateur
     def get_demande_statut(self, obj):
         demande = getattr(obj, 'demande_organisateur', None)
         return demande.statut if demande else None
 
+    # Abonnement de l'organisateur
     def get_abonnement(self, obj):
         if not obj.is_organisateur:
             return None
@@ -324,6 +354,7 @@ class AdminUserListSerializer(serializers.ModelSerializer):
         from .serializers_packs import AbonnementSerializer
         return AbonnementSerializer(abonnement).data
 
+# Données reçues pour modifier le profil
 class UserUpdateSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
@@ -337,19 +368,23 @@ class UserUpdateSerializer(serializers.ModelSerializer):
             'genre': {'required': False, 'allow_blank': True},
         }
 
+    # Vérifie la date de naissance
     def validate_date_naissance(self, value):
         return valider_date_naissance(value)
 
+    # Vérifie le nom
     def validate_nom(self, value):
         if value is not None and len(value.strip()) < 2:
             raise serializers.ValidationError("Le nom doit contenir au moins 2 caractères.")
         return value.strip()
 
+    # Vérifie le prénom
     def validate_prenom(self, value):
         if value is not None and len(value.strip()) < 2:
             raise serializers.ValidationError("Le prénom doit contenir au moins 2 caractères.")
         return value.strip()
 
+    # Vérifie le numéro de téléphone
     def validate_telephone(self, value):
         if not value:
             return value
@@ -359,6 +394,7 @@ class UserUpdateSerializer(serializers.ModelSerializer):
         return value.strip()
 
 
+# Données reçues pour changer de mot de passe
 class ChangePasswordSerializer(serializers.Serializer):
     old_password = serializers.CharField(write_only=True)
     new_password = serializers.CharField(
@@ -367,12 +403,14 @@ class ChangePasswordSerializer(serializers.Serializer):
         validators=[validate_password],
     )
 
+    # Vérifie le mot de passe actuel
     def validate_old_password(self, value):
         user = self.context['request'].user
         if not user.check_password(value):
             raise serializers.ValidationError("Mot de passe actuel incorrect.")
         return value
 
+    # Le nouveau mot de passe doit être différent de l'ancien
     def validate(self, attrs):
         if attrs['old_password'] == attrs['new_password']:
             raise serializers.ValidationError({
@@ -380,21 +418,25 @@ class ChangePasswordSerializer(serializers.Serializer):
             })
         return attrs
 
+    # Enregistre le nouveau mot de passe
     def save(self, **kwargs):
         user = self.context['request'].user
         user.set_password(self.validated_data['new_password'])
         user.save(update_fields=['password'])
         return user
 
+# Données reçues pour demander une réinitialisation
 class PasswordResetRequestSerializer(serializers.Serializer):
     email = serializers.EmailField()
 
+    # Compte actif lié à l'e-mail
     def get_user(self):
         return User.objects.filter(
             email__iexact=self.validated_data['email'], is_active=True
         ).first()
 
 
+# Données reçues pour réinitialiser le mot de passe
 class PasswordResetConfirmSerializer(serializers.Serializer):
     uid = serializers.CharField()
     token = serializers.CharField()
@@ -402,6 +444,7 @@ class PasswordResetConfirmSerializer(serializers.Serializer):
         write_only=True, min_length=8, validators=[validate_password]
     )
 
+    # Vérifie le lien (uid et jeton)
     def validate(self, attrs):
         try:
             uid = force_str(urlsafe_base64_decode(attrs['uid']))
@@ -417,6 +460,7 @@ class PasswordResetConfirmSerializer(serializers.Serializer):
         attrs['_user'] = user
         return attrs
 
+    # Enregistre le nouveau mot de passe
     def save(self, **kwargs):
         user = self.validated_data['_user']
         user.set_password(self.validated_data['new_password'])
@@ -424,6 +468,7 @@ class PasswordResetConfirmSerializer(serializers.Serializer):
         return user
 
 
+# Données d'une ligne du journal d'activité
 class JournalActiviteSerializer(serializers.ModelSerializer):
     type_label = serializers.CharField(source='get_type_cible_display', read_only=True)
     action_label = serializers.CharField(source='get_action_display', read_only=True)

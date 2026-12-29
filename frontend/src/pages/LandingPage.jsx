@@ -11,6 +11,7 @@ import FAQ from "../components/FAQ/FAQ";
 import CTAFinal from "../components/CTAFinal/CTAFinal";
 import { mockEvents } from "../mocks/mockEvents";
 
+// Page d'accueil du visiteur
 export default function LandingPage() {
   
   const featuredEvents = mockEvents.slice(0, 3);

@@ -6,6 +6,7 @@ import {
 import { confirmPasswordReset } from "../../services/authService";
 import styles from "./ForgotPassword.module.css";
 
+// Page de choix du nouveau mot de passe
 export default function ResetPassword() {
   const { uid, token } = useParams();
   const navigate = useNavigate();
@@ -26,6 +27,7 @@ export default function ResetPassword() {
     return Object.keys(e).length === 0;
   };
 
+  // Enregistre le nouveau mot de passe
   const handleSubmit = async (e) => {
     e.preventDefault();
     setGlobalError("");

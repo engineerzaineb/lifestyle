@@ -15,6 +15,7 @@ export const PACK_DUREES = [
   { value: "annuel", label: "Annuel" },
 ];
 
+// Prix lisible d'un pack
 export function formatPrixPack(pack) {
   return Number(pack.prix) === 0
     ? "Gratuit"

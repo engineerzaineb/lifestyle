@@ -4,6 +4,7 @@ from rest_framework import serializers
 from .models import Pack, Abonnement
 
 
+# Données d'un pack
 class PackSerializer(serializers.ModelSerializer):
     avantages_liste = serializers.ListField(read_only=True)
     est_gratuit = serializers.BooleanField(read_only=True)
@@ -26,24 +27,29 @@ class PackSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ['id', 'created_at', 'updated_at']
 
+    # Nombre d'organisateurs abonnés au pack
     def get_nb_abonnes(self, obj):
         return obj.abonnements.count()
 
+    # Le prix ne peut pas être négatif
     def validate_prix(self, value):
         if value < 0:
             raise serializers.ValidationError("Le prix ne peut pas être négatif.")
         return value
 
+    # La commission doit être entre 0 et 100 %
     def validate_commission_pct(self, value):
         if value < 0 or value > 100:
             raise serializers.ValidationError("La commission doit être comprise entre 0 et 100 %.")
         return value
 
+    # Vérifie le format de la couleur (#RRGGBB)
     def validate_couleur(self, value):
         if not re.fullmatch(r"#[0-9A-Fa-f]{6}", value or ""):
             raise serializers.ValidationError("Couleur invalide (format attendu : #RRGGBB).")
         return value
 
+    # Le prix barré doit être supérieur au prix
     def validate(self, attrs):
         prix = attrs.get('prix', getattr(self.instance, 'prix', 0))
         prix_barre = attrs.get('prix_barre', getattr(self.instance, 'prix_barre', None))
@@ -53,6 +59,7 @@ class PackSerializer(serializers.ModelSerializer):
         return attrs
 
 
+# Données d'un abonnement
 class AbonnementSerializer(serializers.ModelSerializer):
     pack = PackSerializer(read_only=True)
     pack_id = serializers.PrimaryKeyRelatedField(
@@ -80,11 +87,14 @@ class AbonnementSerializer(serializers.ModelSerializer):
             'id', 'organisateur', 'date_debut', 'created_at', 'updated_at',
         ]
 
+    # Nom de l'organisateur abonné
     def get_organisateur_nom(self, obj):
         return f"{obj.organisateur.prenom} {obj.organisateur.nom}".strip()
 
+    # Nombre d'événements actifs
     def get_events_utilises(self, obj):
         return obj.events_utilises()
 
+    # Nombre d'événements encore disponibles
     def get_events_restants(self, obj):
         return obj.events_restants()

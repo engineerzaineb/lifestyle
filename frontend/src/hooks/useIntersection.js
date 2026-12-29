@@ -1,5 +1,6 @@
 import { useEffect, useState, useRef } from "react";
 
+// Détecte quand un élément devient visible
 export function useIntersection({ threshold = 0.15, triggerOnce = true } = {}) {
   const ref = useRef(null);
   const [isVisible, setIsVisible] = useState(false);

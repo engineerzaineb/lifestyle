@@ -15,17 +15,21 @@ from events.models import notifier, notifier_admins
 from .models import historiser_demande, journaliser
 
 
+# API : historique de mes demandes d'organisateur
 class MonHistoriqueDemandesView(ListAPIView):
     serializer_class = HistoriqueDemandeSerializer
     permission_classes = [permissions.IsAuthenticated]
 
+    # Historique des demandes de l'utilisateur
     def get_queryset(self):
         return HistoriqueDemandeOrganisateur.objects.filter(user=self.request.user)
 
 
+# API : demande de statut d'organisateur
 class DemandeOrganisateurView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
+    # Renvoie la demande de l'utilisateur
     def get(self, request):
         try:
             demande = DemandeOrganisateur.objects.get(user=request.user)
@@ -34,6 +38,7 @@ class DemandeOrganisateurView(APIView):
         except DemandeOrganisateur.DoesNotExist:
             return Response({'detail': 'Aucune demande trouvée'}, status=status.HTTP_404_NOT_FOUND)
 
+    # Envoie une demande et prévient les administrateurs
     def post(self, request):
         if DemandeOrganisateur.objects.filter(user=request.user).exists():
             return Response(
@@ -67,6 +72,7 @@ class DemandeOrganisateurView(APIView):
             )
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
+    # Retire une demande en attente ou refusée
     def delete(self, request):
         try:
             demande = DemandeOrganisateur.objects.get(user=request.user)
@@ -87,15 +93,19 @@ class DemandeOrganisateurView(APIView):
             return Response({'detail': 'Aucune demande'}, status=status.HTTP_404_NOT_FOUND)
 
 
+# Permission : réservée aux administrateurs
 class IsAdmin(permissions.BasePermission):
+    # Vérifie que l'utilisateur est un administrateur
     def has_permission(self, request, view):
         return request.user.is_authenticated and request.user.role == 'admin'
 
 
+# API admin : liste des demandes d'organisateur
 class AdminDemandesListView(ListAPIView):
     serializer_class = DemandeOrganisateurReadSerializer
     permission_classes = [IsAdmin]
 
+    # Liste des demandes (filtre par statut)
     def get_queryset(self):
         statut = self.request.query_params.get('statut')
         qs = DemandeOrganisateur.objects.select_related('user', 'traite_par') \
@@ -105,9 +115,11 @@ class AdminDemandesListView(ListAPIView):
         return qs
 
 
+# API admin : détail d'une demande
 class AdminDemandeDetailView(APIView):
     permission_classes = [IsAdmin]
 
+    # Détail de la demande avec les brouillons du demandeur
     def get(self, request, pk):
         demande = get_object_or_404(DemandeOrganisateur, pk=pk)
         serializer = DemandeOrganisateurReadSerializer(demande)
@@ -123,9 +135,11 @@ class AdminDemandeDetailView(APIView):
         return Response(data)
 
 
+# API admin : accepter une demande
 class AdminValiderDemandeView(APIView):
     permission_classes = [IsAdmin]
 
+    # Accepte la demande : l'utilisateur devient organisateur et reçoit le pack gratuit
     def post(self, request, pk):
         demande = get_object_or_404(DemandeOrganisateur, pk=pk)
         
@@ -160,9 +174,11 @@ class AdminValiderDemandeView(APIView):
         })
 
 
+# API admin : refuser une demande
 class AdminRefuserDemandeView(APIView):
     permission_classes = [IsAdmin]
 
+    # Refuse la demande avec un motif obligatoire et prévient l'utilisateur
     def post(self, request, pk):
         demande = get_object_or_404(DemandeOrganisateur, pk=pk)
         motif = request.data.get('motif', '').strip()

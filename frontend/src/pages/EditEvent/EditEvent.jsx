@@ -15,6 +15,7 @@ import TicketsManager from "../../components/TicketsManager/TicketsManager";
 
 import styles from "./EditEvent.module.css";
 
+// Modification d'un événement en 3 étapes
 export default function EditEvent() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -88,6 +89,7 @@ export default function EditEvent() {
     if (errors[field]) setErrors({ ...errors, [field]: undefined });
   };
 
+  // Ajoute un tag avec Entrée
   const handleTagKeyDown = (e) => {
     if (e.key === "Enter" && tagInput.trim()) {
       e.preventDefault();
@@ -127,6 +129,7 @@ export default function EditEvent() {
     return Object.keys(errs).length === 0;
   };
 
+  // Passe à l'étape suivante si l'étape est valide
   const handleNext = () => {
     if (step === 1 && !validateStep1()) {
       toast.error("Vérifiez les informations");
@@ -140,6 +143,7 @@ export default function EditEvent() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  // Revient à l'étape précédente
   const handleBack = () => {
     if (step > 1) {
       setStep(step - 1);
@@ -147,6 +151,7 @@ export default function EditEvent() {
     }
   };
 
+  // Enregistre les modifications
   const handleSave = async () => {
     if (!validateStep1() || !validateStep2()) {
       toast.error("Vérifiez tous les champs");
@@ -165,6 +170,7 @@ export default function EditEvent() {
     }
   };
 
+  // Supprime l'événement
   const handleDelete = async () => {
     if (!confirm(`Supprimer définitivement "${event.titre}" ?\n\nCette action est irréversible.`)) return;
 
@@ -317,6 +323,7 @@ export default function EditEvent() {
   );
 }
 
+// Barre des étapes
 function Stepper({ currentStep }) {
   const steps = [
     { num: 1, label: "Infos" },
@@ -348,6 +355,7 @@ function Stepper({ currentStep }) {
   );
 }
 
+// Étape 1 : informations générales
 function StepInfos({ formData, errors, update, tagInput, setTagInput, handleTagKeyDown, removeTag }) {
   return (
     <div className={styles.formCard}>
@@ -514,6 +522,7 @@ function StepInfos({ formData, errors, update, tagInput, setTagInput, handleTagK
   );
 }
 
+// Étape 2 : billetterie
 function StepTickets({ tickets, onTicketsChange, error }) {
   return (
     <div className={styles.formCard}>
@@ -535,6 +544,7 @@ function StepTickets({ tickets, onTicketsChange, error }) {
   );
 }
 
+// Étape 3 : vérification finale
 function StepReview({ formData }) {
   const categorie = CATEGORIES[formData.categorie_slug];
 
@@ -633,6 +643,7 @@ function StepReview({ formData }) {
   );
 }
 
+// Section du récapitulatif
 function ReviewSection({ title, children }) {
   return (
     <div>
@@ -651,6 +662,7 @@ function ReviewSection({ title, children }) {
   );
 }
 
+// Met la première lettre en majuscule
 function capitalize(str) {
   return str ? str.charAt(0).toUpperCase() + str.slice(1) : "";
 }

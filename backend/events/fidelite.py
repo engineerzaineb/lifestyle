@@ -6,12 +6,14 @@ PALIERS = [
 ]
 
 
+# Nombre de réservations confirmées de l'utilisateur
 def compter_reservations_confirmees(user):
     if not user.is_authenticated:
         return 0
     return user.reservations.filter(statut='confirmee').count()
 
 
+# Palier de fidélité actuel et palier suivant de l'utilisateur
 def get_palier_info(user):
     nb = compter_reservations_confirmees(user)
 
@@ -37,6 +39,7 @@ def get_palier_info(user):
     return {'nb_reservations': nb, 'palier': None, 'palier_suivant': None}
 
 
+# Pourcentage de remise fidélité de l'utilisateur
 def remise_fidelite_pct(user):
     info = get_palier_info(user)
     return info['palier']['remise_pct'] if info['palier'] else 0

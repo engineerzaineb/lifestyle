@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import styles from "./DashboardChart.module.css";
 
+// Graphique de l'évolution des réservations
 export default function DashboardChart({ serie = [] }) {
   const [hover, setHover] = useState(null);
 
@@ -136,11 +137,13 @@ export default function DashboardChart({ serie = [] }) {
   );
 }
 
+// Date courte (ex : 12 mars)
 function formatShort(iso) {
   const d = new Date(iso);
   return d.toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
 }
 
+// Date longue (ex : jeu. 12 mars)
 function formatLong(iso) {
   const d = new Date(iso);
   return d.toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "long" });

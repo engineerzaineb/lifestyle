@@ -1,5 +1,6 @@
 import api from "./api";
 
+// Sélection vide (0 billet par type)
 export function createEmptySelection(tickets) {
   if (!tickets) return {};
   const sel = {};
@@ -9,17 +10,20 @@ export function createEmptySelection(tickets) {
   return sel;
 }
 
+// Change la quantité d'un type de billet (10 au maximum)
 export function updateQuantity(selection, ticketKey, delta, maxPerTicket = 10) {
   const current = selection[ticketKey] || 0;
   const newValue = Math.max(0, Math.min(maxPerTicket, current + delta));
   return { ...selection, [ticketKey]: newValue };
 }
 
+// Nombre total de billets choisis
 export function getTotalQuantity(selection) {
   if (!selection) return 0;
   return Object.values(selection).reduce((sum, q) => sum + (q || 0), 0);
 }
 
+// Prix total de la sélection
 export function calculateTotal(selection, tickets) {
   if (!tickets || !selection) return 0;
 
@@ -31,6 +35,7 @@ export function calculateTotal(selection, tickets) {
   }, 0);
 }
 
+// Économie réalisée grâce aux bons plans
 export function calculateSavings(selection, tickets) {
   if (!tickets || !selection) return 0;
 
@@ -44,10 +49,12 @@ export function calculateSavings(selection, tickets) {
   }, 0);
 }
 
+// Vrai si au moins un billet est choisi
 export function isSelectionValid(selection) {
   return getTotalQuantity(selection) > 0;
 }
 
+// Prépare les billets choisis pour l'API
 export function formatSelectionForAPI(selection, tickets) {
   if (!tickets || !selection) return [];
   return tickets
@@ -63,6 +70,7 @@ export function formatSelectionForAPI(selection, tickets) {
     .filter(Boolean);
 }
 
+// API : créer une réservation
 export async function createReservation(eventId, selection, tickets) {
   const payload = {
     event_id: eventId,

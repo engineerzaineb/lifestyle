@@ -15,6 +15,7 @@ import DraftsEmptyState from "../../components/Organizer/DraftsEmptyState/Drafts
 import styles from "./OrganizerDrafts.module.css";
 import { useSync } from "../../context/useSync";
 
+// Page des brouillons de l'organisateur
 export default function OrganizerDrafts() {
   const toast = useToastContext();
   const [events, setEvents] = useState([]);
@@ -44,6 +45,7 @@ export default function OrganizerDrafts() {
     [events]
   );
 
+  // Modifie, soumet ou supprime un brouillon
   const handleAction = async (action, event) => {
     if (action === "delete") {
       if (!confirm(`Supprimer le brouillon "${event.titre || 'Sans titre'}" ?`)) return;
@@ -102,6 +104,7 @@ export default function OrganizerDrafts() {
   );
 }
 
+// Cartes de chargement
 function SkeletonList() {
   return (
     <div className={styles.list}>

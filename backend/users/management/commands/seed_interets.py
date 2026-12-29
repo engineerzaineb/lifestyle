@@ -6,9 +6,11 @@ from users.interets_par_categorie import INTERETS_PAR_CATEGORIE
 from users.models import Interet
 
 
+# Commande : crée les centres d'intérêt officiels par catégorie
 class Command(BaseCommand):
     help = "Crée les centres d'intérêt officiels d'Eventu, rangés par catégorie d'événements"
 
+    # Crée chaque centre d'intérêt dans sa catégorie
     def handle(self, *args, **options):
         crees, ignores = 0, []
         for nom_categorie, interets in INTERETS_PAR_CATEGORIE.items():

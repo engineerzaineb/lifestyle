@@ -16,22 +16,26 @@ MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet',
         'août', 'septembre', 'octobre', 'novembre', 'décembre']
 
 
+# Détecte un robot de réseau social (Facebook, WhatsApp...)
 def _est_robot(request):
     agent = request.META.get('HTTP_USER_AGENT', '').lower()
     return any(robot in agent for robot in ROBOTS_PARTAGE)
 
 
+# Adresse complète de l'image de l'événement
 def _image_absolue(request, event):
     if event.image:
         return request.build_absolute_uri(event.image.url)
     return event.image_url or ""
 
 
+# Date au format français
 def _date_fr(dt):
     dt = timezone.localtime(dt)
     return f"{dt.day} {MOIS[dt.month - 1]} {dt.year} à {dt:%H:%M}"
 
 
+# Résumé de l'événement pour l'aperçu du partage (date, lieu, prix)
 def resume_partage(event):
     morceaux = []
     if event.date_evenement:
@@ -46,6 +50,7 @@ def resume_partage(event):
     return " · ".join(morceaux)
 
 
+# Page de partage : aperçu pour les réseaux sociaux, redirection pour les visiteurs
 def share_event(request, pk):
     event = get_object_or_404(Event, pk=pk, statut='publie', is_valide=True)
     front_url = f"{settings.FRONTEND_URL}/event/{event.id}"

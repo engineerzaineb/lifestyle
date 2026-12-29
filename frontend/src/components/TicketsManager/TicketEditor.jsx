@@ -2,6 +2,7 @@ import { Zap, Trash2, Tag, Users } from "lucide-react";
 import Input from "../../components/iu/Input/Input";
 import styles from "./TicketsManager.module.css";
 
+// Formulaire d'un type de billet (nom, prix, capacité, bon plan)
 export default function TicketEditor({
   ticket,
   index,

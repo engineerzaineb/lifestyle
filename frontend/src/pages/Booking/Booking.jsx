@@ -13,6 +13,7 @@ import { fetchMonPalier } from "../../services/fideliteService";
 
 import styles from "./Booking.module.css";
 
+// Page de réservation : récapitulatif et paiement
 export default function Booking() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -88,6 +89,7 @@ export default function Booking() {
   const montantRemise = (total * remisePct) / 100;
   const totalFinal = total - montantRemise;
 
+  // Crée la réservation puis ouvre le paiement Stripe
   const handleConfirm = async () => {
     if (submitting) return;
     setSubmitting(true);

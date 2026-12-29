@@ -1,3 +1,4 @@
+// Filtres de recherche par défaut
 export function getDefaultFilters() {
   return {
     q: "",
@@ -31,6 +32,7 @@ export const SORT_OPTIONS = [
   { value: "popular", label: "Plus populaire" },
 ];
 
+// Lit les filtres dans l'adresse de la page
 export function parseFiltersFromUrl(searchParams) {
   const filters = getDefaultFilters();
 
@@ -71,6 +73,7 @@ export function parseFiltersFromUrl(searchParams) {
   return filters;
 }
 
+// Écrit les filtres dans l'adresse de la page
 export function buildUrlFromFilters(filters, sort) {
   const params = new URLSearchParams();
 
@@ -99,6 +102,7 @@ export function buildUrlFromFilters(filters, sort) {
   return params;
 }
 
+// Prépare les filtres pour l'API
 export function buildApiParamsFromFilters(filters, sort) {
   const params = {};
 
@@ -127,6 +131,7 @@ export function buildApiParamsFromFilters(filters, sort) {
   return params;
 }
 
+// Vrai si un filtre est actif
 export function hasActiveFilters(filters) {
   return (
     !!filters.q ||
@@ -142,6 +147,7 @@ export function hasActiveFilters(filters) {
   );
 }
 
+// Nombre de filtres actifs
 export function countActiveFilters(filters) {
   let count = 0;
   if (filters.categorie_slugs?.length) count += filters.categorie_slugs.length;

@@ -26,15 +26,18 @@ MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet',
         'août', 'septembre', 'octobre', 'novembre', 'décembre']
 
 
+# Lien de contrôle du billet, encodé dans le code QR
 def url_controle(code):
     return f"{settings.FRONTEND_URL.rstrip('/')}/controle/{code}"
 
 
+# Date au format français (ex : 12 mars 2026 à 20:00)
 def _date_fr(dt):
     dt = timezone.localtime(dt)
     return f"{dt.day} {MOIS[dt.month - 1]} {dt.year} à {dt:%H:%M}"
 
 
+# Coupe un texte trop long sur plusieurs lignes du PDF
 def _texte_coupe(c, texte, police, taille, largeur_max, max_lignes=2):
     mots, lignes, courante = texte.split(), [], ""
     for mot in mots:
@@ -52,6 +55,7 @@ def _texte_coupe(c, texte, police, taille, largeur_max, max_lignes=2):
     return lignes
 
 
+# Dessine un billet (événement, titulaire, code QR) dans le PDF
 def _dessiner_billet(c, billet, x, y, largeur, hauteur, numero, total):
     r = billet.reservation
     event = r.event
@@ -125,6 +129,7 @@ def _dessiner_billet(c, billet, x, y, largeur, hauteur, numero, total):
                           f"Utilisé le {_date_fr(billet.utilise_le)}")
 
 
+# Génère le PDF de tous les billets d'une réservation
 def generer_pdf_billets(reservation):
     billets = list(reservation.billets.exclude(statut='annule')
                    .select_related('type_billet', 'reservation__event', 'reservation__user'))

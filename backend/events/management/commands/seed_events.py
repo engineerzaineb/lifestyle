@@ -568,9 +568,11 @@ EVENTS = [
 ]
 
 
+# Commande : remplit la base avec des événements de démonstration
 class Command(BaseCommand):
     help = "Seed la base avec 30 événements répartis dans plusieurs villes et catégories"
 
+    # Crée les catégories, l'organisateur et les événements de démonstration
     def handle(self, *args, **options):
         self.stdout.write("\n📦 Création des catégories...")
         categories_map = {}

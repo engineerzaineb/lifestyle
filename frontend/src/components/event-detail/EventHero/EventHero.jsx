@@ -4,6 +4,7 @@ import { getCategoryInfo } from "../../../services/eventDisplayService";
 import styles from "./EventHero.module.css";
 import ShareMenu from "../../ShareMenu/ShareMenu";
 
+// Image et titre de l'événement
 export default function EventHero({
   event,
   favorite = false,

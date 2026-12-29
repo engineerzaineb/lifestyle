@@ -6,6 +6,7 @@ import { updateMyInterets } from "../../services/interetService";
 import InterestsPicker from "../../components/InterestsPicker/InterestsPicker";
 import styles from "./OnboardingInterests.module.css";
 
+// Choix des centres d'intérêt après l'inscription
 export default function OnboardingInterests() {
   const navigate = useNavigate();
   const { user, updateUser } = useAuth();
@@ -17,6 +18,7 @@ export default function OnboardingInterests() {
 
   const totalSelected = selectedIds.length + customInterets.length;
 
+  // Met à jour les centres d'intérêt choisis
   const handleInterestsChange = ({ selectedIds: ids, customInterets: customs }) => {
     setSelectedIds(ids);
     setCustomInterets(customs);
@@ -27,6 +29,7 @@ const getRedirectPath = () => {
   return "/home";
 };
 
+  // Enregistre les centres d'intérêt (au moins 3)
   const handleContinue = async () => {
     if (totalSelected < 3) {
       setError("Veuillez sélectionner au moins 3 centres d'intérêt pour de meilleures recommandations.");
@@ -52,6 +55,7 @@ const getRedirectPath = () => {
     }
   };
 
+  // Passe cette étape
   const handleSkip = () => {
     navigate(getRedirectPath());
   };

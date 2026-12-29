@@ -10,11 +10,13 @@ from .models import Billet, Reservation, notifier
 ALPHABET_CODE = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 
 
+# Délai pour payer une réservation (entre 31 minutes et 24 heures)
 def delai_paiement():
     minutes = int(getattr(settings, 'PAIEMENT_DELAI_MINUTES', 35))
     return timedelta(minutes=min(max(minutes, 31), 24 * 60))
 
 
+# Génère un code de billet unique et difficile à deviner
 def generer_code_billet():
     while True:
         code = "BLT-" + "".join(secrets.choice(ALPHABET_CODE) for _ in range(10))
@@ -22,6 +24,7 @@ def generer_code_billet():
             return code
 
 
+# Crée un billet par place réservée
 def emettre_billets(reservation):
     if reservation.billets.exists():
         return list(reservation.billets.all())
@@ -34,6 +37,7 @@ def emettre_billets(reservation):
     return billets
 
 
+# Confirme une réservation et émet ses billets
 def confirmer_reservation(reservation, via_paiement=False):
     with transaction.atomic():
         r = Reservation.objects.select_for_update().get(pk=reservation.pk)
@@ -64,6 +68,7 @@ def confirmer_reservation(reservation, via_paiement=False):
     return r, True
 
 
+# Annule une réservation et ses billets
 def annuler_reservation(reservation, motif=''):
     with transaction.atomic():
         r = Reservation.objects.select_for_update().get(pk=reservation.pk)

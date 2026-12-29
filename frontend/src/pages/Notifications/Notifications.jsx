@@ -10,6 +10,7 @@ const FILTRES = [
   { value: "non_lues", label: "Non lues" },
 ];
 
+// Groupe de date d'une notification (aujourd'hui, hier...)
 function groupe(dateStr) {
   const d = new Date(dateStr);
   const debutJour = new Date();
@@ -22,11 +23,13 @@ function groupe(dateStr) {
   return "Plus ancien";
 }
 
+// Date et heure en français
 const formatDate = (str) =>
   new Date(str).toLocaleString("fr-FR", {
     day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit",
   });
 
+// Page des notifications
 export default function Notifications() {
   const navigate = useNavigate();
   const { nonLues, version, estLue, voirTout, marquerUneLue, toutLire } = useSync();
@@ -91,11 +94,13 @@ export default function Notifications() {
     setPage((p) => p + 1);
   };
 
+  // Ouvre une notification et la marque comme lue
   const handleClick = (n) => {
     marquerUneLue(n);
     if (n.lien) navigate(n.lien);
   };
 
+  // Marque toutes les notifications comme lues
   const handleToutLu = async () => {
     await toutLire(notifs[0]?.id);
     if (filtre === "non_lues") {

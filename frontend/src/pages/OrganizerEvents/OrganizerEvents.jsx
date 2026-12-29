@@ -23,6 +23,7 @@ import OrganizerEventCard from "../../components/Organizer/OrganizerEventCard/Or
 import styles from "./OrganizerEvents.module.css";
 import { useSync } from "../../context/useSync";
 
+// Page « Mes événements » de l'organisateur
 export default function OrganizerEvents() {
   const [searchParams, setSearchParams] = useSearchParams();
   const toast = useToastContext();
@@ -71,6 +72,7 @@ export default function OrganizerEvents() {
   const stats = useMemo(() => calculateGlobalStats(events), [events]);
   const counts = useMemo(() => countByStatus(events), [events]);
 
+  // Action sur un événement (modifier, dupliquer, annuler, supprimer)
   const handleAction = async (action, event) => {
     if (action === "delete") {
       if (!confirm(`Supprimer "${event.titre}" ? Cette action est irréversible.`)) return;
@@ -145,6 +147,7 @@ export default function OrganizerEvents() {
   );
 }
 
+// Message quand il n'y a aucun événement
 function EmptyState({ tab, query }) {
   const isFiltered = tab !== "all" || query;
 
@@ -171,6 +174,7 @@ function EmptyState({ tab, query }) {
   );
 }
 
+// Cartes de chargement
 function SkeletonGrid({ view }) {
   const count = 6;
 

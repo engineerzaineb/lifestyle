@@ -4,12 +4,14 @@ import { Mail, ArrowLeft, AlertCircle, CheckCircle, Loader2 } from "lucide-react
 import { requestPasswordReset } from "../../services/authService";
 import styles from "./ForgotPassword.module.css";
 
+// Page « Mot de passe oublié »
 export default function ForgotPassword() {
   const [email, setEmail] = useState("");
   const [error, setError] = useState("");
   const [sent, setSent] = useState(false);
   const [loading, setLoading] = useState(false);
 
+  // Envoie la demande de réinitialisation
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");

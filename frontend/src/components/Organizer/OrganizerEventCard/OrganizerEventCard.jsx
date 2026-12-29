@@ -14,6 +14,7 @@ import styles from "./OrganizerEventCard.module.css";
 import ShareMenu from "../../ShareMenu/ShareMenu";
 import { resumeStatut } from "../../../utils/tracabilite";
 
+// Carte d'un événement de l'organisateur (grille ou liste)
 export default function OrganizerEventCard({ event, view = "grid", onAction }) {
   if (view === "list") {
     return <ListVariant event={event} onAction={onAction} />;
@@ -21,6 +22,7 @@ export default function OrganizerEventCard({ event, view = "grid", onAction }) {
   return <GridVariant event={event} onAction={onAction} />;
 }
 
+// Affichage en grille
 function GridVariant({ event, onAction }) {
   const status = getStatusDisplay(event.statut);
   const actions = getAvailableActions(event.statut);
@@ -107,6 +109,7 @@ function GridVariant({ event, onAction }) {
   );
 }
 
+// Affichage en liste
 function ListVariant({ event, onAction }) {
   const status = getStatusDisplay(event.statut);
   const actions = getAvailableActions(event.statut);
@@ -198,6 +201,7 @@ function ListVariant({ event, onAction }) {
   );
 }
 
+// Menu des actions d'un événement
 function ActionMenu({ actions, event, onAction }) {
   const [open, setOpen] = useState(false);
   const menuRef = useRef(null);
@@ -213,6 +217,7 @@ function ActionMenu({ actions, event, onAction }) {
     return () => document.removeEventListener("mousedown", handleClick);
   }, [open]);
 
+  // Lance l'action choisie
   const handleAction = (action) => {
     setOpen(false);
     onAction(action, event);
@@ -281,6 +286,7 @@ function ActionMenu({ actions, event, onAction }) {
   );
 }
 
+// Met la première lettre en majuscule
 function capitalize(str) {
   return str ? str.charAt(0).toUpperCase() + str.slice(1) : "";
 }

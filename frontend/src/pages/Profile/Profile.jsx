@@ -20,6 +20,7 @@ import { useSync } from "../../context/useSync";
 import { useVilleDepuisPosition } from "../../hooks/useVilleDepuisPosition";
 import { useChangerVille } from "../../hooks/useChangerVille";
 
+// Page du profil
 export default function Profile() {
   const { user, updateUser } = useAuth();
   const navigate = useNavigate();
@@ -95,6 +96,7 @@ export default function Profile() {
     RoleIcon = Sparkles;
   }
 
+  // Met à jour les centres d'intérêt affichés
   const handleInteretsSaved = (updatedUser) => {
     setProfileData(updatedUser);
     updateUser(updatedUser);
@@ -135,6 +137,7 @@ export default function Profile() {
     return Object.keys(errors).length === 0;
   };
 
+  // Enregistre les informations du profil
   const handleSave = async () => {
     if (!validateForm()) return;
 
@@ -166,6 +169,7 @@ export default function Profile() {
     }
   };
 
+  // Utilise la position actuelle pour la ville
   const handleUtiliserPosition = async () => {
     try {
       const proche = await localiser();
@@ -432,6 +436,7 @@ export default function Profile() {
   );
 }
 
+// Fenêtre de changement du mot de passe
 function PasswordModal({ onClose, toast }) {
   const [oldPassword, setOldPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -454,6 +459,7 @@ function PasswordModal({ onClose, toast }) {
     return Object.keys(e).length === 0;
   };
 
+  // Enregistre le nouveau mot de passe
   const handleSubmit = async () => {
     setGlobalError("");
     if (!validate()) return;
@@ -571,6 +577,7 @@ function PasswordModal({ onClose, toast }) {
   );
 }
 
+// Section du statut d'organisateur
 function OrganisateurSection({ isOrganisateur, demande, formatDate, navigate }) {
   if (isOrganisateur) {
     return (

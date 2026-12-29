@@ -10,6 +10,7 @@ from .models import User
 from .serializers import UserSerializer
 
 
+# Jetons JWT et profil pour la connexion sociale
 def _jwt_response_for(user):
     refresh = RefreshToken.for_user(user)
     return {
@@ -19,6 +20,7 @@ def _jwt_response_for(user):
     }
 
 
+# Retrouve le compte par e-mail ou le crée
 def _get_or_create_user(email, prenom='', nom=''):
     email = (email or '').lower().strip()
     user = User.objects.filter(email=email).first()
@@ -30,6 +32,7 @@ def _get_or_create_user(email, prenom='', nom=''):
     return user
 
 
+# Vérifie le jeton Google et renvoie les informations du compte
 def _google_access_token(token, expected_client_id):
     try:
         info = requests.get(
@@ -68,11 +71,13 @@ def _google_access_token(token, expected_client_id):
     return data, None
 
 
+# API : connexion avec Google
 class GoogleLoginView(APIView):
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = 'connexion'
     permission_classes = [permissions.AllowAny]
 
+    # Vérifie le jeton Google puis connecte ou inscrit l'utilisateur
     def post(self, request):
         token = request.data.get('token')
         if not token:
@@ -133,11 +138,13 @@ class GoogleLoginView(APIView):
         return Response(_jwt_response_for(user), status=status.HTTP_200_OK)
 
 
+# API : connexion avec Facebook
 class FacebookLoginView(APIView):
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = 'connexion'
     permission_classes = [permissions.AllowAny]
 
+    # Vérifie le jeton Facebook puis connecte ou inscrit l'utilisateur
     def post(self, request):
         token = request.data.get('token')
         if not token:

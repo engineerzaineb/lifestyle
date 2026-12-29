@@ -4,6 +4,7 @@ import { Bell, Check } from "lucide-react";
 import { useSync } from "../../context/useSync";
 import styles from "./NotifBell.module.css";
 
+// Cloche des notifications
 export default function NotifBell() {
   const navigate = useNavigate();
   const { notifs, nonVues, nonLues, estLue, voirTout, marquerUneLue, toutLire } = useSync();
@@ -18,14 +19,17 @@ export default function NotifBell() {
     return () => document.removeEventListener("mousedown", onClickOutside);
   }, []);
 
+  // Ouvre une notification et la marque comme lue
   const handleClick = (notif) => {
     marquerUneLue(notif);
     setOpen(false);
     if (notif.lien) navigate(notif.lien);
   };
 
+  // Marque toutes les notifications comme lues
   const handleToutLu = () => toutLire(notifs[0]?.id);
 
+  // Ouvre ou ferme la liste des notifications
   const toggleMenu = () => {
     const willOpen = !open;
     setOpen(willOpen);

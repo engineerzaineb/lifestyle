@@ -3,11 +3,13 @@ import { useNavigate } from "react-router-dom";
 import { Search, MapPin, ArrowRight, Sparkles, Flame} from "lucide-react";
 import styles from "./HeroLanding.module.css";
 
+// Bannière de la page d'accueil avec recherche
 export default function HeroLanding() {
   const [searchQuery, setSearchQuery] = useState("");
   const [city, setCity] = useState("Tunis");
   const navigate = useNavigate();
 
+  // Lance la recherche (mots-clés et ville)
   const handleSearch = (e) => {
     e.preventDefault();
     const params = new URLSearchParams();
@@ -16,6 +18,7 @@ export default function HeroLanding() {
     navigate(`/search?${params.toString()}`);
   };
 
+  // Recherche à partir d'une tendance
   const handleTrendClick = (trend) => {
     navigate(`/search?q=${encodeURIComponent(trend)}`);
   };

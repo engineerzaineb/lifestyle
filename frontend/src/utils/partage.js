@@ -2,10 +2,12 @@ import { API_BASE_URL } from "./constants";
 
 const BACKEND_ORIGIN = new URL(API_BASE_URL, window.location.origin).origin;
 
+// Lien de partage d'un événement
 export function lienPartageEvent(eventId) {
   return `${BACKEND_ORIGIN}/share/event/${eventId}/`;
 }
 
+// Texte de partage (titre, date, lieu)
 export function textePartageEvent(event) {
   const lignes = [event.titre];
   if (event.date_evenement) {

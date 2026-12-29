@@ -1,5 +1,6 @@
 import styles from "./Badge.module.css";
 
+// Badge
 export default function Badge({
   variant = "primary",
   size = "md",

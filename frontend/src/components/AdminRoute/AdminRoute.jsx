@@ -1,6 +1,7 @@
 import { Navigate } from "react-router-dom";
 import { useAuth } from "../../context/useAuth";
 
+// Route réservée à l'administrateur
 export default function AdminRoute({ children }) {
   const { user, isAuthenticated, isLoaded } = useAuth();
 

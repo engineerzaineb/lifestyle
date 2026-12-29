@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 
+// Attend la fin de la saisie avant d'utiliser la valeur
 export function useDebounce(value, delay = 300) {
   const [debouncedValue, setDebouncedValue] = useState(value);
 

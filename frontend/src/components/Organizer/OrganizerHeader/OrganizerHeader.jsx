@@ -3,6 +3,7 @@ import { Plus } from "lucide-react";
 import { formatCompactNumber } from "../../../utils/formatters";
 import styles from "./OrganizerHeader.module.css";
 
+// En-tête de l'espace organisateur avec ses chiffres
 export default function OrganizerHeader({ stats }) {
   return (
     <header className={styles.header}>
@@ -53,6 +54,7 @@ export default function OrganizerHeader({ stats }) {
   );
 }
 
+// Carte d'un chiffre
 function StatCard({ label, value, suffix }) {
   return (
     <div className={styles.statCard}>

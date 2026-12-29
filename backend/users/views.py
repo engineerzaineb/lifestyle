@@ -24,6 +24,7 @@ from .serializers import (
 )
 from .emails import send_password_reset_email, send_password_changed_email
 
+# API d'inscription (nombre d'essais limité)
 class RegisterView(generics.CreateAPIView):
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = 'inscription'
@@ -31,6 +32,7 @@ class RegisterView(generics.CreateAPIView):
     serializer_class = RegisterSerializer
     permission_classes = [permissions.AllowAny]
 
+    # Crée le compte et renvoie les jetons de connexion
     def create(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -40,9 +42,11 @@ class RegisterView(generics.CreateAPIView):
         return Response(response_data, status=status.HTTP_201_CREATED)
 
 
+# Connexion par e-mail et mot de passe
 class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
     username_field = User.USERNAME_FIELD
 
+    # Vérifie les identifiants et ajoute le profil à la réponse
     def validate(self, attrs):
         if 'email' in attrs:
             attrs['email'] = attrs['email'].lower()
@@ -52,15 +56,18 @@ class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
         return data
 
 
+# API de connexion (nombre d'essais limité)
 class CustomTokenObtainPairView(TokenObtainPairView):
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = 'connexion'
     serializer_class = CustomTokenObtainPairSerializer
 
 
+# API de déconnexion
 class LogoutView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
+    # Invalide le jeton de rafraîchissement
     def post(self, request):
         try:
             refresh_token = request.data["refresh"]
@@ -82,26 +89,32 @@ class LogoutView(APIView):
             )
 
 
+# API du profil de l'utilisateur connecté
 class MeView(generics.RetrieveUpdateAPIView):
     permission_classes = [permissions.IsAuthenticated]
     http_method_names = ['get', 'patch', 'head', 'options']
 
+    # Renvoie l'utilisateur connecté
     def get_object(self):
         return self.request.user
 
+    # Format des données : modification ou lecture
     def get_serializer_class(self):
         if self.request.method in ('PATCH', 'PUT'):
             return UserUpdateSerializer
         return UserSerializer
 
+    # Modifie le profil et renvoie le profil complet
     def update(self, request, *args, **kwargs):
         response = super().update(request, *args, **kwargs)
         return Response(UserSerializer(request.user).data)
 
 
+# API : mettre à jour la position
 class UpdateLocationView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
+    # Enregistre la nouvelle position de l'utilisateur
     def patch(self, request):
         serializer = UpdateLocationSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -117,12 +130,15 @@ class UpdateLocationView(APIView):
         return Response(UserSerializer(user).data, status=status.HTTP_200_OK)
 
 
+# API : historique des positions
 class MyLocationsView(generics.ListAPIView):
     serializer_class = UserLocationSerializer
     permission_classes = [permissions.IsAuthenticated]
 
+    # Les 50 dernières positions de l'utilisateur
     def get_queryset(self):
         return UserLocation.objects.filter(user=self.request.user)[:50]
+# API : liste des centres d'intérêt officiels
 class InteretListView(generics.ListAPIView):
     queryset = (Interet.objects.filter(is_official=True, categorie__is_validee=True)
                 .select_related('categorie').order_by('categorie__nom', 'nom'))
@@ -131,9 +147,11 @@ class InteretListView(generics.ListAPIView):
     pagination_class = None
 
 
+# API : modifier ses centres d'intérêt
 class UpdateUserInteretsView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
+    # Enregistre les centres d'intérêt choisis et personnels
     def patch(self, request):
         serializer = UpdateInteretsSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -158,11 +176,13 @@ class UpdateUserInteretsView(APIView):
             user.interets.add(interet)
 
         return Response(UserSerializer(user).data, status=status.HTTP_200_OK)
+# API : changer de mot de passe
 class ChangePasswordView(APIView):
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = 'mot_de_passe'
     permission_classes = [permissions.IsAuthenticated]
 
+    # Vérifie l'ancien mot de passe et enregistre le nouveau
     def post(self, request):
         serializer = ChangePasswordSerializer(
             data=request.data, context={'request': request}
@@ -170,11 +190,13 @@ class ChangePasswordView(APIView):
         serializer.is_valid(raise_exception=True)
         serializer.save()
         return Response({'detail': 'Mot de passe modifié avec succès.'})
+# API : demander la réinitialisation du mot de passe
 class PasswordResetRequestView(APIView):
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = 'mot_de_passe'
     permission_classes = [permissions.AllowAny]
 
+    # Envoie l'e-mail de réinitialisation si le compte existe
     def post(self, request):
         serializer = PasswordResetRequestSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -192,11 +214,13 @@ class PasswordResetRequestView(APIView):
         })
 
 
+# API : choisir un nouveau mot de passe
 class PasswordResetConfirmView(APIView):
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = 'mot_de_passe'
     permission_classes = [permissions.AllowAny]
 
+    # Enregistre le nouveau mot de passe et envoie un e-mail de confirmation
     def post(self, request):
         serializer = PasswordResetConfirmSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)

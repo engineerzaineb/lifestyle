@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import styles from "./Header.module.css";
 
+// En-tête de section animé
 export default function Header({
   eyebrow,
   title,
@@ -64,6 +65,7 @@ export default function Header({
   );
 }
 
+// Contenu de l'en-tête (titre, sous-titre)
 function HeaderContent({ eyebrow, title, subtitle, showStar }) {
   return (
     <>

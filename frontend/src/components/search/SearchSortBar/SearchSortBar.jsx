@@ -3,6 +3,7 @@ import { SORT_OPTIONS } from "../../../services/searchService";
 import { CATEGORIES } from "../../../utils/constants";
 import styles from "./SearchSortBar.module.css";
 
+// Barre de tri et filtres actifs
 export default function SearchSortBar({
   count,
   filters,
@@ -57,6 +58,7 @@ export default function SearchSortBar({
   );
 }
 
+// Liste des filtres actifs
 function buildActiveChips(filters) {
   const chips = [];
 

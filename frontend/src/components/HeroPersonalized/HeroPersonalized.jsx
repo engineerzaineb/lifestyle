@@ -4,10 +4,12 @@ import { Search, ArrowRight, Calendar, Heart, Compass, Ticket } from "lucide-rea
 import { getInitials } from "../../utils/formatters";
 import styles from "./HeroPersonalized.module.css";
 
+// Bannière personnalisée de l'utilisateur connecté
 export default function HeroPersonalized({ user, subtitle, children }) {
   const [searchQuery, setSearchQuery] = useState("");
   const navigate = useNavigate();
 
+  // Lance la recherche
   const handleSearch = (e) => {
     e.preventDefault();
     const q = searchQuery.trim();

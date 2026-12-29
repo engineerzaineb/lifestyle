@@ -31,6 +31,7 @@ export const COORDONNEES_VILLES = {
 
 export const DISTANCE_MAX_KM = 200;
 
+// Distance en km entre deux positions
 export function distanceKm(lat1, lon1, lat2, lon2) {
   const rad = (d) => (d * Math.PI) / 180;
   const dLat = rad(lat2 - lat1);
@@ -40,6 +41,7 @@ export function distanceKm(lat1, lon1, lat2, lon2) {
   return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
+// Ville tunisienne la plus proche de la position
 export function villeLaPlusProche(latitude, longitude) {
   let meilleure = null;
   for (const ville of VILLES_TUNISIE) {

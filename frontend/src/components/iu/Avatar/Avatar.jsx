@@ -1,6 +1,7 @@
 import { getInitials } from "../../../utils/formatters";
 import styles from "./Avatar.module.css";
 
+// Avatar avec photo ou initiales
 export default function Avatar({
   prenom = "",
   nom = "",

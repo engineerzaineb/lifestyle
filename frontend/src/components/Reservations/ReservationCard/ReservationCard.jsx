@@ -10,6 +10,7 @@ import {
 import { formatDate, formatPrice, timeAgo } from "../../../utils/formatters";
 import styles from "./ReservationCard.module.css";
 
+// Carte d'une réservation (billets, paiement, annulation)
 export default function ReservationCard({ reservation, onAction }) {
   const status = getReservationStatus(reservation);
   const statusDisplay = getReservationStatusDisplay(status);
@@ -135,6 +136,7 @@ export default function ReservationCard({ reservation, onAction }) {
   );
 }
 
+// Met la première lettre en majuscule
 function capitalize(str) {
   return str ? str.charAt(0).toUpperCase() + str.slice(1) : "";
 }

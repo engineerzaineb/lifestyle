@@ -36,11 +36,14 @@ _ACCENTS = str.maketrans(
 )
 
 
+# Enlève les accents d'un texte (pour la recherche)
 def strip_accents(text):
     return text.translate(_ACCENTS) if text else text
 
 
+# Permission : lecture pour tous, modification par l'organisateur ou l'admin
 class IsOrganisateurOrReadOnly(permissions.BasePermission):
+    # Vérifie le droit de créer ou de modifier un événement
     def has_permission(self, request, view):
         if request.method in permissions.SAFE_METHODS:
             return True
@@ -60,6 +63,7 @@ class IsOrganisateurOrReadOnly(permissions.BasePermission):
 
         return False
 
+    # Vérifie que l'événement appartient à l'organisateur
     def has_object_permission(self, request, view, obj):
         if request.method in permissions.SAFE_METHODS:
             return True
@@ -72,7 +76,9 @@ class IsOrganisateurOrReadOnly(permissions.BasePermission):
         return True
 
 
+# Permission : réservée aux administrateurs
 class IsAdminRole(permissions.BasePermission):
+    # Vérifie que l'utilisateur est un administrateur
     def has_permission(self, request, view):
         return (
             request.user
@@ -81,6 +87,7 @@ class IsAdminRole(permissions.BasePermission):
         )
 
 
+# Enregistre la soumission et prévient les administrateurs
 def _marquer_soumis(event, acteur):
     event.date_soumission = timezone.now()
     event.save(update_fields=['date_soumission'])
@@ -91,6 +98,7 @@ def _marquer_soumis(event, acteur):
     )
 
 
+# Filtre les événements par période (aujourd'hui, week-end, semaine, mois)
 def apply_date_filter(qs, period):
     now = timezone.now()
 
@@ -121,6 +129,7 @@ def apply_date_filter(qs, period):
     return qs
 
 
+# Repère les mois écrits dans la recherche (ex : « concert mars »)
 def detect_months_in_query(query):
     if not query:
         return []
@@ -142,6 +151,7 @@ def detect_months_in_query(query):
     return sorted(matching_months)
 
 
+# Retire les mois du texte recherché
 def remove_months_from_query(query):
     if not query:
         return query
@@ -161,10 +171,12 @@ def remove_months_from_query(query):
     return ' '.join(filtered).strip()
 
 
+# Expression qui cherche les centres d'intérêt dans le texte
 def build_interets_pattern(noms):
     return r'(' + '|'.join(re.escape(n) for n in noms) + r')'
 
 
+# Notifie chaque participant de l'événement une seule fois
 def _notifier_participants(event, message, lien=""):
     reservations = (
         Reservation.objects.filter(event=event, statut='confirmee')
@@ -178,23 +190,27 @@ def _notifier_participants(event, message, lien=""):
         notifier(resa.user, message, lien=lien)
 
 
+# API des événements : liste, détail, création, modification et actions
 class EventViewSet(viewsets.ModelViewSet):
     queryset = Event.objects.all()
     permission_classes = [IsOrganisateurOrReadOnly]
     filter_backends = [DjangoFilterBackend]
     filterset_fields = ['statut']
 
+    # Choisit le format des données selon l'action (liste ou détail)
     def get_serializer_class(self):
         if self.action == 'list':
             return EventListSerializer
         return EventDetailSerializer
 
+    # Liste des événements avec recherche plein texte, filtres et tri
     def get_queryset(self):
         qs = Event.objects.select_related('categorie', 'organisateur') \
                           .prefetch_related('tags', 'types_billets')
         user = self.request.user
         params = self.request.query_params
 
+        # Étape 1 : recherche plein texte en français (PostgreSQL), avec les mois écrits dans la recherche
         q = (params.get('q') or '').strip()
         self._search_active = False
 
@@ -225,6 +241,7 @@ class EventViewSet(viewsets.ModelViewSet):
 
                 self._search_active = True
 
+                # Enregistre la recherche pour les recommandations
                 if user.is_authenticated:
                     SearchHistory.objects.create(user=user, terme=q_texte[:255])
 
@@ -232,6 +249,7 @@ class EventViewSet(viewsets.ModelViewSet):
                 qs = qs.filter(date_evenement__month__in=mois_list)
 
 
+        # Étape 2 : filtres (catégorie, ville, bon plan, public, tag, prix, date)
         categorie = params.get('categorie')
         if categorie:
             categorie_slugs = [c.strip() for c in categorie.split(',') if c.strip()]
@@ -297,6 +315,7 @@ class EventViewSet(viewsets.ModelViewSet):
             except (ValueError, TypeError):
                 pass
 
+        # Étape 3 : événements visibles selon le rôle de l'utilisateur
         if not user.is_authenticated:
             qs = qs.filter(statut='publie', is_valide=True)
         elif user.role == 'admin':
@@ -318,6 +337,7 @@ class EventViewSet(viewsets.ModelViewSet):
             else:
                 qs = qs.filter(statut='publie', is_valide=True)
 
+        # Étape 4 : seulement les événements à venir
         include_past = params.get('include_past') == 'true'
         is_mes_events = params.get('mes_events') == 'true'
         is_mes_brouillons = params.get('mes_brouillons') == 'true'
@@ -327,6 +347,7 @@ class EventViewSet(viewsets.ModelViewSet):
             now = timezone.now()
             qs = qs.filter(date_evenement__gte=now)
 
+        # Étape 5 : tri (date, prix, popularité, pertinence, ou ville de l'utilisateur en premier)
         sort = params.get('sort')
 
         if sort == 'date_asc':
@@ -373,6 +394,7 @@ class EventViewSet(viewsets.ModelViewSet):
 
         return qs
 
+    # Crée un événement : brouillon, ou soumis à validation si les limites du pack le permettent
     def perform_create(self, serializer):
         user = self.request.user
         is_organisateur = user.is_organisateur or user.role == 'admin'
@@ -395,6 +417,7 @@ class EventViewSet(viewsets.ModelViewSet):
         if event.statut == 'en_attente':
             _marquer_soumis(event, user)
 
+    # Supprime un événement, sauf s'il a des réservations
     def destroy(self, request, *args, **kwargs):
         event = self.get_object()
         if event.reservations.exists():
@@ -407,6 +430,7 @@ class EventViewSet(viewsets.ModelViewSet):
                             status=status.HTTP_400_BAD_REQUEST)
         return Response(status=status.HTTP_204_NO_CONTENT)
 
+    # Message expliquant pourquoi l'événement ne peut pas être supprimé
     def _message_suppression_refusee(self, event):
         message = ("Cet événement a des réservations : il ne peut pas être supprimé, "
                    "pour garder les billets et les paiements des participants.")
@@ -414,6 +438,7 @@ class EventViewSet(viewsets.ModelViewSet):
             message += " Vous pouvez l'annuler : les participants seront remboursés."
         return message
 
+    # Supprime l'événement, l'écrit dans le journal et prévient l'organisateur
     @transaction.atomic
     def perform_destroy(self, instance):
         acteur = self.request.user
@@ -427,6 +452,7 @@ class EventViewSet(viewsets.ModelViewSet):
                      f"Votre événement « {titre} » a été supprimé par l'administration.",
                      lien="/organizer")
 
+    # Modifie un événement et prévient les participants si la date ou le lieu change
     def perform_update(self, serializer):
         event = serializer.instance
         ancien = {
@@ -481,6 +507,7 @@ class EventViewSet(viewsets.ModelViewSet):
                 lien=f"/event/{event.id}",
             )
 
+    # Recommandations selon les centres d'intérêt de l'utilisateur
     @action(
         detail=False,
         methods=['get'],
@@ -521,6 +548,7 @@ class EventViewSet(viewsets.ModelViewSet):
         serializer = EventListSerializer(results, many=True, context={'request': request})
         return Response({'results': serializer.data, 'count': len(results)})
 
+    # Suggestions de la barre de recherche (événements et catégories)
     @action(
         detail=False,
         methods=['get'],
@@ -544,6 +572,7 @@ class EventViewSet(viewsets.ModelViewSet):
 
         return Response({'events': list(events), 'categories': list(cats)})
 
+    # Recommandations personnalisées : score par catégorie selon réservations, favoris, vues et recherches
     @action(
         detail=False,
         methods=['get'],
@@ -554,33 +583,39 @@ class EventViewSet(viewsets.ModelViewSet):
         user = request.user
         now = timezone.now()
 
+        # Étape 1 : score d'affinité de chaque catégorie
         scores = {}
 
         def add(cat_id, points):
             if cat_id:
                 scores[cat_id] = scores.get(cat_id, 0) + points
 
+        # Réservation confirmée : 3 points
         for cat_id in Reservation.objects.filter(
             user=user, statut='confirmee'
         ).values_list('event__categorie_id', flat=True):
             add(cat_id, 3)
 
+        # Favori : 2 points
         for cat_id in Favori.objects.filter(
             user=user
         ).values_list('event__categorie_id', flat=True):
             add(cat_id, 2)
 
+        # Vue : 1 point
         for cat_id in EventView.objects.filter(
             user=user
         ).values_list('event__categorie_id', flat=True):
             add(cat_id, 1)
 
+        # Recherche qui correspond à une catégorie : 2 points
         termes = SearchHistory.objects.filter(user=user).values_list('terme', flat=True)
         for terme in termes:
             cat = Categorie.objects.filter(nom__unaccent__iexact=terme.strip()).first()
             if cat:
                 add(cat.id, 2)
 
+        # Étape 2 : sans activité, on utilise les centres d'intérêt
         if not scores:
             user_cat_ids = list(user.interets.exclude(categorie__isnull=True).values_list('categorie_id', flat=True).distinct())
         else:
@@ -588,6 +623,7 @@ class EventViewSet(viewsets.ModelViewSet):
                 scores.items(), key=lambda kv: kv[1], reverse=True
             )]
 
+        # Étape 3 : événements publiés et à venir
         base_qs = Event.objects.filter(
             statut='publie',
             is_valide=True,
@@ -595,11 +631,13 @@ class EventViewSet(viewsets.ModelViewSet):
         ).select_related('categorie', 'organisateur') \
          .prefetch_related('tags', 'types_billets')
 
+        # On retire les événements déjà vus ou réservés
         seen_ids = set(EventView.objects.filter(user=user).values_list('event_id', flat=True))
         seen_ids |= set(Reservation.objects.filter(user=user).values_list('event_id', flat=True))
         if seen_ids:
             base_qs = base_qs.exclude(id__in=seen_ids)
 
+        # Étape 4 : classement par affinité, puis par date
         if user_cat_ids:
             ordering = Case(
                 *[When(categorie_id=cid, then=Value(i)) for i, cid in enumerate(user_cat_ids)],
@@ -612,6 +650,7 @@ class EventViewSet(viewsets.ModelViewSet):
         else:
             recommended = base_qs.order_by('date_evenement')
 
+        # Étape 5 : les événements de la ville de l'utilisateur en premier
         if user.ville:
             same_city = list(recommended.filter(ville__iexact=user.ville)[:10])
             other_city = list(recommended.exclude(ville__iexact=user.ville)[:10])
@@ -622,6 +661,7 @@ class EventViewSet(viewsets.ModelViewSet):
         serializer = EventListSerializer(results, many=True, context={'request': request})
         return Response({'results': serializer.data, 'count': len(results)})
 
+    # Enregistre une vue de l'événement (une seule par heure et par personne)
     @action(
         detail=True,
         methods=['post'],
@@ -652,6 +692,7 @@ class EventViewSet(viewsets.ModelViewSet):
 
         return Response({'vues': event.vues_count})
 
+    # Découvertes : événements de catégories hors des centres d'intérêt
     @action(
         detail=False,
         methods=['get'],
@@ -686,6 +727,7 @@ class EventViewSet(viewsets.ModelViewSet):
         serializer = EventListSerializer(results, many=True, context={'request': request})
         return Response({'results': serializer.data, 'count': len(results)})
 
+    # Événements les plus populaires
     @action(
         detail=False,
         methods=['get'],
@@ -724,6 +766,7 @@ class EventViewSet(viewsets.ModelViewSet):
         serializer = EventListSerializer(results, many=True, context={'request': request})
         return Response({'results': serializer.data, 'count': len(results)})
 
+    # Événements des 7 prochains jours
     @action(
         detail=False,
         methods=['get'],
@@ -754,6 +797,7 @@ class EventViewSet(viewsets.ModelViewSet):
         serializer = EventListSerializer(results, many=True, context={'request': request})
         return Response({'results': serializer.data, 'count': len(results)})
 
+    # Événements similaires (même catégorie)
     @action(
         detail=True,
         methods=['get'],
@@ -784,6 +828,7 @@ class EventViewSet(viewsets.ModelViewSet):
         serializer = EventListSerializer(results, many=True, context={'request': request})
         return Response({'results': serializer.data, 'count': len(results)})
 
+    # Statistiques de l'organisateur (vues, réservations, revenus)
     @action(
         detail=False,
         methods=['get'],
@@ -881,6 +926,7 @@ class EventViewSet(viewsets.ModelViewSet):
             },
         })
 
+    # Tableau de bord détaillé de l'organisateur (évolution et performance par événement)
     @action(
         detail=False,
         methods=['get'],
@@ -1002,6 +1048,7 @@ class EventViewSet(viewsets.ModelViewSet):
             'reservations_recentes': reservations_recentes,
         })
 
+    # Profil du public de l'organisateur (villes, âges, genre)
     @action(
         detail=False,
         methods=['get'],
@@ -1079,6 +1126,7 @@ class EventViewSet(viewsets.ModelViewSet):
             'visiteurs': profil(visiteurs),
         })
 
+    # Ajoute ou supprime l'image d'un événement
     @action(detail=True, methods=['post', 'delete'], url_path='image',
             parser_classes=[MultiPartParser, FormParser])
     def image(self, request, pk=None):
@@ -1095,6 +1143,7 @@ class EventViewSet(viewsets.ModelViewSet):
         event.image.save(fichier.name, fichier, save=True)
         return Response(EventDetailSerializer(event, context={'request': request}).data)
 
+    # Duplique un événement en brouillon, avec ses billets et ses tags
     @action(
         detail=True,
         methods=['post'],
@@ -1139,6 +1188,7 @@ class EventViewSet(viewsets.ModelViewSet):
         serializer = EventDetailSerializer(original, context={'request': request})
         return Response(serializer.data, status=status.HTTP_201_CREATED)
 
+    # Annule un événement : participants notifiés et remboursés
     @action(
         detail=True,
         methods=['post'],
@@ -1155,6 +1205,7 @@ class EventViewSet(viewsets.ModelViewSet):
 
         motif = (request.data.get('reason') or request.data.get('motif') or '').strip()
 
+        # Passe l'événement en annulé et l'écrit dans le journal
         event.statut = 'annule'
         event.date_annulation = timezone.now()
         event.motif_annulation = motif
@@ -1164,15 +1215,18 @@ class EventViewSet(viewsets.ModelViewSet):
         journaliser('evenement', 'annule', event, acteur=request.user,
                     concerne=event.organisateur, motif=motif)
 
+        # Prévient les participants
         msg = f"L'événement « {event.titre} » a été annulé."
         if motif:
             msg += f" Motif : {motif}"
         msg += " Votre réservation est annulée et, si vous aviez payé, vous êtes remboursé."
         _notifier_participants(event, msg, lien=f"/event/{event.id}")
 
+        # Annule et rembourse les réservations
         from paiements.services import annuler_reservations_evenement
         annuler_reservations_evenement(event, motif=motif, acteur=request.user)
 
+        # Prévient les administrateurs
         notifier_admins(
             f"L'événement « {event.titre} » (organisateur : {event.organisateur.prenom} "
             f"{event.organisateur.nom}) a été annulé.",
@@ -1182,6 +1236,7 @@ class EventViewSet(viewsets.ModelViewSet):
         serializer = EventDetailSerializer(event, context={'request': request})
         return Response(serializer.data)
 
+    # Soumet un brouillon à la validation de l'administrateur
     @action(
         detail=True,
         methods=['post'],
@@ -1241,6 +1296,7 @@ class EventViewSet(viewsets.ModelViewSet):
         serializer = EventDetailSerializer(event, context={'request': request})
         return Response(serializer.data)
 
+    # L'administrateur valide et publie l'événement
     @action(
         detail=True,
         methods=['post'],
@@ -1266,6 +1322,7 @@ class EventViewSet(viewsets.ModelViewSet):
         )
         return Response({'status': 'validé'})
 
+    # L'administrateur refuse l'événement avec un motif
     @action(
         detail=True,
         methods=['post'],
@@ -1288,9 +1345,11 @@ class EventViewSet(viewsets.ModelViewSet):
         return Response({'status': 'refusé', 'motif': event.motif_refus})
 
 
+# API des catégories : liste, proposition, validation et refus
 class CategorieViewSet(viewsets.ModelViewSet):
     serializer_class = CategorieSerializer
 
+    # Droits : lecture pour tous, proposition si connecté, gestion par l'admin
     def get_permissions(self):
         if self.action in ('list', 'retrieve'):
             return [permissions.AllowAny()]
@@ -1298,6 +1357,7 @@ class CategorieViewSet(viewsets.ModelViewSet):
             return [permissions.IsAuthenticated()]
         return [IsAdminRole()]
 
+    # Liste des catégories (l'admin peut filtrer par statut)
     def get_queryset(self):
         user = self.request.user
         qs = Categorie.objects.all().order_by('nom')
@@ -1312,6 +1372,7 @@ class CategorieViewSet(viewsets.ModelViewSet):
             return qs
         return qs.filter(is_validee=True)
 
+    # Crée une catégorie : validée si admin, proposée sinon
     def perform_create(self, serializer):
         user = self.request.user
         est_admin = user.is_authenticated and user.role == 'admin'
@@ -1329,6 +1390,7 @@ class CategorieViewSet(viewsets.ModelViewSet):
                 lien="/admin/categories",
             )
 
+    # Modifie une catégorie et l'écrit dans le journal
     def perform_update(self, serializer):
         avant = {k: getattr(serializer.instance, k) for k in ('nom', 'icone', 'couleur')}
         cat = serializer.save()
@@ -1337,6 +1399,7 @@ class CategorieViewSet(viewsets.ModelViewSet):
             journaliser('categorie', 'modifie', cat, acteur=self.request.user,
                         details={'changements': changes})
 
+    # Supprime une catégorie si aucun événement ne l'utilise
     def destroy(self, request, *args, **kwargs):
         categorie = self.get_object()
         if categorie.evenements.exists():
@@ -1351,12 +1414,14 @@ class CategorieViewSet(viewsets.ModelViewSet):
         
         
 
+    # Catégories proposées en attente de validation
     @action(detail=False, methods=['get'], url_path='en-attente')
     def en_attente(self, request):
         cats = Categorie.objects.filter(is_validee=False, date_refus__isnull=True).order_by('-created_at')
         serializer = self.get_serializer(cats, many=True)
         return Response(serializer.data)
 
+    # L'administrateur valide une catégorie proposée
     @action(detail=True, methods=['post'], url_path='valider')
     def valider(self, request, pk=None):
         cat = self.get_object()
@@ -1372,6 +1437,7 @@ class CategorieViewSet(viewsets.ModelViewSet):
                      lien="/organizer/create")
         return Response(self.get_serializer(cat).data)
 
+    # L'administrateur refuse une catégorie proposée
     @action(detail=True, methods=['post'], url_path='refuser')
     def refuser(self, request, pk=None):
         cat = self.get_object()
@@ -1396,16 +1462,19 @@ class CategorieViewSet(viewsets.ModelViewSet):
         return Response({'detail': 'Proposition supprimée.', 'deleted': True})
 
 
+# API des tags (lecture seule)
 class TagViewSet(viewsets.ReadOnlyModelViewSet):
     queryset = Tag.objects.all()
     serializer_class = TagSerializer
     permission_classes = [permissions.AllowAny]
 
 
+# API des réservations de l'utilisateur connecté
 class ReservationViewSet(viewsets.ModelViewSet):
     permission_classes = [permissions.IsAuthenticated]
     http_method_names = ['get', 'post', 'head', 'options']
 
+    # Réservations de l'utilisateur (expire d'abord les paiements dépassés)
     def get_queryset(self):
         from paiements.services import expirer_paiements
         expirer_paiements()
@@ -1413,16 +1482,19 @@ class ReservationViewSet(viewsets.ModelViewSet):
             .select_related('event', 'event__categorie', 'event__organisateur') \
             .prefetch_related('items', 'items__type_billet', 'billets', 'paiements')
 
+    # Choisit le format des données (création ou lecture)
     def get_serializer_class(self):
         if self.action == 'create':
             return ReservationCreateSerializer
         return ReservationReadSerializer
 
+    # Crée une réservation puis lance le paiement Stripe si elle est payante
     def create(self, request, *args, **kwargs):
         from paiements import stripe_service
         from paiements.services import demarrer_paiement_reservation
         from .reservations import annuler_reservation
 
+        # Vérifie la demande (événement, billets, places)
         serializer = ReservationCreateSerializer(data=request.data, context={'request': request})
         serializer.is_valid(raise_exception=True)
         if serializer.validated_data['_total_prix'] > 0 and not stripe_service.est_configure():
@@ -1430,8 +1502,10 @@ class ReservationViewSet(viewsets.ModelViewSet):
                 {'detail': "Le paiement en ligne n'est pas encore configuré (clé Stripe manquante)."},
                 status=status.HTTP_503_SERVICE_UNAVAILABLE,
             )
+        # Crée la réservation en attente de paiement
         reservation = serializer.save()
         data = ReservationReadSerializer(reservation, context={'request': request}).data
+        # Réservation payante : crée la session Stripe et renvoie son lien
         if reservation.statut == 'en_attente_paiement':
             try:
                 paiement = demarrer_paiement_reservation(reservation)
@@ -1442,12 +1516,14 @@ class ReservationViewSet(viewsets.ModelViewSet):
             data['checkout_url'] = paiement.checkout_url
         return Response(data, status=status.HTTP_201_CREATED)
 
+    # Liste « Mes réservations »
     @action(detail=False, methods=['get'], url_path='mes-reservations')
     def mes_reservations(self, request):
         qs = self.get_queryset()
         serializer = ReservationReadSerializer(qs, many=True, context={'request': request})
         return Response(serializer.data)
 
+    # Annule une réservation (remboursement si elle est payée)
     @action(detail=True, methods=['post'])
     def cancel(self, request, pk=None):
         reservation = self.get_object()
@@ -1482,6 +1558,7 @@ class ReservationViewSet(viewsets.ModelViewSet):
         data['issue_annulation'] = issue
         return Response(data)
 
+    # Télécharge les billets PDF d'une réservation confirmée
     @action(detail=True, methods=['get'], url_path='tickets-pdf')
     def tickets_pdf(self, request, pk=None):
         from django.http import HttpResponse
@@ -1499,9 +1576,11 @@ class ReservationViewSet(viewsets.ModelViewSet):
         return reponse
 
 
+# API des favoris de l'utilisateur
 class FavoriViewSet(viewsets.ViewSet):
     permission_classes = [permissions.IsAuthenticated]
 
+    # Liste des événements favoris
     def list(self, request):
         favoris = Favori.objects.filter(user=request.user) \
             .select_related('event', 'event__categorie', 'event__organisateur') \
@@ -1513,6 +1592,7 @@ class FavoriViewSet(viewsets.ViewSet):
         serializer = EventListSerializer(events, many=True, context={'request': request})
         return Response({'results': serializer.data, 'count': len(events)})
 
+    # Ajoute un événement aux favoris
     def create(self, request):
         event_id = request.data.get('event_id')
         if not event_id:
@@ -1530,6 +1610,7 @@ class FavoriViewSet(viewsets.ViewSet):
             status=status.HTTP_201_CREATED if created else status.HTTP_200_OK,
         )
 
+    # Retire un événement des favoris
     def destroy(self, request, pk=None):
         deleted, _ = Favori.objects.filter(user=request.user, event_id=pk).delete()
         return Response(
@@ -1539,18 +1620,22 @@ class FavoriViewSet(viewsets.ViewSet):
     
 from .fidelite import get_palier_info
 
+# API de la fidélité (palier et remise)
 class FideliteView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
+    # Renvoie le palier de fidélité de l'utilisateur
     def get(self, request):
         return Response(get_palier_info(request.user))      
 from .models import Notification
 from .serializers import NotificationSerializer
 
+# API des notifications de l'utilisateur
 class NotificationViewSet(viewsets.ViewSet):
     permission_classes = [permissions.IsAuthenticated]
     TAILLE_PAGE = 20
 
+    # Liste paginée des notifications (filtre « non lues »)
     def list(self, request):
         tout = Notification.objects.filter(user=request.user)
         qs = tout.filter(lue=False) if request.query_params.get('filtre') == 'non_lues' else tout
@@ -1571,11 +1656,13 @@ class NotificationViewSet(viewsets.ViewSet):
             'non_vues': tout.filter(vue=False).count(),
         })
 
+    # Marque toutes les notifications comme vues
     @action(detail=False, methods=['post'], url_path='vues')
     def marquer_vues(self, request):
         Notification.objects.filter(user=request.user, vue=False).update(vue=True)
         return Response({'non_vues': 0})
 
+    # Marque une notification comme lue
     @action(detail=True, methods=['post'], url_path='lue')
     def marquer_lue(self, request, pk=None):
         n = Notification.objects.filter(user=request.user, pk=pk).first()
@@ -1588,6 +1675,7 @@ class NotificationViewSet(viewsets.ViewSet):
             n.save(update_fields=['lue', 'vue', 'lue_at'])
         return Response(NotificationSerializer(n).data)
 
+    # Marque toutes les notifications comme lues
     @action(detail=False, methods=['post'], url_path='tout-lu')
     def tout_lu(self, request):
         Notification.objects.filter(user=request.user, lue=False).update(

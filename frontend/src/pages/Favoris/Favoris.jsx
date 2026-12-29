@@ -5,6 +5,7 @@ import { useToastContext } from "../../components/iu/Toast/ToastProvider";
 import EventsGrid from "../../components/EventsGrid/EventsGrid";
 import styles from "./Favoris.module.css";
 
+// Page des événements favoris
 export default function Favoris() {
   const toast = useToastContext();
   const [events, setEvents] = useState([]);

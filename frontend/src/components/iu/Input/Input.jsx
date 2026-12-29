@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import styles from "./Input.module.css";
 
+// Champ de saisie (avec affichage du mot de passe)
 export default function Input({
   label,
   type = "text",
@@ -22,6 +23,7 @@ export default function Input({
   const isPassword = type === "password";
   const inputType = isPassword && showPassword ? "text" : type;
 
+  // Transmet la valeur saisie
   const handleChange = (e) => {
     if (onChange) onChange(e.target.value);
   };

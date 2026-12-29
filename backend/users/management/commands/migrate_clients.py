@@ -4,9 +4,11 @@ from users.models import User, DemandeOrganisateur
 from events.models import Categorie
 
 
+# Commande : transforme les anciens clients en organisateurs
 class Command(BaseCommand):
     help = "Migre les anciens 'client' vers 'organisateur' avec une demande validée"
 
+    # Crée une demande validée pour chaque ancien client qui a des événements
     def handle(self, *args, **options):
         from events.models import Event
         

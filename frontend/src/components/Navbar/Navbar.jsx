@@ -9,6 +9,7 @@ import styles from "./Navbar.module.css";
 import NotifBell from "../NotifBell/NotifBell";
 import NavSearch from "../NavSearch/NavSearch";
 
+// Barre de navigation (liens, notifications, menu du compte)
 export default function Navbar({ user = null, onLogout }) {
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -69,6 +70,7 @@ export default function Navbar({ user = null, onLogout }) {
   );
 }
 
+// Lien de la barre de navigation
 function NavbarLink({ to, icon: Icon, label }) {
   return (
     <NavLink
@@ -84,6 +86,7 @@ function NavbarLink({ to, icon: Icon, label }) {
   );
 }
 
+// Boutons Connexion et Inscription du visiteur
 function GuestActions() {
   return (
     <div className={styles.guestActions}>
@@ -99,6 +102,7 @@ function GuestActions() {
   );
 }
 
+// Actions de l'utilisateur connecté
 function ConnectedActions({ user, userMenuOpen, setUserMenuOpen, onLogout }) {
   const isAdmin = user.role === "admin";
   const peutOrganiser = user.is_organisateur || isAdmin;
@@ -131,6 +135,7 @@ function ConnectedActions({ user, userMenuOpen, setUserMenuOpen, onLogout }) {
   );
 }
 
+// Menu du compte
 function UserMenu({ user, isOpen, setIsOpen, onLogout }) {
   const initials = `${user.prenom?.[0] || ""}${user.nom?.[0] || ""}`.toUpperCase();
   const fullName = `${user.prenom} ${user.nom}`;

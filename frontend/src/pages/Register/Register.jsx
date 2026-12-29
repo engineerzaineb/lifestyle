@@ -10,6 +10,7 @@ import { VILLES_TUNISIE } from "../../utils/constants";
 import { useVilleDepuisPosition } from "../../hooks/useVilleDepuisPosition";
 import styles from "./Register.module.css";
 
+// Page d'inscription
 export default function Register() {
   const [step, setStep] = useState(1);
   const navigate = useNavigate();
@@ -50,6 +51,7 @@ export default function Register() {
     }
   };
 
+  // Met à jour un champ du formulaire
   const handleFieldChange = (field, value) => {
     setFormData({ ...formData, [field]: value });
     if (errors[field]) {
@@ -118,6 +120,7 @@ export default function Register() {
     return Object.keys(newErrors).length === 0;
   };
 
+  // Vérifie le formulaire puis lance l'inscription
   const handleSubmit = (e) => {
     e.preventDefault();
     setGlobalError("");
@@ -126,6 +129,7 @@ export default function Register() {
     submitRegistration(positionChoisie);
   };
 
+  // Crée le compte et connecte l'utilisateur
   const submitRegistration = async (position) => {
     setIsLoading(true);
 
@@ -217,6 +221,7 @@ export default function Register() {
   );
 }
 
+// Étapes de l'inscription
 function Steps({ currentStep }) {
   return (
     <div className={styles.steps}>
@@ -227,6 +232,7 @@ function Steps({ currentStep }) {
   );
 }
 
+// Point d'une étape
 function StepDot({ number, currentStep }) {
   const isActive = number === currentStep;
   const isCompleted = number < currentStep;
@@ -239,6 +245,7 @@ function StepDot({ number, currentStep }) {
   );
 }
 
+// Formulaire d'inscription
 function Step1Form({
   formData, errors, globalError, isLoading,
   showPassword, showPasswordConfirm,
@@ -506,6 +513,7 @@ function Step1Form({
   );
 }
 
+// Champ du formulaire
 function Field({
   label, required, optional, type = "text", icon: Icon,
   value, onChange, placeholder, error, autoFocus,
@@ -537,6 +545,7 @@ function Field({
   );
 }
 
+// Message de réussite
 function Step2Success() {
   return (
     <div className={styles.success}>

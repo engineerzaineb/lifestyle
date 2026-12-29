@@ -23,6 +23,7 @@ const PERIODES = [
   { value: 365, label: "Cette année" },
 ];
 
+// Accueil de l'organisateur : événements, brouillons et réservations
 export default function HomeOrganizer() {
   const { user } = useAuth();
   const [publishedEvents, setPublishedEvents] = useState([]);
@@ -249,6 +250,7 @@ export default function HomeOrganizer() {
   );
 }
 
+// Dernières réservations reçues
 function BookingsFeed({ bookings, loading }) {
   if (loading) {
     return (
@@ -320,6 +322,7 @@ function BookingsFeed({ bookings, loading }) {
   );
 }
 
+// Réservations d'exemple
 function getMockBookings() {
   const now = Date.now();
   return [

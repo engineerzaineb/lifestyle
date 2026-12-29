@@ -2,9 +2,11 @@ from django.core.management.base import BaseCommand
 from users.models import Pack
 
 
+# Commande : crée les packs par défaut (Gratuit, Pro, Premium)
 class Command(BaseCommand):
     help = "Seed la base de données avec les packs organisateurs par défaut (Gratuit, Pro, Premium)"
 
+    # Crée ou met à jour chaque pack
     def handle(self, *args, **options):
         packs = [
             {

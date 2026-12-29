@@ -1,5 +1,6 @@
 import styles from "./Textarea.module.css";
 
+// Zone de texte avec compteur de caractères
 export default function Textarea({
   label,
   value,
@@ -17,6 +18,7 @@ export default function Textarea({
   const length = (value || "").length;
   const isAtMax = maxLength && length >= maxLength;
 
+  // Transmet le texte saisi
   const handleChange = (e) => {
     if (onChange) onChange(e.target.value);
   };

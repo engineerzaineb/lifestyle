@@ -1,5 +1,6 @@
 import { useState, useCallback } from "react";
 
+// Position de l'utilisateur (géolocalisation)
 export function useGeolocation() {
   const [position, setPosition] = useState(null);
   const [loading, setLoading] = useState(false);

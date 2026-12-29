@@ -5,6 +5,7 @@ import { countActiveFilters, PRIX_MIN_DEFAULT, PRIX_MAX_DEFAULT, PUBLIC_OPTIONS 
 import { fetchCategories } from "../../../services/eventService";
 import styles from "./SearchFilters.module.css";
 
+// Filtres de recherche (catégorie, ville, date, prix, public)
 export default function SearchFilters({ filters, onChange, onReset }) {
   const activeCount = countActiveFilters(filters);
   const [villeSearch, setVilleSearch] = useState("");
@@ -23,6 +24,7 @@ export default function SearchFilters({ filters, onChange, onReset }) {
     onChange({ ...filters, [field]: value });
   };
 
+  // Coche ou décoche une catégorie
   const toggleCategorie = (slug) => {
     const current = filters.categorie_slugs || [];
     const newList = current.includes(slug)
@@ -31,6 +33,7 @@ export default function SearchFilters({ filters, onChange, onReset }) {
     update("categorie_slugs", newList);
   };
 
+  // Coche ou décoche une ville
   const toggleVille = (ville) => {
     const current = filters.villes || [];
     const newList = current.includes(ville)
@@ -39,6 +42,7 @@ export default function SearchFilters({ filters, onChange, onReset }) {
     update("villes", newList);
   };
 
+  // Coche ou décoche un public
   const togglePublic = (value) => {
     const current = filters.publics || [];
     const newList = current.includes(value)
@@ -58,6 +62,7 @@ export default function SearchFilters({ filters, onChange, onReset }) {
     return categories.filter((cat) => cat.nom.toLowerCase().includes(q));
   }, [categorieSearch, categories]);
 
+  // Change le prix minimum
   const handlePriceMinChange = (e) => {
     const value = parseInt(e.target.value, 10);
     if (value <= filters.prix_max - 10) {
@@ -65,6 +70,7 @@ export default function SearchFilters({ filters, onChange, onReset }) {
     }
   };
 
+  // Change le prix maximum
   const handlePriceMaxChange = (e) => {
     const value = parseInt(e.target.value, 10);
     if (value >= filters.prix_min + 10) {
@@ -244,6 +250,7 @@ export default function SearchFilters({ filters, onChange, onReset }) {
   );
 }
 
+// Section de filtre
 function FilterSection({ title, children }) {
   return (
     <div className={styles.section}>
@@ -253,6 +260,7 @@ function FilterSection({ title, children }) {
   );
 }
 
+// Bouton d'une période (aujourd'hui, week-end...)
 function DatePill({ label, value, current, onClick }) {
   const isActive = current === value;
   return (

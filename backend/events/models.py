@@ -3,6 +3,7 @@ from django.utils.text import slugify
 from users.models import User
 
 
+# Catégorie d'événements (Musique, Sport...), proposée puis validée
 class Categorie(models.Model):
     nom = models.CharField(max_length=50, unique=True)
     slug = models.SlugField(max_length=50, unique=True, blank=True)
@@ -41,6 +42,7 @@ class Categorie(models.Model):
         verbose_name_plural = "Catégories"
         ordering = ['nom']
 
+    # Crée le slug à partir du nom avant d'enregistrer
     def save(self, *args, **kwargs):
         if not self.slug:
             self.slug = slugify(self.nom)
@@ -51,6 +53,7 @@ class Categorie(models.Model):
         return f"{self.nom}{suffix}"
 
 
+# Mot-clé (tag) attaché aux événements
 class Tag(models.Model):
     nom = models.CharField(max_length=30, unique=True)
     slug = models.SlugField(max_length=30, unique=True, blank=True)
@@ -58,6 +61,7 @@ class Tag(models.Model):
     class Meta:
         ordering = ['nom']
 
+    # Crée le slug à partir du nom avant d'enregistrer
     def save(self, *args, **kwargs):
         if not self.slug:
             self.slug = slugify(self.nom)
@@ -67,6 +71,7 @@ class Tag(models.Model):
         return self.nom
 
 
+# Filtre des places occupées : réservations confirmées ou en attente de paiement non expirées
 def q_places_occupees(prefixe='reservation__'):
     from django.db.models import Q
     from django.utils import timezone
@@ -76,6 +81,7 @@ def q_places_occupees(prefixe='reservation__'):
     })
 
 
+# Événement : informations, statut, validation et traçabilité
 class Event(models.Model):
     STATUT_CHOICES = (
     ('brouillon', 'Brouillon'),
@@ -91,10 +97,12 @@ class Event(models.Model):
     lieu = models.CharField(max_length=200, blank=True)
     ville = models.CharField(max_length=100, blank=True)
     
+    # Nombre de vues de l'événement
     @property
     def vues_count(self):
         return self.views.count()
 
+    # Nombre de billets réservés (réservations confirmées)
     @property
     def inscriptions_count(self):
         from django.db.models import Sum
@@ -102,6 +110,7 @@ class Event(models.Model):
             total=Sum('items__quantite')
         )['total'] or 0
 
+    # Revenu total des réservations confirmées
     @property
     def revenue_total(self):
         from django.db.models import Sum
@@ -195,20 +204,24 @@ class Event(models.Model):
             return f"{self.titre} par {self.organisateur.nom} {self.organisateur.prenom} - {self.date_evenement.strftime('%d/%m/%Y %H:%M')}"
         return f"{self.titre} par Admin - {self.date_evenement.strftime('%d/%m/%Y %H:%M')}"
 
+    # Nom complet de l'organisateur
     @property
     def organisateur_nom_complet(self):
         if self.organisateur:
             return f"{self.organisateur.nom} {self.organisateur.prenom}"
         return "Admin"
 
+    # Capacité totale : somme des capacités des types de billets
     @property
     def capacite_totale(self):
         return sum(tb.capacite for tb in self.types_billets.all())
     
+    # Places restantes : somme des places restantes de chaque type de billet
     @property
     def places_restantes(self):
         return sum(tb.places_restantes for tb in self.types_billets.all())
 
+    # Prix le plus bas parmi les types de billets
     @property
     def prix_min(self):
         types = self.types_billets.all()
@@ -216,16 +229,19 @@ class Event(models.Model):
             return None
         return min(tb.prix for tb in types)
 
+    # Indique si l'événement a un billet en bon plan
     @property
     def has_bon_plan(self):
         return self.types_billets.filter(is_bon_plan=True).exists()
 
+    # Plus grande réduction parmi les bons plans
     @property
     def reduction_max(self):
         billets = self.types_billets.filter(is_bon_plan=True)
         reductions = [tb.pourcentage_reduction for tb in billets if tb.pourcentage_reduction]
         return max(reductions) if reductions else None
 
+    # Met à jour la capacité et le prix de l'événement à partir des billets
     def update_capacite_et_prix(self):
         if self.types_billets.exists():
             self.capacite = self.capacite_totale
@@ -236,6 +252,7 @@ class Event(models.Model):
             )
 
 
+# Type de billet d'un événement (nom, prix, capacité, bon plan)
 class TypeBillet(models.Model):
     event = models.ForeignKey(
         Event,
@@ -281,6 +298,7 @@ class TypeBillet(models.Model):
         verbose_name_plural = "Types de billets"
         ordering = ['ordre', 'prix']
 
+    # Calcule le pourcentage de réduction puis met à jour l'événement
     def save(self, *args, **kwargs):
         if self.is_bon_plan and self.prix_original and self.prix:
             if self.prix_original > self.prix:
@@ -296,6 +314,7 @@ class TypeBillet(models.Model):
         if self.event_id:
             self.event.update_capacite_et_prix()
 
+    # Supprime le type de billet puis met à jour l'événement
     def delete(self, *args, **kwargs):
         event = self.event
         super().delete(*args, **kwargs)
@@ -304,6 +323,7 @@ class TypeBillet(models.Model):
     def __str__(self):
         return f"{self.nom} - {self.event.titre} ({self.prix} DT)"
 
+    # Places restantes de ce type de billet
     @property
     def places_restantes(self):
         from django.db.models import Sum
@@ -311,6 +331,7 @@ class TypeBillet(models.Model):
             q_places_occupees()
         ).aggregate(total=Sum('quantite'))['total'] or 0
         return max(0, self.capacite - reserved)
+# Vue d'un événement (sert aux statistiques et aux recommandations)
 class EventView(models.Model):
     event = models.ForeignKey(Event, on_delete=models.CASCADE, related_name='views')
     user = models.ForeignKey(
@@ -331,6 +352,7 @@ class EventView(models.Model):
         return f"View {self.event.titre} @ {self.viewed_at:%Y-%m-%d %H:%M}"
 
 
+# Réservation d'un utilisateur pour un événement
 class Reservation(models.Model):
     STATUT_CHOICES = (
         ('en_attente_paiement', 'En attente de paiement'),
@@ -354,6 +376,7 @@ class Reservation(models.Model):
     class Meta:
         ordering = ['-date_reservation']
 
+    # Crée la référence unique RSV-00000042 au premier enregistrement
     def save(self, *args, **kwargs):
         if not self.code_reference:
             super().save(*args, **kwargs)
@@ -365,11 +388,13 @@ class Reservation(models.Model):
     def __str__(self):
         return f"{self.code_reference} - {self.user.email}"
 
+    # Nombre total de places de la réservation
     @property
     def total_places(self):
         return sum(item.quantite for item in self.items.all())
 
 
+# Ligne de réservation : un type de billet et sa quantité
 class ReservationItem(models.Model):
     reservation = models.ForeignKey(Reservation, on_delete=models.CASCADE, related_name='items')
     type_billet = models.ForeignKey('TypeBillet', on_delete=models.PROTECT, related_name='reservation_items')
@@ -379,11 +404,13 @@ class ReservationItem(models.Model):
     def __str__(self):
         return f"{self.quantite}x {self.type_billet.nom}"
 
+    # Sous-total de la ligne (prix x quantité)
     @property
     def sous_total(self):
         return self.prix_unitaire * self.quantite
 
 
+# Billet électronique : un par place, avec un code unique
 class Billet(models.Model):
     STATUT_CHOICES = (
         ('valide', 'Valide'),
@@ -408,6 +435,7 @@ class Billet(models.Model):
         return f"{self.code} — {self.type_billet.nom} ({self.statut})"
 
 
+# Événement ajouté aux favoris par un utilisateur
 class Favori(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='favoris')
     event = models.ForeignKey(Event, on_delete=models.CASCADE, related_name='favoris')
@@ -420,6 +448,7 @@ class Favori(models.Model):
     def __str__(self):
         return f"{self.user.email} ♥ {self.event.titre}"
     
+# Notification envoyée à un utilisateur
 class Notification(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='notifications')
     titre = models.CharField(max_length=200)
@@ -439,10 +468,12 @@ class Notification(models.Model):
         return f"{self.user.email} — {self.titre}"
 
 
+# Envoie une notification à un utilisateur
 def notifier(user, titre, lien=""):
     return Notification.objects.create(user=user, titre=titre, lien=lien)
 
 
+# Envoie une notification à tous les administrateurs
 def notifier_admins(titre, lien=""):
     admins = User.objects.filter(role='admin')
     objs = [Notification(user=a, titre=titre, lien=lien) for a in admins]
@@ -450,6 +481,7 @@ def notifier_admins(titre, lien=""):
     return len(objs)
 
 
+# Historique des recherches (sert aux recommandations)
 class SearchHistory(models.Model):
     user = models.ForeignKey(
         User, on_delete=models.CASCADE, related_name='search_history',

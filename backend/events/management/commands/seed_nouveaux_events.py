@@ -110,15 +110,18 @@ EVENTS = [
 ]
 
 
+# Convertit une couleur hexadécimale en RGB
 def _rgb(hexa):
     hexa = hexa.lstrip('#')
     return tuple(int(hexa[i:i + 2], 16) for i in (0, 2, 4))
 
 
+# Mélange deux couleurs
 def _melange(a, b, t):
     return tuple(int(a[i] + (b[i] - a[i]) * t) for i in range(3))
 
 
+# Dessine l'icône de la catégorie sur l'affiche
 def _icone(d, categorie, cx, cy, s, c):
     w = max(6, s // 9)
     if categorie == 'Musique':
@@ -194,6 +197,7 @@ def _icone(d, categorie, cx, cy, s, c):
             d.line([(x0, y0 + s * r * 1.2), (cx, cy + s * .95)], fill=c, width=max(3, w // 3))
 
 
+# Génère une affiche (image) pour un événement
 def generer_affiche(titre, categorie, couleur):
     W, H = 1200, 675
     rnd = random.Random(titre)
@@ -234,6 +238,7 @@ def generer_affiche(titre, categorie, couleur):
     return buf.getvalue()
 
 
+# Image d'un événement : photo du dossier ou affiche générée
 def image_pour(event, dossier=None):
     slug = slugify(event.titre)[:80]
     if dossier:
@@ -247,15 +252,18 @@ def image_pour(event, dossier=None):
     return slug + '.jpg', generer_affiche(event.titre, cat.nom if cat else 'Événement', couleur)
 
 
+# Commande : ajoute de nouveaux événements à venir avec une image
 class Command(BaseCommand):
     help = "Ajoute de nouveaux événements à venir, avec une image (affiche) pour chacun."
 
+    # Options de la commande (organisateur, dossier d'images)
     def add_arguments(self, parser):
         parser.add_argument('--organisateur', help="E-mail de l'organisateur des nouveaux événements.")
         parser.add_argument('--dossier-images', help="Dossier de photos nommées comme les événements.")
         parser.add_argument('--completer-images', action='store_true',
                             help="Ajoute aussi une affiche aux événements existants sans image.")
 
+    # Crée les nouveaux événements et leurs images
     def handle(self, *args, **opts):
         dossier = opts.get('dossier_images')
         if dossier and not os.path.isdir(dossier):

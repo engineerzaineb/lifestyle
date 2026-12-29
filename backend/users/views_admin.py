@@ -12,7 +12,9 @@ from events.models import notifier
 from .models import historiser_demande
 
 
+# Permission : réservée aux administrateurs
 class IsAdminRole(permissions.BasePermission):
+    # Vérifie que l'utilisateur est un administrateur
     def has_permission(self, request, view):
         return (
             request.user
@@ -21,10 +23,12 @@ class IsAdminRole(permissions.BasePermission):
         )
 
 
+# API admin : liste des utilisateurs
 class AdminUsersListView(generics.ListAPIView):
     serializer_class = AdminUserListSerializer
     permission_classes = [IsAdminRole]
 
+    # Liste des utilisateurs avec recherche et filtres (rôle, état)
     def get_queryset(self):
         qs = User.objects.all().order_by('-created_at')
         params = self.request.query_params
@@ -57,9 +61,11 @@ class AdminUsersListView(generics.ListAPIView):
         return qs
 
 
+# API admin : activer ou désactiver un compte
 class AdminUserToggleActiveView(APIView):
     permission_classes = [IsAdminRole]
 
+    # Active ou désactive le compte (l'admin ne peut pas se désactiver)
     def post(self, request, pk):
         try:
             user = User.objects.get(pk=pk)
@@ -86,9 +92,11 @@ class AdminUserToggleActiveView(APIView):
         return Response(AdminUserListSerializer(user).data)
 
 
+# API admin : retirer ou rendre le statut d'organisateur
 class AdminUserToggleOrganisateurView(APIView):
     permission_classes = [IsAdminRole]
 
+    # Change le statut d'organisateur et l'écrit dans le journal
     def post(self, request, pk):
         try:
             user = User.objects.get(pk=pk)
@@ -131,9 +139,11 @@ class AdminUserToggleOrganisateurView(APIView):
         return Response(AdminUserListSerializer(user).data)
 
 
+# API admin : chiffres du tableau de bord
 class AdminStatsView(APIView):
     permission_classes = [IsAdminRole]
 
+    # Totaux des utilisateurs, événements, catégories et réservations
     def get(self, request):
         from events.models import Event, Categorie, Reservation
 
@@ -163,15 +173,18 @@ class AdminStatsView(APIView):
         })
 
 
+# API admin : abonnement d'un organisateur
 class AdminUserAbonnementView(APIView):
     permission_classes = [IsAdminRole]
 
+    # Récupère l'utilisateur ou rien
     def _get_user(self, pk):
         try:
             return User.objects.get(pk=pk)
         except User.DoesNotExist:
             return None
 
+    # Attribue un pack à l'organisateur
     def post(self, request, pk):
         user = self._get_user(pk)
         if not user:
@@ -215,6 +228,7 @@ class AdminUserAbonnementView(APIView):
         user.refresh_from_db()
         return Response(AdminUserListSerializer(user).data)
 
+    # Retire l'abonnement de l'organisateur
     def delete(self, request, pk):
         user = self._get_user(pk)
         if not user:
@@ -231,13 +245,16 @@ class AdminUserAbonnementView(APIView):
         return Response(AdminUserListSerializer(user).data)
 
 
+# API admin : journal d'activité
 class AdminJournalView(generics.ListAPIView):
     permission_classes = [IsAdminRole]
 
+    # Format des données du journal
     def get_serializer_class(self):
         from .serializers import JournalActiviteSerializer
         return JournalActiviteSerializer
 
+    # Lignes du journal avec filtres (type, action, recherche, dates)
     def get_queryset(self):
         from .models import JournalActivite
         qs = JournalActivite.objects.all()

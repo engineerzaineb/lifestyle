@@ -4,11 +4,13 @@ import * as LucideIcons from "lucide-react";
 import { fetchInterets } from "../../services/interetService";
 import styles from "./InterestsPicker.module.css";
 
+// Icône d'une catégorie
 function CategoryIcon({ name, size = 16 }) {
   const Ico = (name && LucideIcons[name]) || Tag;
   return <Ico size={size} />;
 }
 
+// Sélection des centres d'intérêt, rangés par catégorie
 export default function InterestsPicker({
   selectedIds = [],
   customInterets = [],
@@ -32,6 +34,7 @@ export default function InterestsPicker({
       });
   }, []);
 
+  // Coche ou décoche un centre d'intérêt
   const toggleInteret = (id) => {
     const newSelectedIds = selectedIds.includes(id)
       ? selectedIds.filter((i) => i !== id)
@@ -60,6 +63,7 @@ export default function InterestsPicker({
     });
   };
 
+  // Ajoute un centre d'intérêt personnel avec la touche Entrée
   const handleCustomKeyDown = (e) => {
     if (e.key === "Enter") {
       e.preventDefault();

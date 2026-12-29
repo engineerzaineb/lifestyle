@@ -6,14 +6,17 @@ from django.conf import settings
 DEVISES_3_DECIMALES = {'tnd', 'bhd', 'jod', 'kwd', 'omr'}
 
 
+# Erreur : paiement en ligne indisponible
 class PaiementIndisponible(Exception):
     pass
 
 
+# Indique si la clé Stripe est configurée
 def est_configure():
     return bool(getattr(settings, 'STRIPE_SECRET_KEY', ''))
 
 
+# Client Stripe avec la clé secrète
 def _client():
     if not est_configure():
         raise PaiementIndisponible(
@@ -23,10 +26,12 @@ def _client():
     return stripe
 
 
+# Devise utilisée pour les paiements
 def devise():
     return (getattr(settings, 'STRIPE_DEVISE', 'tnd') or 'tnd').lower()
 
 
+# Convertit un montant en dinars au format attendu par Stripe
 def montant_stripe(montant_dt):
     montant_dt = Decimal(str(montant_dt))
     d = devise()
@@ -37,6 +42,7 @@ def montant_stripe(montant_dt):
     return int((montant_dt * taux * 100).quantize(Decimal('1'), rounding=ROUND_HALF_UP))
 
 
+# Crée une session de paiement Stripe Checkout
 def creer_session(paiement, libelle, description, success_url, cancel_url):
     s = _client()
     metadata = {'paiement_id': str(paiement.pk), 'type': paiement.type}
@@ -65,10 +71,12 @@ def creer_session(paiement, libelle, description, success_url, cancel_url):
     return session.id, session.url
 
 
+# Récupère une session Stripe
 def recuperer_session(session_id):
     return _client().checkout.Session.retrieve(session_id)
 
 
+# Ferme une session Stripe abandonnée
 def expirer_session(session_id):
     try:
         _client().checkout.Session.expire(session_id)
@@ -76,6 +84,7 @@ def expirer_session(session_id):
         pass
 
 
+# Demande un remboursement à Stripe
 def rembourser(payment_intent):
     try:
         return _client().Refund.create(payment_intent=payment_intent)
@@ -83,6 +92,7 @@ def rembourser(payment_intent):
         raise PaiementIndisponible(f"Remboursement refusé par Stripe : {e.user_message or e}") from e
 
 
+# Vérifie la signature du webhook Stripe et lit l'événement
 def lire_webhook(payload, signature):
     secret = getattr(settings, 'STRIPE_WEBHOOK_SECRET', '')
     if not secret:

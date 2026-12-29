@@ -2,6 +2,7 @@ from django.conf import settings
 from django.db import models
 
 
+# Paiement Stripe d'une réservation ou d'un pack
 class Paiement(models.Model):
     TYPE_CHOICES = (
         ('reservation', 'Réservation'),

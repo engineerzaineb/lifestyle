@@ -1,3 +1,4 @@
+// Date au format français
 export function formatDate(date, options = {}) {
   if (!date) return "";
   const d = new Date(date);
@@ -26,27 +27,32 @@ export function formatDate(date, options = {}) {
   return d.toLocaleDateString("fr-FR", formatOptions);
 }
 
+// Prix lisible (« Gratuit » ou en DT)
 export function formatPrice(price) {
   if (price === 0 || price === "0") return "Gratuit";
   if (!price) return "—";
   return `${price} DT`;
 }
 
+// Met la première lettre en majuscule
 export function capitalize(str) {
   if (!str) return "";
   return str.charAt(0).toUpperCase() + str.slice(1);
 }
 
+// Initiales du nom
 export function getInitials(prenom = "", nom = "") {
   return `${prenom?.[0] || ""}${nom?.[0] || ""}`.toUpperCase() || "?";
 }
 
+// Coupe un texte trop long
 export function truncate(text, maxLength = 100) {
   if (!text) return "";
   if (text.length <= maxLength) return text;
   return text.slice(0, maxLength).trim() + "…";
 }
 
+// Nombre court (ex : 12K)
 export function formatCompactNumber(num) {
   if (!num && num !== 0) return "";
   if (num >= 1000000) return `${(num / 1000000).toFixed(1)}M`;
@@ -54,6 +60,7 @@ export function formatCompactNumber(num) {
   return num.toString();
 }
 
+// Construit une adresse avec des paramètres
 export function buildUrl(path, params = {}) {
   const searchParams = new URLSearchParams();
   Object.entries(params).forEach(([key, value]) => {
@@ -65,6 +72,7 @@ export function buildUrl(path, params = {}) {
   return query ? `${path}?${query}` : path;
 }
 
+// Temps écoulé (ex : il y a 5 min)
 export function timeAgo(date) {
   if (!date) return "";
   const d = new Date(date);

@@ -8,6 +8,7 @@ import { useSync } from "../../context/useSync";
 import { useToastContext } from "../../components/iu/Toast/ToastProvider";
 import styles from "./OrganizerAbonnement.module.css";
 
+// Page « Mon abonnement » de l'organisateur
 export default function OrganizerAbonnement() {
   const toast = useToastContext();
   const { version } = useSync();

@@ -4,6 +4,7 @@ import { Check, Home, LogIn, Heart } from "lucide-react";
 import { useAuth } from "../../context/useAuth";
 import styles from "./Logout.module.css";
 
+// Page de déconnexion
 export default function Logout() {
   const { logout } = useAuth();
   const navigate = useNavigate();

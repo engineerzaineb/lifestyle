@@ -22,6 +22,7 @@ const TYPE_LABELS = {
   independant: "Indépendant",
 };
 
+// Admin : demandes de statut d'organisateur
 export default function AdminDemandes() {
   const toast = useToastContext();
   const { version, signalerChangement } = useSync();
@@ -33,6 +34,7 @@ export default function AdminDemandes() {
   const [motifRefus, setMotifRefus] = useState("");
   const [processing, setProcessing] = useState(false);
 
+  // Charge les demandes de l'onglet
   const loadDemandes = (silencieux = false) => {
     if (!silencieux) setLoading(true);
     fetchDemandes(activeTab)
@@ -67,6 +69,7 @@ export default function AdminDemandes() {
     }
   };
 
+  // Accepte une demande
   const handleValider = async (id) => {
     setProcessing(true);
     try {
@@ -83,6 +86,7 @@ export default function AdminDemandes() {
     }
   };
 
+  // Refuse une demande (motif obligatoire)
   const handleRefuser = async () => {
     if (!motifRefus.trim()) {
       toast.warning("Le motif est obligatoire");
@@ -219,6 +223,7 @@ export default function AdminDemandes() {
   );
 }
 
+// Fenêtre de détail d'une demande
 function DetailModal({ demande, onClose, onValider, onRefuser, processing, formatDate }) {
   return (
     <div className={styles.modalOverlay} onClick={onClose}>
@@ -312,6 +317,7 @@ function DetailModal({ demande, onClose, onValider, onRefuser, processing, forma
   );
 }
 
+// Ligne d'information
 function DetailRow({ icon: Icon, label, value }) {
   return (
     <div className={styles.detailRow}>
@@ -322,6 +328,7 @@ function DetailRow({ icon: Icon, label, value }) {
   );
 }
 
+// Fenêtre de refus avec le motif
 function RefusModal({ demande, motif, onMotifChange, onConfirm, onClose, processing }) {
   return (
     <div className={styles.modalOverlay} onClick={onClose}>

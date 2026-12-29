@@ -12,10 +12,12 @@ from .serializers import PaiementSerializer
 from .stripe_service import PaiementIndisponible
 
 
+# Webhook Stripe : reçoit le résultat des paiements
 class StripeWebhookView(APIView):
     authentication_classes = []
     permission_classes = [permissions.AllowAny]
 
+    # Vérifie la signature puis traite l'événement Stripe
     def post(self, request):
         try:
             event = stripe_service.lire_webhook(request.body, request.META.get('HTTP_STRIPE_SIGNATURE'))
@@ -28,9 +30,11 @@ class StripeWebhookView(APIView):
         return Response({'recu': True})
 
 
+# API : état d'un paiement au retour de Stripe
 class PaiementSessionView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
+    # Renvoie l'état du paiement après synchronisation avec Stripe
     def get(self, request, session_id):
         services.expirer_paiements()
         p = get_object_or_404(Paiement, stripe_session_id=session_id, user=request.user)
@@ -38,9 +42,11 @@ class PaiementSessionView(APIView):
         return Response(PaiementSerializer(p).data)
 
 
+# API : annuler un paiement en cours
 class AnnulerPaiementView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
+    # Annule le paiement et libère les places
     def post(self, request, session_id):
         p = get_object_or_404(Paiement, stripe_session_id=session_id, user=request.user)
         p = services.synchroniser(p)
@@ -49,9 +55,11 @@ class AnnulerPaiementView(APIView):
         return Response(PaiementSerializer(p).data)
 
 
+# API : payer un pack d'abonnement
 class PayerPackView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
+    # Lance le paiement Stripe du pack choisi par l'organisateur
     def post(self, request):
         if not request.user.is_organisateur:
             return Response({'detail': "Seul un organisateur peut souscrire à un pack."},
@@ -67,9 +75,11 @@ class PayerPackView(APIView):
         return Response(PaiementSerializer(p).data, status=status.HTTP_201_CREATED)
 
 
+# API : historique des paiements de l'utilisateur
 class MesPaiementsView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
+    # Liste des 50 derniers paiements (filtre par type)
     def get(self, request):
         services.expirer_paiements()
         qs = Paiement.objects.filter(user=request.user).select_related('reservation__event', 'pack')

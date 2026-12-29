@@ -3,6 +3,7 @@ import { Search, Compass } from "lucide-react";
 import EventCard from "../EventCard/EventCard";
 import styles from "./EventsGrid.module.css";
 
+// Grille d'événements (avec cartes de chargement)
 export default function EventsGrid({
   events = [],
   variant = "default",
@@ -90,6 +91,7 @@ export default function EventsGrid({
   );
 }
 
+// Classe CSS selon le nombre de colonnes
 function getColumnsClass(columns) {
   if (columns === 2) return styles.grid2;
   if (columns === 3) return styles.grid3;
@@ -97,6 +99,7 @@ function getColumnsClass(columns) {
   return styles.gridAuto;
 }
 
+// Carte de chargement
 function SkeletonCard() {
   return (
     <div className={styles.skeleton}>
@@ -110,6 +113,7 @@ function SkeletonCard() {
   );
 }
 
+// Carte de chargement horizontale
 function SkeletonHorizontal() {
   return (
     <div
@@ -130,6 +134,7 @@ function SkeletonHorizontal() {
   );
 }
 
+// Carte de chargement compacte
 function SkeletonCompact() {
   return (
     <div

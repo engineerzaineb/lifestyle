@@ -2,6 +2,7 @@ import { Search, X, LayoutGrid, List } from "lucide-react";
 import { ORGANIZER_SORT_OPTIONS } from "../../../services/organizerService";
 import styles from "./OrganizerEventsToolbar.module.css";
 
+// Barre d'outils : recherche, tri et affichage
 export default function OrganizerEventsToolbar({
   query,
   onQueryChange,

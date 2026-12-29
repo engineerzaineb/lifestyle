@@ -1,12 +1,15 @@
 import { Search as SearchIcon, ArrowRight, X } from "lucide-react";
 import styles from "./SearchHero.module.css";
 
+// Bannière de la page de recherche
 export default function SearchHero({ query, onQueryChange, onSubmit, resultsCount }) {
+  // Lance la recherche
   const handleSubmit = (e) => {
     e.preventDefault();
     if (onSubmit) onSubmit();
   };
 
+  // Efface la recherche
   const handleClear = () => {
     onQueryChange("");
   };

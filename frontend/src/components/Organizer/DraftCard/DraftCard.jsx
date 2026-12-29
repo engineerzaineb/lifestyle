@@ -6,6 +6,7 @@ import {
 import { formatDate, timeAgo } from "../../../utils/formatters";
 import styles from "./DraftCard.module.css";
 
+// Carte d'un brouillon avec son taux de remplissage
 export default function DraftCard({ event, onAction }) {
   const completion = calculateCompletion(event);
   const isReadyToPublish = completion === 100;
@@ -135,6 +136,7 @@ export default function DraftCard({ event, onAction }) {
   );
 }
 
+// Pourcentage de remplissage du brouillon
 function calculateCompletion(event) {
   let filled = 0;
   const total = 5;

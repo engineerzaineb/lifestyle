@@ -18,6 +18,7 @@ const TABS = [
   { value: "refuse", label: "Refusés", icon: XCircle },
 ];
 
+// Admin : modération des événements
 export default function AdminEvents() {
   const toast = useToastContext();
   const { version, signalerChangement } = useSync();
@@ -29,6 +30,7 @@ export default function AdminEvents() {
   const [motifRefus, setMotifRefus] = useState("");
   const [processing, setProcessing] = useState(false);
 
+  // Charge les événements de l'onglet
   const loadEvents = (silencieux = false) => {
     if (!silencieux) setLoading(true);
     fetchEventsAModerer(activeTab)
@@ -53,6 +55,7 @@ export default function AdminEvents() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [version]);
 
+  // Valide et publie un événement
   const handleValider = async (id) => {
     setProcessing(true);
     try {
@@ -69,6 +72,7 @@ export default function AdminEvents() {
     }
   };
 
+  // Supprime un événement
   const handleSupprimer = async (event) => {
     if (!window.confirm(`Supprimer définitivement « ${event.titre} » ?\n\nCette action est irréversible.`)) return;
 
@@ -86,6 +90,7 @@ export default function AdminEvents() {
     }
   };
 
+  // Refuse un événement (motif obligatoire)
   const handleRefuser = async () => {
     if (!motifRefus.trim()) {
       toast.warning("Le motif est obligatoire");
@@ -239,6 +244,7 @@ export default function AdminEvents() {
   );
 }
 
+// Fenêtre de détail d'un événement
 function DetailModal({ event, onClose, onValider, onRefuser, onSupprimer, processing, formatDate, getOrganisateurNom }) {
   const formatPrix = (prix) => {
     if (prix === null || prix === undefined) return "Non renseigné";
@@ -333,6 +339,7 @@ function DetailModal({ event, onClose, onValider, onRefuser, onSupprimer, proces
   );
 }
 
+// Ligne d'information
 function DetailRow({ icon: Icon, label, value }) {
   return (
     <div className={styles.detailRow}>
@@ -343,6 +350,7 @@ function DetailRow({ icon: Icon, label, value }) {
   );
 }
 
+// Fenêtre de refus avec le motif
 function RefusModal({ event, motif, onMotifChange, onConfirm, onClose, processing }) {
   return (
     <div className={styles.modalOverlay} onClick={onClose}>

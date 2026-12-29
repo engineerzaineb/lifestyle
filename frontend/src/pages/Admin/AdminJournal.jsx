@@ -40,11 +40,13 @@ const LIBELLES = {
   montant: "Montant", reference_stripe: "Référence Stripe",
 };
 
+// Date et heure en français
 const formatDateHeure = (d) =>
   new Date(d).toLocaleString("fr-FR", {
     day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit",
   });
 
+// Valeur lisible d'un détail du journal
 function valeur(v) {
   if (v === null || v === undefined || v === "") return "—";
   if (typeof v === "boolean" || v === "True" || v === "False") return v === true || v === "True" ? "Oui" : "Non";
@@ -54,6 +56,7 @@ function valeur(v) {
   return String(v);
 }
 
+// Détails d'une ligne du journal (motif, changements)
 function Details({ entree }) {
   const { changements, ...autres } = entree.details || {};
   const lignes = Object.entries(autres);
@@ -87,6 +90,7 @@ function Details({ entree }) {
   );
 }
 
+// Admin : journal d'activité avec filtres
 export default function AdminJournal() {
   const toast = useToastContext();
   const toastRef = useRef(toast);

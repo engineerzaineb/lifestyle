@@ -18,6 +18,7 @@ import {
 import { useToastContext } from "../../components/iu/Toast/ToastProvider";
 import styles from "./CreateEvent.module.css";
 
+// Création d'un événement en 3 étapes
 export default function CreateEvent() {
   const navigate = useNavigate();
   const toast = useToastContext();
@@ -83,6 +84,7 @@ export default function CreateEvent() {
     return Object.keys(errs).length === 0;
   };
 
+  // Passe à l'étape suivante si l'étape est valide
   const handleNext = () => {
     if (step === 1 && !validateStep1()) {
       toast.error("Veuillez remplir tous les champs requis");
@@ -96,6 +98,7 @@ export default function CreateEvent() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  // Revient à l'étape précédente
   const handleBack = () => {
     setStep(step - 1);
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -103,6 +106,7 @@ export default function CreateEvent() {
 
   const [tagInput, setTagInput] = useState("");
 
+  // Ajoute un tag avec Entrée ou virgule
   const handleTagKeyDown = (e) => {
     if (e.key === "Enter" || e.key === ",") {
       e.preventDefault();
@@ -120,6 +124,7 @@ export default function CreateEvent() {
     updateField("tags", form.tags.filter((t) => t !== tag));
   };
 
+  // Choisit l'image (5 Mo au maximum)
   const handleImageChange = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -138,6 +143,7 @@ export default function CreateEvent() {
     setForm({ ...form, cover: null, coverPreview: "" });
   };
 
+  // Crée l'événement et le soumet à validation
   const handleSubmit = async () => {
     setIsLoading(true);
     try {
@@ -274,6 +280,7 @@ export default function CreateEvent() {
   );
 }
 
+// Barre de progression des étapes
 function StepsProgress({ currentStep }) {
   const steps = [
     { num: 1, label: "Infos" },
@@ -306,6 +313,7 @@ function StepsProgress({ currentStep }) {
   );
 }
 
+// Étape 1 : informations de base
 function Step1Infos({ form, errors, updateField, tagInput, setTagInput, handleTagKeyDown, removeTag, showNouvelleCat, setShowNouvelleCat }) {
   const categoryEntries = Object.entries(CATEGORIES);
 
@@ -511,6 +519,7 @@ function Step1Infos({ form, errors, updateField, tagInput, setTagInput, handleTa
   );
 }
 
+// Étape 2 : billetterie
 function Step2Tickets({ form, errors, updateField }) {
   return (
     <>
@@ -542,6 +551,7 @@ function Step2Tickets({ form, errors, updateField }) {
   );
 }
 
+// Étape 3 : image et publication
 function Step3Publish({ form, updateField, handleImageChange, removeImage }) {
   const categoryInfo = form.categorie_slug ? CATEGORIES[form.categorie_slug] : null;
 

@@ -4,6 +4,7 @@ import { updateMyInterets } from "../../services/interetService";
 import InterestsPicker from "../InterestsPicker/InterestsPicker";
 import styles from "./EditInterestsModal.module.css";
 
+// Fenêtre de modification des centres d'intérêt
 export default function EditInterestsModal({ currentInterets = [], onClose, onSaved }) {
   const [selectedIds, setSelectedIds] = useState([]);
   const [customInterets, setCustomInterets] = useState([]);
@@ -17,11 +18,13 @@ export default function EditInterestsModal({ currentInterets = [], onClose, onSa
     setCustomInterets(customs);
   }, [currentInterets]);
 
+  // Met à jour les centres d'intérêt choisis
   const handleChange = ({ selectedIds: ids, customInterets: customs }) => {
     setSelectedIds(ids);
     setCustomInterets(customs);
   };
 
+  // Enregistre les centres d'intérêt
   const handleSave = async () => {
     setError(null);
     setIsSaving(true);

@@ -3,6 +3,7 @@ import { PACK_OPTIONS, formatPrixPack } from "../../utils/packs";
 import { formatDateHeure } from "../../utils/tracabilite";
 import styles from "./PackCard.module.css";
 
+// Carte d'un pack d'abonnement
 export default function PackCard({ pack, actions = null, catalogue = false }) {
   const couleur = pack.couleur || "#4F46E5";
   const options = PACK_OPTIONS.filter((o) => pack[o.key]);

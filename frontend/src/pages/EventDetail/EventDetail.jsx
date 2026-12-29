@@ -22,6 +22,7 @@ import EventsGrid from "../../components/EventsGrid/EventsGrid";
 
 import styles from "./EventDetail.module.css";
 
+// Page de détail d'un événement
 export default function EventDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -89,10 +90,12 @@ export default function EventDetail() {
     });
   }, [id]);
 
+  // Change la quantité d'un type de billet
   const handleQtyChange = (key, delta) => {
     setSelection((prev) => updateQuantity(prev, key, delta));
   };
 
+  // Ajoute ou retire l'événement des favoris
   const handleFavorite = async () => {
     if (!isAuthenticated) {
       toast.info("Connectez-vous pour ajouter aux favoris");
@@ -109,6 +112,7 @@ export default function EventDetail() {
     }
   };
 
+  // Passe à la réservation (connexion requise)
   const handleBook = () => {
     if (!isSelectionValid(selection)) {
       return toast.warning("Sélectionnez au moins un billet");

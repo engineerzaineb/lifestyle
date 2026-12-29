@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { ArrowLeft, Plus, Info } from "lucide-react";
 import styles from "./DraftHeader.module.css";
 
+// En-tête de la page des brouillons
 export default function DraftHeader({ count = 0 }) {
   return (
     <header className={styles.header}>

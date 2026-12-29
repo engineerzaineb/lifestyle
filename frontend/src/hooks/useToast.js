@@ -1,5 +1,6 @@
 import { useState, useCallback } from "react";
 
+// Messages temporaires
 export function useToast() {
   const [toasts, setToasts] = useState([]);
 

@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { Calendar, Users, MapPin, Star } from "lucide-react";
 import styles from "./Stats.module.css";
 
+// Chiffres de la page d'accueil
 export default function Stats({ items }) {
   const defaultItems = [
     { icon: Calendar, value: 12000, suffix: "+", label: "Événements", color: "primary" },
@@ -23,6 +24,7 @@ export default function Stats({ items }) {
   );
 }
 
+// Chiffre animé
 function StatItem({ item, delay }) {
   const ref = useRef(null);
   const [isVisible, setIsVisible] = useState(false);

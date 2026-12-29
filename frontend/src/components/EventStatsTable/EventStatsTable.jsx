@@ -1,6 +1,7 @@
 import { Download } from "lucide-react";
 import styles from "./EventStatsTable.module.css";
 
+// Tableau des statistiques par événement (avec export CSV)
 export default function EventStatsTable({ rows = [] }) {
   const exportCSV = () => {
     const header = [
@@ -85,6 +86,7 @@ export default function EventStatsTable({ rows = [] }) {
   );
 }
 
+// Libellé du statut d'un événement
 function statutLabel(s) {
   return {
     publie: "Publié",

@@ -1,5 +1,6 @@
 import { Search } from 'lucide-react';
 
+// Champ de recherche simple
 export default function SearchBar({ value, onChange }) {
   return (
     <div

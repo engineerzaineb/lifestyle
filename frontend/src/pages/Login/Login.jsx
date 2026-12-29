@@ -15,6 +15,7 @@ const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || "";
 const FACEBOOK_APP_ID = import.meta.env.VITE_FACEBOOK_APP_ID || "";
 const FACEBOOK_API_VERSION = import.meta.env.VITE_FACEBOOK_API_VERSION || "v22.0";
 
+// Charge le SDK de Facebook
 function chargerSdkFacebook() {
   if (!FACEBOOK_APP_ID || window.FB || document.getElementById("facebook-jssdk")) return;
   window.fbAsyncInit = () => {
@@ -29,6 +30,7 @@ function chargerSdkFacebook() {
 }
 
 let chargementGoogle = null;
+// Charge le script de connexion Google
 function chargerGoogle() {
   if (window.google?.accounts?.id) return Promise.resolve();
   if (!chargementGoogle) {
@@ -44,6 +46,7 @@ function chargerGoogle() {
   return chargementGoogle;
 }
 
+// Page de connexion
 export default function Login() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -70,6 +73,7 @@ export default function Login() {
     return Object.keys(newErrors).length === 0;
   };
 
+  // Connexion par e-mail et mot de passe
   const handleSubmit = async (e) => {
     e.preventDefault();
     setGlobalError("");
@@ -160,6 +164,7 @@ export default function Login() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Connexion avec Google
   const handleGoogleLogin = () => {
     setGlobalError("");
     if (!GOOGLE_CLIENT_ID) {
@@ -175,6 +180,7 @@ export default function Login() {
     googleClientRef.current.requestAccessToken();
   };
 
+  // Connexion avec Facebook
   const handleFacebookLogin = () => {
     setGlobalError("");
     if (!FACEBOOK_APP_ID) {
@@ -327,6 +333,7 @@ export default function Login() {
   );
 }
 
+// Icône Google
 function GoogleIcon() {
   return (
     <svg width="14" height="14" viewBox="0 0 24 24">
@@ -338,6 +345,7 @@ function GoogleIcon() {
   );
 }
 
+// Icône Facebook
 function FacebookIcon() {
   return (
     <svg width="14" height="14" viewBox="0 0 24 24" fill="#1877F2">

@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { Ticket, Compass } from "lucide-react";
 import styles from "./ReservationsEmptyState.module.css";
 
+// Message quand il n'y a aucune réservation
 export default function ReservationsEmptyState({ tab = "all" }) {
   const messages = {
     all: {

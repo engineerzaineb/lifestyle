@@ -17,6 +17,7 @@ const CATEGORIES = [
   { slug: "tech", nom: "Tech", icon: Award, color: "#0891B2", count: 28, label: "Innovation" },
 ];
 
+// Grille des catégories d'événements
 export default function CategoriesGrid({ showHeader = true }) {
   const navigate = useNavigate();
 
