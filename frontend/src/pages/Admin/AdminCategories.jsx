@@ -66,7 +66,9 @@ export default function AdminCategories() {
     loadCategories();
   }, [loadCategories]);
 
-  const { version, signalerChangement } = useSync();
+  const { version, signalerChangement, adminStats } = useSync();
+  // Nombre de propositions en attente (même chiffre que la barre latérale)
+  const nbPropositions = adminStats?.categories?.en_attente || 0;
   const versionVue = useRef(version);
   useEffect(() => {
     if (version === versionVue.current) return;
@@ -218,6 +220,14 @@ export default function AdminCategories() {
             >
               <Icon size={15} />
               {tab.label}
+              {tab.value === "en_attente" && nbPropositions > 0 && (
+                <span
+                  className={styles.tabBadge}
+                  aria-label={`${nbPropositions} proposition(s) en attente`}
+                >
+                  {nbPropositions > 99 ? "99+" : nbPropositions}
+                </span>
+              )}
             </button>
           );
         })}
