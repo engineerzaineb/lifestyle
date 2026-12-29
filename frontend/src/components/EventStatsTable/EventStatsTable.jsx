@@ -6,7 +6,7 @@ export default function EventStatsTable({ rows = [] }) {
   const exportCSV = () => {
     const header = [
       "Titre", "Statut", "Vues", "Inscriptions", "Capacité",
-      "Revenus (DT)", "Remplissage (%)", "Conversion (%)",
+      "Revenus (DT)", "Remplissage (%)",
     ];
     const lines = rows.map((r) => [
       `"${r.titre.replace(/"/g, '""')}"`,
@@ -16,7 +16,6 @@ export default function EventStatsTable({ rows = [] }) {
       r.capacite,
       r.revenue,
       r.remplissage,
-      r.conversion,
     ].join(","));
     const csv = [header.join(","), ...lines].join("\n");
     const blob = new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8;" });
@@ -55,7 +54,6 @@ export default function EventStatsTable({ rows = [] }) {
               <th>Inscrits</th>
               <th>Revenus</th>
               <th>Remplissage</th>
-              <th>Conversion</th>
             </tr>
           </thead>
           <tbody>
@@ -76,7 +74,6 @@ export default function EventStatsTable({ rows = [] }) {
                   </div>
                   <span className={styles.barLabel}>{r.remplissage}%</span>
                 </td>
-                <td>{r.conversion}%</td>
               </tr>
             ))}
           </tbody>

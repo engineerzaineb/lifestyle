@@ -1003,9 +1003,20 @@ class EventViewSet(viewsets.ModelViewSet):
                 'inscriptions': inscr_par_date.get(d, 0),
             })
 
-        total_vues = sum(p['vues'] for p in serie)
-        total_inscr = sum(p['inscriptions'] for p in serie)
-        conversion = round(total_inscr / total_vues * 100, 1) if total_vues else 0
+        # Taux de conversion : part des visiteurs (personnes) qui ont réservé
+        vues_periode = EventView.objects.filter(event__in=mes_events, viewed_at__gte=debut)
+        visiteurs_connectes = set(
+            vues_periode.filter(user__isnull=False).values_list('user_id', flat=True))
+        visiteurs_anonymes = set(
+            vues_periode.filter(user__isnull=True, ip_address__isnull=False)
+            .values_list('ip_address', flat=True))
+        reservateurs = set(
+            Reservation.objects.filter(event__in=mes_events, statut='confirmee',
+                                       date_reservation__gte=debut)
+            .values_list('user_id', flat=True))
+        nb_visiteurs = len(visiteurs_connectes) + len(visiteurs_anonymes)
+        nb_convertis = len(reservateurs & visiteurs_connectes)
+        conversion = round(nb_convertis / nb_visiteurs * 100, 1) if nb_visiteurs else 0
 
         stats_events = []
         for ev in mes_events.exclude(statut='brouillon').order_by('-date_evenement'):
@@ -1021,7 +1032,6 @@ class EventViewSet(viewsets.ModelViewSet):
                 'capacite': capacite,
                 'revenue': float(ev.revenue_total),
                 'remplissage': round(inscrits / capacite * 100) if capacite else 0,
-                'conversion': round(inscrits / vues * 100, 1) if vues else 0,
             })
 
         reservations_recentes = [
@@ -1043,6 +1053,8 @@ class EventViewSet(viewsets.ModelViewSet):
         return Response({
             'periode': periode,
             'conversion': conversion,
+            'visiteurs': nb_visiteurs,
+            'visiteurs_convertis': nb_convertis,
             'serie': serie,
             'stats_events': stats_events,
             'reservations_recentes': reservations_recentes,

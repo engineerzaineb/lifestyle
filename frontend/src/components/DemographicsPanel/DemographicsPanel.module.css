@@ -75,20 +75,65 @@
   margin: 0 0 12px;
 }
 
-.bars {
+.donutWrap {
+  position: relative;
+  margin: 0 auto 14px;
+}
+
+.centre {
+  position: absolute;
+  inset: 0;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-}
-
-.barRow {
-  display: grid;
-  grid-template-columns: 72px 1fr auto;
   align-items: center;
-  gap: 10px;
+  justify-content: center;
+  pointer-events: none;
 }
 
-.barLabel {
+.centreValeur {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--color-text);
+  line-height: 1.1;
+}
+
+.centreLabel {
+  max-width: 76px;
+  font-size: 11px;
+  color: var(--color-text-muted);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.legende {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.legendeLigne {
+  display: grid;
+  grid-template-columns: 10px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px;
+  border-radius: 6px;
+}
+
+.legendeActive { background: var(--color-surface-alt); }
+
+.pastille {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.legendeLabel {
   font-size: 12px;
   color: var(--color-text);
   white-space: nowrap;
@@ -96,21 +141,7 @@
   text-overflow: ellipsis;
 }
 
-.barTrack {
-  height: 8px;
-  background: var(--color-surface-alt);
-  border-radius: 999px;
-  overflow: hidden;
-}
-
-.barFill {
-  height: 100%;
-  background: var(--color-primary);
-  border-radius: 999px;
-  min-width: 2px;
-}
-
-.barValue {
+.legendeValeur {
   font-size: 11px;
   color: var(--color-text-muted);
   white-space: nowrap;

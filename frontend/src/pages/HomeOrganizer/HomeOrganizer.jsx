@@ -133,7 +133,8 @@ export default function HomeOrganizer() {
             <div className={styles.conversionBanner}>
               <TrendingUp size={16} />
               <span>
-                Taux de conversion : <strong>{dashboard.conversion}%</strong> des visiteurs réservent une place
+                Taux de conversion : <strong>{dashboard.conversion}%</strong> des visiteurs ont réservé
+                {dashboard.visiteurs > 0 && ` (${dashboard.visiteurs_convertis} sur ${dashboard.visiteurs})`}
               </span>
             </div>
           )}
