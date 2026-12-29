@@ -36,15 +36,31 @@ export default function AdminCategories() {
   const [form, setForm] = useState(EMPTY_FORM);
   const [formError, setFormError] = useState("");
 
- const loadCategories = useCallback(() => {
+  // Numéro de la dernière demande : une réponse plus ancienne est ignorée
+  const derniereDemande = useRef(0);
+
+  const loadCategories = useCallback(() => {
+    const numero = ++derniereDemande.current;
     fetchCategories(activeTab)
-      .then(setCategories)
+      .then((liste) => {
+        if (numero === derniereDemande.current) setCategories(liste);
+      })
       .catch((err) => {
         console.error("Erreur chargement catégories:", err);
-        console.warn("Impossible de charger les catégories");
+        if (numero === derniereDemande.current) setCategories([]);
       })
-      .finally(() => setLoading(false));
+      .finally(() => {
+        if (numero === derniereDemande.current) setLoading(false);
+      });
   }, [activeTab]);
+
+  // Change d'onglet : vide la liste et recharge
+  const changerOnglet = (onglet) => {
+    if (onglet === activeTab) return;
+    setCategories([]);
+    setLoading(true);
+    setActiveTab(onglet);
+  };
 
   useEffect(() => {
     loadCategories();
@@ -195,7 +211,7 @@ export default function AdminCategories() {
           return (
             <button
               key={tab.value}
-              onClick={() => setActiveTab(tab.value)}
+              onClick={() => changerOnglet(tab.value)}
               className={`${styles.tab} ${
                 activeTab === tab.value ? styles.tabActive : ""
               }`}
