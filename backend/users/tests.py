@@ -223,3 +223,35 @@ class SuppressionDuCompte(Base):
         self.client.force_authenticate(admin)
         r = self.client.post(self.URL, {'mot_de_passe': MDP}, format='json')
         self.assertEqual(r.status_code, 403)
+
+    def test_admin_supprime_un_compte_avec_motif(self):
+        from .models import JournalActivite
+        admin = User.objects.create_user('a@test.tn', MDP, prenom='A', nom='A', role='admin')
+        self.client.force_authenticate(admin)
+        url = f'/api/auth/admin/users/{self.user.pk}/supprimer/'
+        r = self.client.post(url, {'motif': 'Demande par e-mail'}, format='json')
+        self.assertEqual(r.status_code, 200, r.data)
+        self.assertTrue(r.data['est_supprime'])
+        self.assertFalse(r.data['is_active'])
+        log = JournalActivite.objects.get(action='supprime', concerne=self.user)
+        self.assertEqual((log.acteur, log.motif), (admin, 'Demande par e-mail'))
+        # Déjà supprimé, et ne peut plus être réactivé
+        self.assertEqual(self.client.post(url, {}, format='json').status_code, 400)
+        r = self.client.post(f'/api/auth/admin/users/{self.user.pk}/toggle-active/', {}, format='json')
+        self.assertEqual(r.status_code, 400)
+
+    def test_admin_ne_supprime_ni_admin_ni_lui_meme_ni_compte_avec_reservation(self):
+        admin = User.objects.create_user('a@test.tn', MDP, prenom='A', nom='A', role='admin')
+        autre_admin = User.objects.create_user('b@test.tn', MDP, prenom='B', nom='B', role='admin')
+        self.reserver(self.evenement(10))
+        self.client.force_authenticate(admin)
+        for cible in (admin, autre_admin, self.user):
+            r = self.client.post(f'/api/auth/admin/users/{cible.pk}/supprimer/', {}, format='json')
+            self.assertEqual(r.status_code, 400, cible.email)
+        self.assertTrue(User.objects.get(pk=self.user.pk).is_active)
+
+    def test_utilisateur_simple_ne_peut_pas_supprimer_un_autre_compte(self):
+        autre = User.objects.create_user('autre@test.tn', MDP, prenom='X', nom='X')
+        self.client.force_authenticate(self.user)
+        r = self.client.post(f'/api/auth/admin/users/{autre.pk}/supprimer/', {}, format='json')
+        self.assertEqual(r.status_code, 403)

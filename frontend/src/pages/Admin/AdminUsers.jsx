@@ -1,10 +1,10 @@
 import { useState, useEffect, useMemo, useRef } from "react";
 import {
   Search, Users, ShieldCheck, Star, Ban, CheckCircle,
-  Mail, MapPin, Calendar, Ticket, X, UserCog, Filter, Package, History,
+  Mail, MapPin, Calendar, Ticket, X, UserCog, Filter, Package, History, Trash2,
 } from "lucide-react";
 import {
-  fetchUsers, toggleUserActive, toggleUserOrganisateur,
+  fetchUsers, toggleUserActive, toggleUserOrganisateur, supprimerUser,
   fetchPacks, assignerPack, retirerPack, fetchJournal,
 } from "../../services/adminService";
 import { useToastContext } from "../../components/iu/Toast/ToastProvider";
@@ -93,6 +93,33 @@ useEffect(() => {
     } catch (err) {
       console.error("Erreur toggle active:", err);
       toast.error(err.response?.data?.detail || "Action impossible");
+    } finally {
+      setProcessing(false);
+    }
+  };
+
+  // Supprime le compte (données personnelles effacées, réservations et paiements gardés)
+  const handleSupprimer = async (u) => {
+    const motif = window.prompt(
+      `Supprimer définitivement le compte de ${u.nom_complet} ?\n` +
+      "Ses données personnelles seront effacées. Ses réservations passées et ses paiements restent, sans son nom.\n\n" +
+      "Motif (facultatif, gardé dans le journal) :",
+      ""
+    );
+    if (motif === null) return;
+
+    setProcessing(true);
+    try {
+      const updated = await supprimerUser(u.id, motif.trim());
+      replaceUser(updated);
+      toast.success("Compte supprimé");
+      // Recharge l'historique pour afficher la suppression et son motif
+      fetchJournal({ concerne: u.id })
+        .then((data) => setHistorique(data.results || []))
+        .catch(() => {});
+    } catch (err) {
+      console.error("Erreur suppression compte:", err);
+      toast.error(err.response?.data?.detail || "Suppression impossible");
     } finally {
       setProcessing(false);
     }
@@ -254,7 +281,11 @@ useEffect(() => {
                       <Package size={10} /> {u.abonnement.pack.nom}
                     </span>
                   )}
-                  {!u.is_active && (
+                  {u.est_supprime ? (
+                    <span className={`${styles.badge} ${styles.badgeInactive}`}>
+                      <Trash2 size={10} /> Supprimé
+                    </span>
+                  ) : !u.is_active && (
                     <span className={`${styles.badge} ${styles.badgeInactive}`}>
                       <Ban size={10} /> Désactivé
                     </span>
@@ -433,6 +464,11 @@ useEffect(() => {
                 <p className={styles.warnBox}>
                   Vous ne pouvez pas modifier votre propre compte.
                 </p>
+              ) : selected.est_supprime ? (
+                <p className={styles.warnBox}>
+                  Ce compte a été supprimé : ses données personnelles ont été effacées.
+                  Ses réservations passées et ses paiements sont gardés, sans son nom.
+                </p>
               ) : (
                 <div className={styles.actions}>
                   <button
@@ -458,6 +494,14 @@ useEffect(() => {
                     ) : (
                       <><CheckCircle size={15} /> Réactiver le compte</>
                     )}
+                  </button>
+
+                  <button
+                    onClick={() => handleSupprimer(selected)}
+                    disabled={processing}
+                    className={styles.btnDelete}
+                  >
+                    <Trash2 size={15} /> Supprimer le compte
                   </button>
                 </div>
               )}

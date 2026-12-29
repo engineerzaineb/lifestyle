@@ -319,6 +319,7 @@ class AdminUserListSerializer(serializers.ModelSerializer):
     nb_reservations = serializers.SerializerMethodField()
     demande_statut = serializers.SerializerMethodField()
     abonnement = serializers.SerializerMethodField()
+    est_supprime = serializers.SerializerMethodField()
 
     class Meta:
         model = User
@@ -327,8 +328,14 @@ class AdminUserListSerializer(serializers.ModelSerializer):
             'telephone', 'ville', 'role', 'is_organisateur',
             'is_active', 'created_at',
             'nb_events', 'nb_reservations', 'demande_statut', 'abonnement',
+            'est_supprime',
         ]
         read_only_fields = fields
+
+    # Vrai si le compte a été supprimé (par l'utilisateur ou un administrateur)
+    def get_est_supprime(self, obj):
+        from .suppression import est_supprime
+        return est_supprime(obj)
 
     # Nom complet de l'utilisateur
     def get_nom_complet(self, obj):

@@ -23,6 +23,7 @@ from .views_admin import (
     AdminUsersListView,
     AdminUserToggleActiveView,
     AdminUserToggleOrganisateurView,
+    AdminUserSupprimerView,
     AdminStatsView,
     AdminUserAbonnementView,
     AdminJournalView,
@@ -81,6 +82,7 @@ urlpatterns = [
     path('admin/users/', AdminUsersListView.as_view(), name='admin-users-list'),
     path('admin/users/<int:pk>/toggle-active/', AdminUserToggleActiveView.as_view(), name='admin-user-toggle-active'),
     path('admin/users/<int:pk>/toggle-organisateur/', AdminUserToggleOrganisateurView.as_view(), name='admin-user-toggle-organisateur'),
+    path('admin/users/<int:pk>/supprimer/', AdminUserSupprimerView.as_view(), name='admin-user-supprimer'),
     path('admin/stats/', AdminStatsView.as_view(), name='admin-stats'),
     path('admin/journal/', AdminJournalView.as_view(), name='admin-journal'),
     # Administration : packs et abonnements

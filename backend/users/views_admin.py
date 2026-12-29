@@ -8,6 +8,7 @@ from django.utils import timezone
 
 from .models import User, DemandeOrganisateur, Interet, Pack, Abonnement, journaliser, resume_abonnement
 from .serializers import AdminUserListSerializer
+from .suppression import est_supprime, raison_de_garder_compte, supprimer_compte
 from events.models import notifier
 from .models import historiser_demande
 
@@ -83,12 +84,48 @@ class AdminUserToggleActiveView(APIView):
                 {'detail': "Un compte administrateur ne peut pas être désactivé ici."},
                 status=status.HTTP_400_BAD_REQUEST)
 
+        if est_supprime(user):
+            return Response(
+                {'detail': "Ce compte a été supprimé : il ne peut pas être réactivé."},
+                status=status.HTTP_400_BAD_REQUEST)
+
         user.is_active = not user.is_active
         user.save(update_fields=['is_active'])
         journaliser('utilisateur', 'active' if user.is_active else 'desactive',
                     cible=user, cible_nom=user.email, acteur=request.user, concerne=user,
                     motif=(request.data.get('motif') or '').strip())
 
+        return Response(AdminUserListSerializer(user).data)
+
+
+# Admin : supprimer le compte d'un utilisateur (données personnelles effacées, historique gardé)
+class AdminUserSupprimerView(APIView):
+    permission_classes = [IsAdminRole]
+
+    # Vérifie que la suppression est possible, puis supprime avec le motif dans le journal
+    def post(self, request, pk):
+        try:
+            user = User.objects.get(pk=pk)
+        except User.DoesNotExist:
+            return Response({'detail': 'Utilisateur introuvable'},
+                            status=status.HTTP_404_NOT_FOUND)
+
+        if user.id == request.user.id:
+            return Response({'detail': "Vous ne pouvez pas supprimer votre propre compte."},
+                            status=status.HTTP_400_BAD_REQUEST)
+        if user.role == 'admin' or user.is_superuser:
+            return Response({'detail': "Un compte administrateur ne peut pas être supprimé ici."},
+                            status=status.HTTP_400_BAD_REQUEST)
+        if est_supprime(user):
+            return Response({'detail': "Ce compte est déjà supprimé."},
+                            status=status.HTTP_400_BAD_REQUEST)
+
+        raison = raison_de_garder_compte(user, pour_admin=True)
+        if raison:
+            return Response({'detail': raison}, status=status.HTTP_400_BAD_REQUEST)
+
+        supprimer_compte(user, acteur=request.user, motif=(request.data.get('motif') or '').strip())
+        user.refresh_from_db()
         return Response(AdminUserListSerializer(user).data)
 
 

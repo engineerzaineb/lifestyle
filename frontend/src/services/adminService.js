@@ -66,6 +66,12 @@ export async function toggleUserActive(id) {
   return data;
 }
 
+// Admin : supprimer le compte d'un utilisateur (avec un motif)
+export async function supprimerUser(id, motif = "") {
+  const { data } = await api.post(`/auth/admin/users/${id}/supprimer/`, { motif });
+  return data;
+}
+
 // Admin : donner ou retirer le statut d'organisateur
 export async function toggleUserOrganisateur(id) {
   const { data } = await api.post(`/auth/admin/users/${id}/toggle-organisateur/`);
