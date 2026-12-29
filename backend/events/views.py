@@ -130,6 +130,11 @@ def apply_date_filter(qs, period):
 
 
 # Repère les mois écrits dans la recherche (ex : « concert mars »)
+# Motif « début de mot » : « ar » trouve « Art » ou « Ariana », mais pas « Marsa » ni « parc »
+def debut_de_mot(texte):
+    return r'\m' + re.escape(texte)
+
+
 def detect_months_in_query(query):
     if not query:
         return []
@@ -228,15 +233,19 @@ class EventViewSet(viewsets.ModelViewSet):
                 )
                 search_query = SearchQuery(q_texte, config='french', search_type='websearch')
 
+                # Un mot du titre, de la ville, du lieu, d'un tag ou de la catégorie commence par la recherche
+                motif = debut_de_mot(q_texte)
+                # La note sert au tri ; le filtre garde seulement les vraies correspondances
                 qs = qs.annotate(
-                    search_rank=SearchRank(vector, search_query)
+                    search_doc=vector,
+                    search_rank=SearchRank(vector, search_query),
                 ).filter(
-                    Q(search_rank__gt=0)
-                    | Q(titre__unaccent__icontains=q_texte)
-                    | Q(ville__unaccent__icontains=q_texte)
-                    | Q(lieu__unaccent__icontains=q_texte)
-                    | Q(tags__nom__unaccent__icontains=q_texte)
-                    | Q(categorie__nom__unaccent__icontains=q_texte)
+                    Q(search_doc=search_query)
+                    | Q(titre__unaccent__iregex=motif)
+                    | Q(ville__unaccent__iregex=motif)
+                    | Q(lieu__unaccent__iregex=motif)
+                    | Q(tags__nom__unaccent__iregex=motif)
+                    | Q(categorie__nom__unaccent__iregex=motif)
                 ).distinct()
 
                 self._search_active = True
@@ -563,11 +572,11 @@ class EventViewSet(viewsets.ModelViewSet):
         now = timezone.now()
         events = Event.objects.filter(
             statut='publie', is_valide=True, date_evenement__gte=now,
-            titre__unaccent__icontains=q,
+            titre__unaccent__iregex=debut_de_mot(q),
         ).values('id', 'titre')[:6]
 
         cats = Categorie.objects.filter(
-            is_validee=True, nom__unaccent__icontains=q,
+            is_validee=True, nom__unaccent__iregex=debut_de_mot(q),
         ).values('id', 'nom', 'slug')[:4]
 
         return Response({'events': list(events), 'categories': list(cats)})
