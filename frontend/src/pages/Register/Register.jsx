@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, startTransition } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   User, Mail, Phone, MapPin, Lock, Eye, EyeOff,
@@ -123,12 +123,15 @@ export default function Register() {
 
   // Vérifie le formulaire puis lance l'inscription
   // Fin de l'inscription Google/Facebook (un compte existant est simplement connecté)
+  // Connexion et changement de page ensemble, sinon la page d'inscription renvoie à l'accueil
   const finishSocialSignup = ({ access, refresh, user, nouveau }) => {
-    login(user, access, refresh);
-    if (nouveau) navigate("/onboarding/interests");
-    else if (user.role === "admin") navigate("/admin");
-    else if (user.is_organisateur) navigate("/dashboard");
-    else navigate("/home");
+    startTransition(() => {
+      login(user, access, refresh);
+      if (nouveau) navigate("/onboarding/interests");
+      else if (user.role === "admin") navigate("/admin");
+      else if (user.is_organisateur) navigate("/dashboard");
+      else navigate("/home");
+    });
   };
 
   const handleSubmit = (e) => {

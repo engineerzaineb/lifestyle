@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, startTransition } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import {
   Mail, Lock, Eye, EyeOff, ArrowRight, Check, AlertCircle
@@ -49,8 +49,9 @@ export default function Login() {
 
       const { access, refresh, user } = response;
 
-      login(user, access, refresh);
-
+      // Connexion et changement de page ensemble, sinon la page de connexion renvoie à l'accueil
+      startTransition(() => {
+        login(user, access, refresh);
         if (redirectTo) {
           navigate(redirectTo);
         } else if (user.role === "admin") {
@@ -60,6 +61,7 @@ export default function Login() {
         } else {
           navigate("/home");
         }
+      });
     } catch (err) {
       if (err.response?.status === 401) {
         setGlobalError("Email ou mot de passe incorrect.");
@@ -81,12 +83,14 @@ export default function Login() {
 
   // Fin de la connexion Google/Facebook (un nouveau compte choisit d'abord ses centres d'intérêt)
   const finishSocialLogin = ({ access, refresh, user, nouveau }) => {
-    login(user, access, refresh);
-    if (nouveau) navigate("/onboarding/interests");
-    else if (redirectTo) navigate(redirectTo);
-    else if (user.role === "admin") navigate("/admin");
-    else if (user.is_organisateur) navigate("/dashboard");
-    else navigate("/home");
+    startTransition(() => {
+      login(user, access, refresh);
+      if (nouveau) navigate("/onboarding/interests");
+      else if (redirectTo) navigate(redirectTo);
+      else if (user.role === "admin") navigate("/admin");
+      else if (user.is_organisateur) navigate("/dashboard");
+      else navigate("/home");
+    });
   };
 
   return (
