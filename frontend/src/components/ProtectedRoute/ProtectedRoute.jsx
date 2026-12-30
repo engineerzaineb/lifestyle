@@ -9,7 +9,8 @@ export default function ProtectedRoute({ children, roles, requireOrganisateur })
   if (!isLoaded) return null;
 
   if (!isAuthenticated) {
-    return <Navigate to="/login" state={{ from: location.pathname }} replace />;
+    // On garde aussi les paramètres (ex. ?session_id= au retour d'un paiement)
+    return <Navigate to="/login" state={{ from: location.pathname + location.search }} replace />;
   }
 
   if (requireOrganisateur && !user.is_organisateur && user.role !== "admin") {

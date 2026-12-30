@@ -22,7 +22,10 @@ export default function Login() {
   const [globalError, setGlobalError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
-  const redirectTo = location.state?.from || null;
+  // Page où revenir après la connexion (seulement une adresse interne, jamais un autre site)
+  const suivant = new URLSearchParams(location.search).get("suivant");
+  const suivantSur = suivant && suivant.startsWith("/") && !suivant.startsWith("//") ? suivant : null;
+  const redirectTo = location.state?.from || suivantSur || null;
 
   const validate = () => {
     const newErrors = {};
