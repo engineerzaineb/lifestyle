@@ -4,6 +4,7 @@ import { SyncProvider } from "./context/SyncContext";
 import { useAuth } from "./context/useAuth";
 
 import ErrorBoundary from "./components/ErrorBoundary/ErrorBoundary";
+import ScrollToTop from "./components/ScrollToTop/ScrollToTop";
 import ProtectedRoute from "./components/ProtectedRoute/ProtectedRoute";
 
 import { ToastProvider } from "./components/iu/Toast/ToastProvider";
@@ -191,6 +192,7 @@ function AppContent() {
         </Routes>
       </main>
       {!isAdminArea && <Footer />}
+      <ScrollToTop />
       
     </>
   );

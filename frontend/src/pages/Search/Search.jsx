@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Sparkles } from "lucide-react";
+import { Sparkles, MapPin } from "lucide-react";
 import { fetchEvents, fetchRecommendations } from "../../services/eventService";
 import {
   getDefaultFilters,
@@ -29,6 +29,8 @@ export default function Search() {
   const [filters, setFilters] = useState(() => parseFiltersFromUrl(searchParams));
   const [sort, setSort] = useState(searchParams.get("sort") || "relevance");
   const [isPersonalized, setIsPersonalized] = useState(false);
+  // Ville sans événement : la ville la plus proche proposée par le serveur
+  const [villeProche, setVilleProche] = useState(null);
 
   const debouncedFilters = useDebounce(filters, 200);
 
@@ -53,6 +55,7 @@ export default function Search() {
 
         if (!cancelled) {
           setResults(data.results || []);
+          setVilleProche(data.ville_proche || null);
         }
       } catch (err) {
         console.error("Erreur Search:", err);
@@ -95,6 +98,13 @@ export default function Search() {
       });
       return;
     }
+    if (field === "publics" && value) {
+      setFilters({
+        ...filters,
+        publics: filters.publics.filter((p) => p !== value),
+      });
+      return;
+    }
     if (field === "prix") {
       setFilters({ ...filters, prix_min: 0, prix_max: 500 });
       return;
@@ -128,12 +138,24 @@ export default function Search() {
             </div>
           )}
 
+          {villeProche && !loading && (
+            <div className={styles.personalizedBanner}>
+              <MapPin size={16} />
+              <p>
+                Aucun événement à <strong>{villeProche.demandee}</strong> pour le moment. Voici les événements
+                à <strong>{villeProche.proposee}</strong>, la ville la plus proche
+                (environ {villeProche.distance_km} km).
+              </p>
+            </div>
+          )}
+
           <SearchSortBar
             count={results.length}
             filters={filters}
             sort={sort}
             onSortChange={setSort}
             onRemoveFilter={handleRemoveFilter}
+            onReset={handleReset}
           />
 
           <EventsGrid
@@ -143,7 +165,8 @@ export default function Search() {
             emptyTitle="Aucun résultat"
             emptyMessage="Essayez d'autres mots-clés ou ajustez les filtres."
             emptyActionLabel="Réinitialiser les filtres"
-            emptyActionTo="#"
+            emptyActionTo={null}
+            onEmptyAction={hasActiveFilters(filters) ? handleReset : null}
           />
         </div>
       </div>

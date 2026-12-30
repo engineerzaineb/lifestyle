@@ -237,7 +237,7 @@ export default function HomeOrganizer() {
               <h3 className={styles.tipsTitle}>Astuce du jour</h3>
               <p className={styles.tipsText}>
                 Ajoutez une <strong>image de qualité</strong> à vos événements augmente
-                les inscriptions de <strong>+40%</strong>. Les meilleurs formats : photo
+                les réservations de <strong>+40%</strong>. Les meilleurs formats : photo
                 de l'ambiance, du lieu, ou des intervenants.
               </p>
             </div>

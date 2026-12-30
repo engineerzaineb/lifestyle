@@ -86,3 +86,17 @@
 .sortSelect:focus {
   border-color: var(--color-primary);
 }
+/* Efface tous les filtres actifs d'un coup */
+.clearAll {
+  background: none;
+  border: none;
+  padding: 5px 6px;
+  color: var(--color-text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  font-family: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.clearAll:hover { color: var(--color-primary); }

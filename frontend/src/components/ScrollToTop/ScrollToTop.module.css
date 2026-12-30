@@ -1,0 +1,38 @@
+.bouton {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 900;
+  width: 46px;
+  height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--color-primary, #4f46e5), var(--color-pink, #ec4899));
+  color: #fff;
+  box-shadow: 0 8px 24px rgba(79, 70, 229, 0.35);
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(12px);
+  pointer-events: none;
+  transition: opacity 0.2s, transform 0.2s;
+}
+
+.visible {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.bouton:hover { transform: translateY(-2px); }
+
+.bouton:focus-visible {
+  outline: 3px solid var(--color-primary-light, #c7d2fe);
+  outline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+  .bouton { right: 16px; bottom: 16px; width: 42px; height: 42px; }
+}

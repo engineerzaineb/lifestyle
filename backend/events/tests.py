@@ -441,3 +441,23 @@ class CommandeDeDemonstration(APITestCase):
         with mock.patch('events.management.commands.preparer_demo.requests.get', return_value=reponse):
             call_command('preparer_demo', stdout=StringIO())
         self.assertEqual(demo.count(), 18)
+
+
+class VilleLaPlusProche(DonneesDeTest):
+    def test_ville_sans_evenement_propose_la_plus_proche(self):
+        dans = timezone.now() + timedelta(days=5)
+        hammamet = self.evenement('Concert à Hammamet', 'publie', True, dans)
+        sfax = self.evenement('Concert à Sfax', 'publie', True, dans)
+        Event.objects.filter(pk=hammamet.pk).update(ville='Hammamet')
+        Event.objects.filter(pk=sfax.pk).update(ville='Sfax')
+        Event.objects.filter(pk=self.publie.pk).update(ville='Sfax')
+
+        r = self.client.get('/api/events/', {'ville': 'Nabeul'})
+        self.assertEqual(r.data['ville_proche']['proposee'], 'Hammamet')
+        self.assertEqual([e['titre'] for e in r.data['results']], ['Concert à Hammamet'])
+        # Même chose quand la ville est écrite dans la recherche, sans accent
+        r = self.client.get('/api/events/', {'q': 'gabes'})
+        self.assertEqual(r.data['ville_proche']['demandee'], 'Gabès')
+        # Une ville qui a des événements, ou un mot qui n'est pas une ville : pas de proposition
+        self.assertNotIn('ville_proche', self.client.get('/api/events/', {'ville': 'Sfax'}).data)
+        self.assertNotIn('ville_proche', self.client.get('/api/events/', {'q': 'paris'}).data)

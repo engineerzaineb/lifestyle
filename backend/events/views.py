@@ -227,7 +227,10 @@ class EventViewSet(viewsets.ModelViewSet):
         qs = Event.objects.select_related('categorie', 'organisateur') \
                           .prefetch_related('tags', 'types_billets')
         user = self.request.user
-        params = self.request.query_params
+        # Paramètres de la recherche (remplacés pour chercher dans la ville la plus proche)
+        params = getattr(self, '_params_remplaces', None)
+        if params is None:
+            params = self.request.query_params
 
         # Étape 1 : recherche plein texte en français (PostgreSQL), avec les jours et mois écrits dans la recherche
         q = (params.get('q') or '').strip()
@@ -444,6 +447,58 @@ class EventViewSet(viewsets.ModelViewSet):
                     )
 
         return qs
+
+    # Liste des événements ; si une ville n'a aucun événement, propose ceux de la ville la plus proche
+    def list(self, request, *args, **kwargs):
+        response = super().list(request, *args, **kwargs)
+        nb = response.data.get('count') if isinstance(response.data, dict) else len(response.data)
+        if nb == 0:
+            proche = self._ville_la_plus_proche(request.query_params)
+            if proche:
+                params = request.query_params.copy()
+                params.pop('q', None)
+                params['ville'] = proche['proposee']
+                self._params_remplaces = params
+                response = super().list(request, *args, **kwargs)
+                self._params_remplaces = None
+                response.data['ville_proche'] = proche
+        return response
+
+    # Ville demandée (filtre ou mot recherché) sans événement : ville la plus proche qui en a
+    def _ville_la_plus_proche(self, params):
+        from .villes import coordonnees, distance_km, ville_connue
+
+        if params.get('mes_events') == 'true' or params.get('mes_brouillons') == 'true':
+            return None
+        villes = [v.strip() for v in (params.get('ville') or '').split(',') if v.strip()]
+        demandee = None
+        if len(villes) == 1:
+            demandee = ville_connue(villes[0]) or villes[0]
+        elif not villes and ville_connue(params.get('q')):
+            demandee = ville_connue(params.get('q'))
+        depart = coordonnees(demandee) if demandee else None
+        if not depart:
+            return None
+
+        # Mêmes filtres, sans la ville ni le mot : villes qui ont des événements
+        autres = params.copy()
+        autres.pop('q', None)
+        autres.pop('ville', None)
+        self._params_remplaces = autres
+        candidates = set(self.get_queryset().exclude(ville='').values_list('ville', flat=True))
+        self._params_remplaces = None
+
+        meilleure = None
+        for ville in candidates:
+            arrivee = coordonnees(ville)
+            if not arrivee or ville_connue(ville) == ville_connue(demandee):
+                continue
+            km = distance_km(depart, arrivee)
+            if meilleure is None or km < meilleure[1]:
+                meilleure = (ville, km)
+        if not meilleure:
+            return None
+        return {'demandee': demandee, 'proposee': meilleure[0], 'distance_km': round(meilleure[1])}
 
     # Crée un événement : brouillon, ou soumis à validation si les limites du pack le permettent
     def perform_create(self, serializer):

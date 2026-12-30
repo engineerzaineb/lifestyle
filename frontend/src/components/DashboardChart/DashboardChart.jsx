@@ -68,7 +68,7 @@ export default function DashboardChart({ serie = [] }) {
             <span className={`${styles.dot} ${styles.dotVues}`} /> Vues
           </span>
           <span className={styles.legendItem}>
-            <span className={`${styles.dot} ${styles.dotInscr}`} /> Inscriptions
+            <span className={`${styles.dot} ${styles.dotInscr}`} /> Places réservées
           </span>
         </div>
       </div>
@@ -129,7 +129,7 @@ export default function DashboardChart({ serie = [] }) {
           >
             <p className={styles.tooltipDate}>{formatLong(points[hover].date)}</p>
             <p><span className={`${styles.dot} ${styles.dotVues}`} /> {points[hover].vues} vues</p>
-            <p><span className={`${styles.dot} ${styles.dotInscr}`} /> {points[hover].inscriptions} inscriptions</p>
+            <p><span className={`${styles.dot} ${styles.dotInscr}`} /> {points[hover].inscriptions} place(s) réservée(s)</p>
           </div>
         )}
       </div>

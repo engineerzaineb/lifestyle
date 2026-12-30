@@ -24,7 +24,7 @@ export default function DashboardStats({ stats }) {
       />
       <StatCard
         icon={Users}
-        label="Inscriptions"
+        label="Places réservées"
         value={`${data.inscriptions.value}${data.inscriptions.total ? ` / ${data.inscriptions.total}` : ""}`}
         delta={data.inscriptions.delta}
         deltaLabel="cette semaine"

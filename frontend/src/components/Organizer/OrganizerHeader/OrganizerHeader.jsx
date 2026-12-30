@@ -36,7 +36,7 @@ export default function OrganizerHeader({ stats }) {
             value={formatCompactNumber(stats.totalViews)}
           />
           <StatCard
-            label="Inscriptions"
+            label="Places réservées"
             value={stats.totalRegistrations}
           />
           <StatCard

@@ -15,6 +15,7 @@ export default function EventsGrid({
   emptyActionTo = "/discover",
   skeletonCount = 6,
   onUnfavorite,
+  onEmptyAction,
 }) {
 
   if (loading) {
@@ -51,7 +52,12 @@ export default function EventsGrid({
         </div>
         <h3 className={styles.emptyTitle}>{emptyTitle}</h3>
         <p className={styles.emptyMessage}>{emptyMessage}</p>
-        {emptyActionTo && (
+        {onEmptyAction ? (
+          <button type="button" onClick={onEmptyAction} className={styles.emptyAction}>
+            <Compass size={14} />
+            {emptyActionLabel}
+          </button>
+        ) : emptyActionTo && (
           <Link to={emptyActionTo} className={styles.emptyAction}>
             <Compass size={14} />
             {emptyActionLabel}

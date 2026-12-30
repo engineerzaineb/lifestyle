@@ -68,7 +68,7 @@ function GridVariant({ event, onAction }) {
           </div>
           <div className={styles.miniStat}>
             <p className={styles.miniStatValue}>{event.inscriptions || 0}</p>
-            <p className={styles.miniStatLabel}>Inscrits</p>
+            <p className={styles.miniStatLabel}>Réservées</p>
           </div>
           <div className={styles.miniStat}>
             <p className={styles.miniStatValue}>{fillRate}%</p>

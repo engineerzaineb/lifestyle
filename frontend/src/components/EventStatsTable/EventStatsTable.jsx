@@ -5,7 +5,7 @@ import styles from "./EventStatsTable.module.css";
 export default function EventStatsTable({ rows = [] }) {
   const exportCSV = () => {
     const header = [
-      "Titre", "Statut", "Vues", "Inscriptions", "Capacité",
+      "Titre", "Statut", "Vues", "Places réservées", "Capacité",
       "Revenus (DT)", "Remplissage (%)",
     ];
     const lines = rows.map((r) => [
@@ -51,7 +51,7 @@ export default function EventStatsTable({ rows = [] }) {
             <tr>
               <th>Événement</th>
               <th>Vues</th>
-              <th>Inscrits</th>
+              <th>Places réservées</th>
               <th>Revenus</th>
               <th>Remplissage</th>
             </tr>
