@@ -10,7 +10,7 @@ import Textarea from "../../components/iu/Textarea/Textarea";
 import TicketsManager from "../../components/TicketsManager/TicketsManager";
 import { VILLES_TUNISIE } from "../../utils/constants";
 import { useCategories } from "../../hooks/useCategories";
-import CategoryIcon from "../../components/CategoryIcon/CategoryIcon";
+import ChoixCategories, { MAX_CATEGORIES } from "../../components/ChoixCategories/ChoixCategories";
 import { createEvent } from "../../services/eventService";
 import {
   createEmptyTicket,
@@ -32,7 +32,8 @@ export default function CreateEvent() {
   const [form, setForm] = useState({
     titre: "",
     description: "",
-    categorie_slug: "",
+    // Catégories choisies : la première est la principale
+    categories_choisies: [],
     tags: [],
     date_evenement: "",
     heure_evenement: "",
@@ -64,8 +65,8 @@ export default function CreateEvent() {
     const errs = {};
     if (!form.titre.trim()) errs.titre = "Titre requis";
     if (!form.description.trim()) errs.description = "Description requise";
-    if (!form.categorie_slug && !form.nouvelle_categorie_nom.trim()) {
-      errs.categorie_slug = "Catégorie requise";
+    if (!form.categories_choisies.length && !form.nouvelle_categorie_nom.trim()) {
+      errs.categories_choisies = "Catégorie requise";
     }
     if (!form.date_evenement) errs.date_evenement = "Date requise";
     if (!form.heure_evenement) errs.heure_evenement = "Heure requise";
@@ -157,18 +158,25 @@ export default function CreateEvent() {
         is_draft: form.publishMode === "draft",
       };
 
+      const choisies = form.categories_choisies;
       if (showNouvelleCat && form.nouvelle_categorie_nom.trim()) {
+        // La nouvelle catégorie proposée est la principale
         payload.nouvelle_categorie = {
           nom: form.nouvelle_categorie_nom.trim(),
           couleur: "#4F46E5",
         };
         payload.categorie_slug = "";
+        payload.autres_categories_slugs = choisies.slice(0, MAX_CATEGORIES - 1);
+      } else {
+        payload.categorie_slug = choisies[0] || "";
+        payload.autres_categories_slugs = choisies.slice(1, MAX_CATEGORIES);
       }
 
       delete payload.types_billets;
       delete payload.coverPreview;
       delete payload.publishMode;
       delete payload.nouvelle_categorie_nom;
+      delete payload.categories_choisies;
 
       await createEvent(payload);
 
@@ -354,38 +362,34 @@ function Step1Infos({ form, errors, updateField, tagInput, setTagInput, handleTa
 
         <div>
           <label style={{ fontSize: 12, fontWeight: 600, marginBottom: 8, display: "block" }}>
-            Catégorie <span style={{ color: "var(--color-danger)" }}>*</span>
+            Catégories <span style={{ color: "var(--color-danger)" }}>*</span>
           </label>
-          <div className={styles.categoriesGrid}>
-            {categories.map((cat) => (
-              <button
-                key={cat.slug}
-                type="button"
-                onClick={() => {
-                  updateField("categorie_slug", cat.slug);
-                  setShowNouvelleCat(false);
-                  updateField("nouvelle_categorie_nom", "");
-                }}
-                className={`${styles.categoryBtn} ${form.categorie_slug === cat.slug && !showNouvelleCat ? styles.selected : ""}`}
-              >
-                <span className={styles.categoryIcon} style={{ color: cat.couleur }}>
-                  <CategoryIcon name={cat.icone} size={16} />
-                </span>
-                {cat.nom}
-              </button>
-            ))}
+          <ChoixCategories
+            categories={categories}
+            choisies={form.categories_choisies}
+            onChange={(liste) => updateField("categories_choisies", liste)}
+            max={showNouvelleCat ? MAX_CATEGORIES - 1 : MAX_CATEGORIES}
+            principaleAilleurs={showNouvelleCat}
+          >
             <button
               type="button"
               onClick={() => {
-                setShowNouvelleCat(true);
-                updateField("categorie_slug", "");
+                if (showNouvelleCat) {
+                  setShowNouvelleCat(false);
+                  updateField("nouvelle_categorie_nom", "");
+                } else {
+                  // La nouvelle catégorie compte parmi les 3
+                  setShowNouvelleCat(true);
+                  updateField("categories_choisies", form.categories_choisies.slice(0, MAX_CATEGORIES - 1));
+                }
               }}
+              aria-pressed={showNouvelleCat}
               className={`${styles.categoryBtn} ${showNouvelleCat ? styles.selected : ""}`}
             >
               <span className={styles.categoryIcon}>➕</span>
               Autre…
             </button>
-          </div>
+          </ChoixCategories>
 
           {showNouvelleCat && (
             <div style={{ marginTop: 10 }}>
@@ -401,13 +405,13 @@ function Step1Infos({ form, errors, updateField, tagInput, setTagInput, handleTa
                 }}
               />
               <p style={{ fontSize: 11, color: "var(--color-text-subtle)", marginTop: 4 }}>
-                Elle sera soumise à la validation d'un administrateur.
+                Elle sera la catégorie principale et soumise à la validation d'un administrateur.
               </p>
             </div>
           )}
 
-          {errors.categorie_slug && (
-            <p style={{ fontSize: 11, color: "var(--color-danger)", marginTop: 4 }}>{errors.categorie_slug}</p>
+          {errors.categories_choisies && (
+            <p style={{ fontSize: 11, color: "var(--color-danger)", marginTop: 4 }}>{errors.categories_choisies}</p>
           )}
         </div>
 
@@ -560,7 +564,11 @@ function Step2Tickets({ form, errors, updateField }) {
 
 // Étape 3 : image et publication
 function Step3Publish({ form, categories, updateField, handleImageChange, removeImage }) {
-  const categoryInfo = categories.find((c) => c.slug === form.categorie_slug);
+  // Noms des catégories choisies (la nouvelle proposée en premier)
+  const nomsCategories = [
+    ...(form.nouvelle_categorie_nom.trim() ? [`${form.nouvelle_categorie_nom.trim()} (proposée)`] : []),
+    ...form.categories_choisies.map((slug) => categories.find((c) => c.slug === slug)?.nom).filter(Boolean),
+  ];
 
   return (
     <>
@@ -613,9 +621,7 @@ function Step3Publish({ form, categories, updateField, handleImageChange, remove
           <div className={styles.previewItem}>
             <span className={styles.previewLabelKey}>Catégorie</span>
             <span className={styles.previewValue}>
-              {categoryInfo
-                ? categoryInfo.nom
-                : form.nouvelle_categorie_nom ? `${form.nouvelle_categorie_nom} (proposée)` : "—"}
+              {nomsCategories.length ? nomsCategories.join(", ") : "—"}
             </span>
           </div>
           <div className={styles.previewItem}>

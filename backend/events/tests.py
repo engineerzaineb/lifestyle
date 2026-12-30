@@ -512,3 +512,59 @@ class NotificationsAdminTraitees(DonneesDeTest):
         r = self.client.post(f'/api/auth/admin/demandes-organisateur/{demande.pk}/refuser/', {'motif': 'Incomplet'}, format='json')
         self.assertEqual(r.status_code, 200, r.data)
         self.assertEqual(self.non_lues(self.admin), 0)
+
+
+class PlusieursCategories(DonneesDeTest):
+    def setUp(self):
+        super().setUp()
+        self.sport = Categorie.objects.create(nom='Sport', is_validee=True)
+        self.food = Categorie.objects.create(nom='Food', is_validee=True)
+        self.tech = Categorie.objects.create(nom='Tech', is_validee=True)
+
+    def test_creer_avec_trois_categories_au_plus(self):
+        self.client.force_authenticate(self.orga)
+        r = self.client.post('/api/events/', {
+            'titre': 'Course gourmande', 'is_draft': True,
+            'categorie_slug': self.sport.slug,
+            # La principale répétée et une 4e catégorie sont ignorées
+            'autres_categories_slugs': [self.sport.slug, self.food.slug, self.cat.slug, self.tech.slug],
+        }, format='json')
+        self.assertEqual(r.status_code, 201, r.data)
+        event = Event.objects.get(pk=r.data['id'])
+        self.assertEqual(event.categorie, self.sport)
+        self.assertEqual(set(event.autres_categories.values_list('slug', flat=True)), {self.food.slug, self.cat.slug})
+
+    def test_modifier_les_autres_categories(self):
+        self.client.force_authenticate(self.orga)
+        url = f'/api/events/{self.publie.pk}/'
+        r = self.client.patch(url, {'autres_categories_slugs': [self.food.slug]}, format='json')
+        self.assertEqual(r.status_code, 200, r.data)
+        self.assertEqual([c['slug'] for c in r.data['autres_categories']], [self.food.slug])
+        # Liste vide : on retire les autres catégories
+        r = self.client.patch(url, {'autres_categories_slugs': []}, format='json')
+        self.assertEqual(r.data['autres_categories'], [])
+
+    def test_le_filtre_trouve_l_evenement_par_une_autre_categorie(self):
+        self.publie.autres_categories.add(self.food)
+        trouves = self.client.get('/api/events/', {'categorie': self.food.slug}).data['results']
+        self.assertEqual([e['id'] for e in trouves], [self.publie.pk])
+        # Filtre sur la principale et l'autre catégorie : l'événement n'apparaît qu'une fois
+        trouves = self.client.get('/api/events/', {'categorie': f'{self.cat.slug},{self.food.slug}'}).data['results']
+        self.assertEqual([e['id'] for e in trouves].count(self.publie.pk), 1)
+        # La recherche par mot trouve aussi l'autre catégorie
+        trouves = self.client.get('/api/events/', {'q': 'food'}).data['results']
+        self.assertIn(self.publie.pk, [e['id'] for e in trouves])
+
+    def test_categorie_utilisee_comme_autre_ne_peut_pas_etre_supprimee(self):
+        self.publie.autres_categories.add(self.food)
+        self.client.force_authenticate(self.admin)
+        r = self.client.delete(f'/api/categories/{self.food.pk}/')
+        self.assertEqual(r.status_code, 400)
+        self.assertTrue(Categorie.objects.filter(pk=self.food.pk).exists())
+
+    def test_la_page_de_l_evenement_donne_la_carte_de_l_organisateur(self):
+        info = self.client.get(f'/api/events/{self.publie.pk}/').data['organisateur_info']
+        self.assertEqual(info['nom'], 'Olfa Orga')
+        self.assertFalse(info['verifie'])
+        self.assertEqual(info['events_count'], Event.objects.filter(
+            organisateur=self.orga, statut='publie', is_valide=True).count())

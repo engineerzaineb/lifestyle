@@ -60,7 +60,14 @@ class CategorieSerializer(serializers.ModelSerializer):
 
     # Nombre d'événements de la catégorie
     def get_nb_events(self, obj):
-        return obj.evenements.count()
+        return obj.evenements.count() + obj.evenements_secondaires.count()
+
+
+# Catégorie en bref (nom, icône, couleur) pour les autres catégories d'un événement
+class CategorieCourteSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Categorie
+        fields = ['id', 'nom', 'slug', 'icone', 'couleur']
 
 
 # Données d'un tag
@@ -108,6 +115,7 @@ def url_couverture(obj, request):
 # Données courtes d'un événement pour les listes
 class EventListSerializer(TracabiliteEventMixin, serializers.ModelSerializer):
     categorie = CategorieSerializer(read_only=True)
+    autres_categories = CategorieCourteSerializer(many=True, read_only=True)
     organisateur_nom = serializers.CharField(source='organisateur_nom_complet', read_only=True)
     capacite_totale = serializers.IntegerField(read_only=True)
     prix_min = serializers.DecimalField(max_digits=10, decimal_places=2, read_only=True)
@@ -126,7 +134,7 @@ class EventListSerializer(TracabiliteEventMixin, serializers.ModelSerializer):
         fields = [
             'id', 'titre', 'description', 'date_evenement',
             'lieu', 'ville', 'statut',
-            'categorie', 'capacite_totale', 'prix_min',
+            'categorie', 'autres_categories', 'capacite_totale', 'prix_min',
             'has_bon_plan', 'reduction_max',
             'organisateur_nom', 'image_url', 'cover', 'created_at',
             'motif_refus',
@@ -171,6 +179,11 @@ class EventListSerializer(TracabiliteEventMixin, serializers.ModelSerializer):
 # Données complètes d'un événement (détail, création, modification)
 class EventDetailSerializer(TracabiliteEventMixin, serializers.ModelSerializer):
     categorie = CategorieSerializer(read_only=True)
+    autres_categories = CategorieCourteSerializer(many=True, read_only=True)
+    # Autres catégories choisies (2 au plus, en plus de la principale)
+    autres_categories_slugs = serializers.ListField(
+        child=serializers.CharField(max_length=60), write_only=True, required=False,
+    )
     tags = TagSerializer(many=True, read_only=True)
     types_billets = TypeBilletSerializer(many=True, read_only=True)
 
@@ -190,6 +203,7 @@ class EventDetailSerializer(TracabiliteEventMixin, serializers.ModelSerializer):
     missing_fields = serializers.SerializerMethodField()
 
     organisateur_nom = serializers.CharField(source='organisateur_nom_complet', read_only=True)
+    organisateur_info = serializers.SerializerMethodField()
     capacite_totale = serializers.IntegerField(read_only=True)
     places_restantes = serializers.IntegerField(read_only=True)
     cover = serializers.SerializerMethodField()
@@ -205,12 +219,12 @@ class EventDetailSerializer(TracabiliteEventMixin, serializers.ModelSerializer):
         fields = [
             'id', 'titre', 'description', 'date_evenement',
             'lieu', 'ville', 'statut', 'image', 'image_url', 'cover',
-            'categorie', 'tags', 'types_billets',
+            'categorie', 'autres_categories', 'tags', 'types_billets',
             'capacite','places_restantes', 'prix', 'capacite_totale', 'prix_min',
-            'organisateur', 'organisateur_nom', 'is_valide', 'motif_refus',
+            'organisateur', 'organisateur_nom', 'organisateur_info', 'is_valide', 'motif_refus',
             'created_at', 'updated_at',
             'completion_percentage', 'missing_fields',
-            'categorie_slug', 'nouvelle_categorie', 'tags_list',
+            'categorie_slug', 'nouvelle_categorie', 'autres_categories_slugs', 'tags_list',
             'types_billets_data', 'is_draft',
             'vues', 'inscriptions', 'revenue','is_favori',
             'public_enfants', 'public_jeunes', 'public_adultes',
@@ -315,6 +329,35 @@ class EventDetailSerializer(TracabiliteEventMixin, serializers.ModelSerializer):
                     })
         return attrs
 
+    # Carte de l'organisateur : nom de l'organisation validée, logo et nombre d'événements publiés
+    def get_organisateur_info(self, obj):
+        orga = obj.organisateur
+        if not orga:
+            return None
+        demande = getattr(orga, 'demande_organisateur', None)
+        validee = demande is not None and demande.statut == 'valide'
+        request = self.context.get('request')
+        logo = None
+        if validee and demande.logo:
+            logo = request.build_absolute_uri(demande.logo.url) if request else demande.logo.url
+        return {
+            'id': orga.id,
+            'nom': demande.nom_organisation if validee else f"{orga.prenom} {orga.nom}".strip(),
+            'prenom': orga.prenom,
+            'verifie': validee,
+            'logo': logo,
+            'events_count': Event.objects.filter(organisateur=orga, statut='publie', is_valide=True).count(),
+        }
+
+    # Autres catégories à partir de leurs slugs : 2 au plus, sans répéter la principale
+    def _autres_categories(self, slugs, principale):
+        choisies = []
+        for slug in slugs or []:
+            cat = Categorie.objects.filter(slug=slug).first()
+            if cat and cat != principale and cat not in choisies:
+                choisies.append(cat)
+        return choisies[:2]
+
     # Choisit la catégorie ou crée une nouvelle catégorie proposée
     def _resolve_categorie(self, validated_data, organisateur):
         slug = validated_data.pop('categorie_slug', None)
@@ -385,12 +428,14 @@ class EventDetailSerializer(TracabiliteEventMixin, serializers.ModelSerializer):
         tags_list = validated_data.pop('tags_list', [])
         types_billets_data = validated_data.pop('types_billets_data', [])
 
+        autres_slugs = validated_data.pop('autres_categories_slugs', [])
         categorie = self._resolve_categorie(validated_data, organisateur)
         validated_data['categorie'] = categorie
         validated_data['organisateur'] = organisateur
         validated_data['statut'] = 'brouillon' if is_draft else 'en_attente'
 
         event = Event.objects.create(**validated_data)
+        event.autres_categories.set(self._autres_categories(autres_slugs, categorie))
 
         if tags_list:
             event.tags.set(self._resolve_tags(tags_list))
@@ -408,9 +453,12 @@ class EventDetailSerializer(TracabiliteEventMixin, serializers.ModelSerializer):
         tags_list = validated_data.pop('tags_list', None)
         types_billets_data = validated_data.pop('types_billets_data', None)
 
+        autres_slugs = validated_data.pop('autres_categories_slugs', None)
         if 'categorie_slug' in validated_data or 'nouvelle_categorie' in validated_data:
             categorie = self._resolve_categorie(validated_data, organisateur)
             instance.categorie = categorie
+        if autres_slugs is not None:
+            instance.autres_categories.set(self._autres_categories(autres_slugs, instance.categorie))
 
         for attr, value in validated_data.items():
             setattr(instance, attr, value)

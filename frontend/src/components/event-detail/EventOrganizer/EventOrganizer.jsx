@@ -2,9 +2,12 @@ import { CheckCircle2 } from "lucide-react";
 import { getInitials } from "../../../utils/formatters";
 import styles from "./EventOrganizer.module.css";
 
-// Organisateur de l'événement
+// Organisateur de l'événement (nom de l'organisation, logo, événements publiés)
 export default function EventOrganizer({ organisateur }) {
-  if (!organisateur) return null;
+  if (!organisateur || typeof organisateur !== "object") return null;
+
+  const mots = (organisateur.nom || "").split(" ");
+  const initiales = getInitials(mots[0], mots[1]);
 
   return (
     <section className={styles.section}>
@@ -13,20 +16,22 @@ export default function EventOrganizer({ organisateur }) {
       </h2>
       <div className={styles.card}>
         <div className={styles.avatar}>
-          {getInitials(organisateur.prenom, organisateur.nom)}
+          {organisateur.logo
+            ? <img src={organisateur.logo} alt="" className={styles.logo} />
+            : initiales}
         </div>
         <div className={styles.info}>
           <p className={styles.name}>
-            {organisateur.prenom} {organisateur.nom}
+            {organisateur.nom}
             {organisateur.verifie && (
-              <span className={styles.verified}>
+              <span className={styles.verified} title="Organisateur vérifié">
                 <CheckCircle2 size={14} fill="currentColor" color="white" />
               </span>
             )}
           </p>
           <p className={styles.stats}>
-            <strong>{organisateur.events_count}</strong> événements ·{" "}
-            <strong>★ {organisateur.rating}</strong>
+            <strong>{organisateur.events_count}</strong>{" "}
+            {organisateur.events_count > 1 ? "événements publiés" : "événement publié"}
           </p>
         </div>
       </div>

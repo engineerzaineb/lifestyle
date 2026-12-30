@@ -229,7 +229,7 @@ class EventViewSet(viewsets.ModelViewSet):
     # Liste des événements avec recherche plein texte, filtres et tri
     def get_queryset(self):
         qs = Event.objects.select_related('categorie', 'organisateur') \
-                          .prefetch_related('tags', 'types_billets')
+                          .prefetch_related('tags', 'types_billets', 'autres_categories')
         user = self.request.user
         # Paramètres de la recherche (remplacés pour chercher dans la ville la plus proche)
         params = getattr(self, '_params_remplaces', None)
@@ -267,6 +267,7 @@ class EventViewSet(viewsets.ModelViewSet):
                     | Q(lieu__unaccent__iregex=motif)
                     | Q(tags__nom__unaccent__iregex=motif)
                     | Q(categorie__nom__unaccent__iregex=motif)
+                    | Q(autres_categories__nom__unaccent__iregex=motif)
                 ).distinct()
 
                 self._search_active = True
@@ -288,6 +289,7 @@ class EventViewSet(viewsets.ModelViewSet):
                         | Q(lieu__unaccent__iregex=motif_mot)
                         | Q(tags__nom__unaccent__iregex=motif_mot)
                         | Q(categorie__nom__unaccent__iregex=motif_mot)
+                        | Q(autres_categories__nom__unaccent__iregex=motif_mot)
                     )
                     toutes_les_dates &= condition
                 # Les événements dont la date correspond passent en premier
@@ -305,7 +307,10 @@ class EventViewSet(viewsets.ModelViewSet):
         if categorie:
             categorie_slugs = [c.strip() for c in categorie.split(',') if c.strip()]
             if categorie_slugs:
-                qs = qs.filter(categorie__slug__in=categorie_slugs)
+                # Catégorie principale ou une des autres catégories
+                qs = qs.filter(
+                    Q(categorie__slug__in=categorie_slugs) | Q(autres_categories__slug__in=categorie_slugs)
+                ).distinct()
 
         ville = params.get('ville')
         if ville:
@@ -643,7 +648,8 @@ class EventViewSet(viewsets.ModelViewSet):
          .prefetch_related('tags', 'types_billets')
 
         if user_cat_ids:
-            recommended = base_qs.filter(categorie_id__in=user_cat_ids)
+            recommended = base_qs.filter(
+                Q(categorie_id__in=user_cat_ids) | Q(autres_categories__in=user_cat_ids)).distinct()
             if not recommended.exists() and user.ville:
                 recommended = base_qs.filter(ville__iexact=user.ville)
             if not recommended.exists():
@@ -760,7 +766,9 @@ class EventViewSet(viewsets.ModelViewSet):
                 default=Value(len(user_cat_ids)),
                 output_field=IntegerField(),
             )
-            recommended = base_qs.filter(categorie_id__in=user_cat_ids).annotate(
+            recommended = base_qs.filter(
+                Q(categorie_id__in=user_cat_ids) | Q(autres_categories__in=user_cat_ids)
+            ).distinct().annotate(
                 _affinite_rank=ordering
             ).order_by('_affinite_rank', 'date_evenement')
         else:
@@ -1624,9 +1632,10 @@ class CategorieViewSet(viewsets.ModelViewSet):
     # Supprime une catégorie si aucun événement ne l'utilise
     def destroy(self, request, *args, **kwargs):
         categorie = self.get_object()
-        if categorie.evenements.exists():
+        nb_utilisations = categorie.evenements.count() + categorie.evenements_secondaires.count()
+        if nb_utilisations:
             return Response(
-                {'detail': f"Impossible de supprimer : {categorie.evenements.count()} "
+                {'detail': f"Impossible de supprimer : {nb_utilisations} "
                            f"événement(s) utilisent cette catégorie."},
                 status=status.HTTP_400_BAD_REQUEST,
             )

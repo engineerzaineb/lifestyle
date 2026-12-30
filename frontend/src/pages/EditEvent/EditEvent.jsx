@@ -8,6 +8,7 @@ import { fetchEvent, updateEvent } from "../../services/eventService";
 import { deleteMyEvent, getStatusDisplay } from "../../services/organizerService";
 import { VILLES_TUNISIE } from "../../utils/constants";
 import { useCategories } from "../../hooks/useCategories";
+import ChoixCategories, { MAX_CATEGORIES } from "../../components/ChoixCategories/ChoixCategories";
 import { useToastContext } from "../../components/iu/Toast/toastContext";
 
 import Input from "../../components/iu/Input/Input";
@@ -32,7 +33,8 @@ export default function EditEvent() {
   const [formData, setFormData] = useState({
     titre: "",
     description: "",
-    categorie_slug: "",
+    // Catégories choisies : la première est la principale
+    categories_choisies: [],
     tags: [],
     date_evenement: "",
     date_fin: "",
@@ -63,7 +65,8 @@ export default function EditEvent() {
         setFormData({
           titre: data.titre || "",
           description: data.description || "",
-          categorie_slug: data.categorie?.slug || "",
+          categories_choisies: [data.categorie, ...(data.autres_categories || [])]
+            .filter(Boolean).map((c) => c.slug),
           tags: (data.tags || []).map((t) => typeof t === "string" ? t : t.nom),
           date_evenement: data.date_evenement ? data.date_evenement.slice(0, 16) : "",
           date_fin: data.date_fin ? data.date_fin.slice(0, 16) : "",
@@ -113,7 +116,7 @@ export default function EditEvent() {
     if (formData.titre.trim().length < 5) errs.titre = "Au moins 5 caractères";
     if (!formData.description.trim()) errs.description = "Description requise";
     if (formData.description.trim().length < 20) errs.description = "Au moins 20 caractères";
-    if (!formData.categorie_slug) errs.categorie_slug = "Choisissez une catégorie";
+    if (!formData.categories_choisies.length) errs.categories_choisies = "Choisissez au moins une catégorie";
     if (!formData.date_evenement) errs.date_evenement = "Date requise";
     if (!formData.lieu.trim()) errs.lieu = "Lieu requis";
     if (!formData.ville) errs.ville = "Ville requise";
@@ -162,7 +165,12 @@ export default function EditEvent() {
 
     setSaving(true);
     try {
-      await updateEvent(id, formData);
+      const { categories_choisies, ...reste } = formData;
+      await updateEvent(id, {
+        ...reste,
+        categorie_slug: categories_choisies[0] || "",
+        autres_categories_slugs: categories_choisies.slice(1, MAX_CATEGORIES),
+      });
       toast.success("Événement mis à jour !");
       navigate("/organizer");
     } catch (err) {
@@ -201,9 +209,9 @@ export default function EditEvent() {
   if (!event) return null;
 
   // Catégories proposées, avec celle de l'événement même si elle attend encore la validation
-  const categoriesDuChoix = event.categorie && !categories.some((c) => c.slug === event.categorie.slug)
-    ? [...categories, event.categorie]
-    : categories;
+  const enAttente = [event.categorie, ...(event.autres_categories || [])]
+    .filter((c) => c && !categories.some((x) => x.slug === c.slug));
+  const categoriesDuChoix = [...categories, ...enAttente];
 
   const status = getStatusDisplay(event.statut);
 
@@ -397,30 +405,23 @@ function StepInfos({ formData, errors, update, tagInput, setTagInput, handleTagK
           rows={5}
         />
 
-        <div className={styles.row}>
-          <div className={styles.selectWrapper}>
-            <label className={styles.selectLabel}>
-              Catégorie <span className={styles.required}>*</span>
-            </label>
-            <select
-              value={formData.categorie_slug}
-              onChange={(e) => update("categorie_slug", e.target.value)}
-              className={styles.select}
-            >
-              <option value="">Choisir une catégorie...</option>
-              {categories.map((cat) => (
-                <option key={cat.slug} value={cat.slug}>
-                  {cat.nom}
-                </option>
-              ))}
-            </select>
-            {errors.categorie_slug && (
-              <p style={{ fontSize: 11, color: "var(--color-danger)", margin: "2px 0 0" }}>
-                {errors.categorie_slug}
-              </p>
-            )}
-          </div>
+        <div className={styles.selectWrapper}>
+          <label className={styles.selectLabel}>
+            Catégories <span className={styles.required}>*</span>
+          </label>
+          <ChoixCategories
+            categories={categories}
+            choisies={formData.categories_choisies}
+            onChange={(liste) => update("categories_choisies", liste)}
+          />
+          {errors.categories_choisies && (
+            <p style={{ fontSize: 11, color: "var(--color-danger)", margin: "2px 0 0" }}>
+              {errors.categories_choisies}
+            </p>
+          )}
+        </div>
 
+        <div className={styles.row}>
           <Input
             label="Capacité totale"
             type="number"
@@ -554,7 +555,8 @@ function StepTickets({ tickets, onTicketsChange, error }) {
 
 // Étape 3 : vérification finale
 function StepReview({ formData, categories }) {
-  const categorie = categories.find((c) => c.slug === formData.categorie_slug);
+  const nomsCategories = formData.categories_choisies
+    .map((slug) => categories.find((c) => c.slug === slug)?.nom).filter(Boolean);
 
   return (
     <div className={styles.formCard}>
@@ -578,9 +580,9 @@ function StepReview({ formData, categories }) {
           </p>
         </ReviewSection>
 
-        <ReviewSection title="Catégorie">
+        <ReviewSection title="Catégories">
           <p style={{ margin: 0, fontSize: 14 }}>
-            {categorie ? categorie.nom : "—"}
+            {nomsCategories.length ? nomsCategories.join(", ") : "—"}
           </p>
         </ReviewSection>
 

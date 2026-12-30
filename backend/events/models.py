@@ -150,6 +150,10 @@ class Event(models.Model):
         blank=True,
         related_name='evenements'
     )
+    # Autres catégories de l'événement, en plus de la principale (2 au plus)
+    autres_categories = models.ManyToManyField(
+        Categorie, blank=True, related_name='evenements_secondaires',
+    )
     tags = models.ManyToManyField(
         Tag,
         blank=True,

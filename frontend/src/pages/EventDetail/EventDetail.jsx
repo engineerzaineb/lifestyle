@@ -145,7 +145,7 @@ export default function EventDetail() {
         <div className={styles.leftCol}>
           <EventQuickInfo event={event} />
           <EventDescription event={event} />
-          <EventOrganizer organisateur={event.organisateur} />
+          <EventOrganizer organisateur={event.organisateur_info} />
           <EventLocation event={event} />
         </div>
 

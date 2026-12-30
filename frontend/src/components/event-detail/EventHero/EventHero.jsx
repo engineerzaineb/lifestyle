@@ -61,6 +61,9 @@ export default function EventHero({
             <span className={styles.badge}>
               {categoryInfo.emoji} {categoryInfo.nom}
             </span>
+            {(event.autres_categories || []).map((c) => (
+              <span key={c.id} className={styles.badge}>{c.nom}</span>
+            ))}
             {event.hot && (
               <span className={`${styles.badge} ${styles.badgeHot}`}>
                 <Sparkles size={11} />

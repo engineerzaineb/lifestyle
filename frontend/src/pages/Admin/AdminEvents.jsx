@@ -280,7 +280,7 @@ function DetailModal({ event, onClose, onValider, onRefuser, onSupprimer, proces
             <DetailRow icon={Calendar} label="Date" value={formatDate(event.date_evenement)} />
             <DetailRow icon={MapPin} label="Lieu" value={event.lieu || "Non renseigné"} />
             <DetailRow icon={MapPin} label="Ville" value={event.ville || "Non renseignée"} />
-            <DetailRow icon={Tag} label="Catégorie" value={event.categorie?.nom || event.categorie_nom || "Non renseignée"} />
+            <DetailRow icon={Tag} label="Catégorie" value={[event.categorie, ...(event.autres_categories || [])].filter(Boolean).map((c) => c.nom).join(", ") || event.categorie_nom || "Non renseignée"} />
             <DetailRow icon={Users} label="Capacité" value={event.capacite ? `${event.capacite} places` : "Non renseignée"} />
             <DetailRow icon={Banknote} label="Prix" value={formatPrix(event.prix)} />
           </div>
