@@ -29,6 +29,8 @@ export default function HomeUser() {
   const [discoveries, setDiscoveries] = useState([]);
   const [popularEvents, setPopularEvents] = useState([]);
   const [soonEvents, setSoonEvents] = useState([]);
+  // Ville de l'utilisateur sans événement : ville la plus proche proposée par le serveur
+  const [villeProche, setVilleProche] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -52,6 +54,7 @@ export default function HomeUser() {
 
         setRecommendations((reco.results || []).slice(0, 3));
         setNearbyEvents((nearby.results || []).slice(0, 3));
+        setVilleProche(nearby.ville_proche || null);
         setBonsPlans((deals.results || []).slice(0, 3));
         setDiscoveries((discov.results || []).slice(0, 3));
         setPopularEvents((popular.results || []).slice(0, 3));
@@ -153,7 +156,9 @@ export default function HomeUser() {
                   Près de <em className={styles.sectionTitleEm}>{user.ville}</em>
                 </h2>
                 <p className={styles.sectionSubtitle}>
-                  Les prochains événements dans votre ville
+                  {villeProche
+                    ? `Aucun événement à ${villeProche.demandee} pour le moment : voici ceux de ${villeProche.proposee}, la ville la plus proche (environ ${villeProche.distance_km} km).`
+                    : "Les prochains événements dans votre ville"}
                 </p>
               </div>
               <Link
