@@ -9,7 +9,7 @@ export default function Testimonials({ showHeader = true, testimonials }) {
     {
       name: "Yasmine B.",
       role: "Membre depuis 2024",
-      text: "J'ai découvert tellement de petites pépites grâce aux recos IA ! Soirées jazz, ateliers cuisine... je sors deux fois plus qu'avant.",
+      text: "J'ai découvert tellement de petites pépites grâce aux recommandations ! Soirées jazz, ateliers cuisine... je sors deux fois plus qu'avant.",
       color: "primary",
       verified: true,
     },
@@ -23,7 +23,7 @@ export default function Testimonials({ showHeader = true, testimonials }) {
     {
       name: "Sami L.",
       role: "Membre depuis 2025",
-      text: "L'interface est belle et fluide, le paiement par D17 fonctionne parfaitement. Je recommande à tous mes amis.",
+      text: "L'interface est belle et fluide, le paiement par carte est simple et rapide. Je recommande à tous mes amis.",
       color: "coral",
       verified: false,
     },

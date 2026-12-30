@@ -16,8 +16,8 @@ export default function FAQ({
       a: "Oui ! Créer un compte et utiliser l'application est entièrement gratuit. Vous ne payez que le prix des billets que vous achetez, sans frais cachés.",
     },
     {
-      q: "Comment fonctionne la recommandation par IA ?",
-      a: "Notre IA analyse vos centres d'intérêt, votre localisation et les événements que vous avez aimés pour vous suggérer ceux qui correspondent le mieux à vos goûts.",
+      q: "Comment fonctionnent les recommandations ?",
+      a: "Eventu donne des points aux catégories qui vous plaisent : 3 points par réservation, 2 par favori ou par recherche, 1 par événement consulté. Les événements des catégories les mieux notées vous sont proposés en premier, ceux de votre ville d'abord. Sans activité, Eventu se base sur vos centres d'intérêt.",
     },
     {
       q: "Puis-je annuler ma réservation ?",
@@ -25,11 +25,11 @@ export default function FAQ({
     },
     {
       q: "Comment devenir organisateur ?",
-      a: "Cliquez sur S'inscrire et choisissez 'Organiser'. La publication est gratuite. Petite commission uniquement sur les événements payants.",
+      a: "Depuis votre profil, cliquez sur « Devenir organisateur » et remplissez la demande. Un administrateur l'examine ; une fois validée, vous publiez vos événements avec le pack Gratuit, ou choisissez un pack pour plus d'avantages. La commission ne s'applique qu'aux billets payants.",
     },
     {
       q: "Quels modes de paiement acceptez-vous ?",
-      a: "Carte bancaire, D17, e-DINAR, Apple Pay et notre portefeuille interne Eventu. Tous sécurisés par Stripe.",
+      a: "Par carte bancaire, avec un paiement sécurisé par Stripe. Les informations de votre carte ne passent jamais par Eventu.",
     },
     {
       q: "Les événements sont-ils vérifiés ?",

@@ -57,8 +57,6 @@ export const STORAGE_KEYS = {
 
 export const PAYMENT_METHODS = [
   { id: "card", label: "Carte bancaire" },
-  { id: "d17", label: "D17" },
-  { id: "edinar", label: "e-DINAR" },
 ];
 export const DEFAULT_LATITUDE = 36.806495;
 export const DEFAULT_LONGITUDE = 10.181530;

@@ -9,13 +9,13 @@ export default function HowItWorks({ showHeader = true, steps }) {
     {
       icon: Compass,
       title: "Découvrez",
-      desc: "Explorez les événements près de vous ou laissez notre IA vous suggérer ce qui correspond à vos goûts.",
+      desc: "Explorez les événements près de vous ou laissez Eventu vous suggérer ceux qui correspondent à vos goûts.",
       color: "primary",
     },
     {
       icon: Ticket,
       title: "Réservez",
-      desc: "Achetez votre billet en quelques clics. Paiement sécurisé par carte ou D17.",
+      desc: "Achetez votre billet en quelques clics. Paiement sécurisé par carte bancaire.",
       color: "pink",
     },
     {

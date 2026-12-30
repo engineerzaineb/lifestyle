@@ -11,9 +11,9 @@ export default function OrganizerCTA({
 }) {
   const features = [
     "Publication gratuite, vous gardez 100% des revenus sur événements gratuits",
-    "Paiements sécurisés par Stripe et D17",
+    "Paiements sécurisés par carte bancaire (Stripe)",
     "Tableau de bord en temps réel avec stats détaillées",
-    "Recommandation IA pour toucher le bon public",
+    "Recommandations pour toucher le public intéressé",
   ];
 
   return (
@@ -29,8 +29,8 @@ export default function OrganizerCTA({
             <em className={styles.titleHighlight}>mérite d'être vu</em>
           </h2>
           <p className={styles.subtitle}>
-            Publiez gratuitement. Notre IA recommande votre événement aux personnes
-            les plus susceptibles d'y assister.
+            Publiez gratuitement. Eventu propose votre événement aux personnes qui aiment
+            ce type de sortie, et un pack vous permet même de le mettre à la une.
           </p>
 
           <div className={styles.features}>

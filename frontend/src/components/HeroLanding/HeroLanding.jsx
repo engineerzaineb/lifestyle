@@ -54,7 +54,7 @@ export default function HeroLanding() {
 
         <p className={styles.subtitle}>
           Concerts, restos, festivals, ateliers… Découvrez les meilleurs bons plans
-          près de chez vous, sélectionnés pour vous par notre IA.
+          près de chez vous, recommandés selon vos goûts.
         </p>
 
         <form onSubmit={handleSearch} className={styles.searchBar}>
