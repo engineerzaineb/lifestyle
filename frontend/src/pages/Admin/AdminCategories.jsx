@@ -9,6 +9,8 @@ import {
 } from "../../services/adminService";
 import { useToastContext } from "../../components/iu/Toast/ToastProvider";
 import { useSync } from "../../context/useSync";
+import CategoryIcon from "../../components/CategoryIcon/CategoryIcon";
+import { ICONES_CATEGORIES } from "../../components/CategoryIcon/iconesCategories";
 import styles from "./AdminCategories.module.css";
 
 const TABS = [
@@ -21,7 +23,7 @@ const COULEURS = [
   "#3B82F6", "#8B5CF6", "#EF4444", "#14B8A6",
 ];
 
-const EMPTY_FORM = { nom: "", icone: "", couleur: COULEURS[0] };
+const EMPTY_FORM = { nom: "", icone: ICONES_CATEGORIES[0], couleur: COULEURS[0] };
 
 // Admin : gestion des catégories
 export default function AdminCategories() {
@@ -252,11 +254,7 @@ export default function AdminCategories() {
                 className={styles.cardIcon}
                 style={{ background: cat.couleur || "#4F46E5" }}
               >
-                {cat.icone ? (
-                  <span className={styles.cardEmoji}>{cat.icone}</span>
-                ) : (
-                  <Tag size={18} />
-                )}
+                <CategoryIcon name={cat.icone} size={20} />
               </div>
 
               <div className={styles.cardInfo}>
@@ -377,15 +375,24 @@ export default function AdminCategories() {
               </div>
 
               <div className={styles.field}>
-                <label className={styles.label}>Icône (emoji)</label>
-                <input
-                  type="text"
-                  value={form.icone}
-                  onChange={(e) => setForm({ ...form, icone: e.target.value })}
-                  placeholder="🎵"
-                  className={styles.input}
-                  maxLength={10}
-                />
+                <label className={styles.label}>Icône</label>
+                <div className={styles.iconGrid}>
+                  {ICONES_CATEGORIES.map((nom) => (
+                    <button
+                      key={nom}
+                      type="button"
+                      onClick={() => setForm({ ...form, icone: nom })}
+                      className={`${styles.iconChoice} ${
+                        form.icone === nom ? styles.iconChoiceActive : ""
+                      }`}
+                      style={form.icone === nom ? { background: form.couleur } : undefined}
+                      aria-label={`Icône ${nom}`}
+                      title={nom}
+                    >
+                      <CategoryIcon name={nom} size={17} />
+                    </button>
+                  ))}
+                </div>
               </div>
 
               <div className={styles.field}>
@@ -413,7 +420,7 @@ export default function AdminCategories() {
                     className={styles.previewIcon}
                     style={{ background: form.couleur }}
                   >
-                    {form.icone || <Tag size={16} />}
+                    <CategoryIcon name={form.icone} size={18} />
                   </div>
                   <span className={styles.previewName}>
                     {form.nom || "Nom de la catégorie"}

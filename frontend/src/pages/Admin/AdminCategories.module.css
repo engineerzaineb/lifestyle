@@ -387,6 +387,37 @@
   font-style: italic;
 }
 
+/* Choix de l'icône */
+.iconGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(38px, 1fr));
+  gap: 6px;
+}
+
+.iconChoice {
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--color-border, #e5e7eb);
+  border-radius: var(--radius-md, 8px);
+  background: var(--color-surface, #fff);
+  color: var(--color-text-muted, #6b7280);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.iconChoice:hover {
+  border-color: var(--color-primary, #4f46e5);
+  color: var(--color-primary, #4f46e5);
+}
+
+.iconChoiceActive,
+.iconChoiceActive:hover {
+  border-color: transparent;
+  color: #fff;
+}
+
 .colorRow {
   display: flex;
   gap: 8px;

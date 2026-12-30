@@ -1,14 +1,8 @@
 import { useState, useEffect } from "react";
-import { X, Plus, Tag } from "lucide-react";
-import * as LucideIcons from "lucide-react";
+import { X, Plus } from "lucide-react";
 import { fetchInterets } from "../../services/interetService";
+import CategoryIcon from "../CategoryIcon/CategoryIcon";
 import styles from "./InterestsPicker.module.css";
-
-// Icône d'une catégorie
-function CategoryIcon({ name, size = 16 }) {
-  const Ico = (name && LucideIcons[name]) || Tag;
-  return <Ico size={size} />;
-}
 
 // Sélection des centres d'intérêt, rangés par catégorie
 export default function InterestsPicker({
