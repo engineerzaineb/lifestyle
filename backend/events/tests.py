@@ -412,3 +412,32 @@ class QuotaMisesEnAvant(DonneesDeTest):
         MiseEnAvant.objects.create(event=self.publie, organisateur=self.orga, debut=il_y_a_8_jours)
         r = self.client.get('/api/events/incontournables/')
         self.assertNotIn('a_la_une', [e['raison'] for e in r.data['results']])
+
+
+class CommandeDeDemonstration(APITestCase):
+    # Photo en ligne simulée : la commande garde le lien Unsplash
+    def test_photos_en_ligne_et_donnees_presentables(self):
+        from unittest import mock
+        from django.core.management import call_command
+        from io import StringIO
+        from users.models import Pack
+
+        for nom, mise_en_avant in (('Gratuit', False), ('Pro', False), ('Premium', True)):
+            Pack.objects.create(nom=nom, prix=Decimal('0'), mise_en_avant=mise_en_avant,
+                                mises_en_avant_mois=10 if mise_en_avant else 0)
+        reponse = mock.Mock(status_code=200, headers={'Content-Type': 'image/jpeg'})
+        with mock.patch('events.management.commands.preparer_demo.requests.get', return_value=reponse):
+            call_command('preparer_demo', stdout=StringIO())
+
+        demo = Event.objects.filter(organisateur__email__endswith='@eventu.test')
+        self.assertEqual(demo.count(), 18)
+        self.assertFalse(demo.filter(image_url='').exists())
+        self.assertTrue(all(e.image_url.startswith('https://images.unsplash.com/') for e in demo))
+        r = self.client.get('/api/events/incontournables/')
+        raisons = [e['raison'] for e in r.data['results']]
+        self.assertEqual(raisons.count('a_la_une'), 2)
+        self.assertIn('bon_plan', raisons)
+        # Relancer ne crée pas de doublons
+        with mock.patch('events.management.commands.preparer_demo.requests.get', return_value=reponse):
+            call_command('preparer_demo', stdout=StringIO())
+        self.assertEqual(demo.count(), 18)
