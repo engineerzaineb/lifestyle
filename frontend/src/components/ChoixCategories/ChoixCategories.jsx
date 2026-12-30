@@ -4,8 +4,8 @@ import styles from "./ChoixCategories.module.css";
 // Nombre maximal de catégories pour un événement (la principale comprise)
 export const MAX_CATEGORIES = 3;
 
-// Choix des catégories d'un événement : un clic ajoute ou retire, la première choisie est la principale
-export default function ChoixCategories({ categories, choisies, onChange, max = MAX_CATEGORIES, principaleAilleurs = false, children }) {
+// Choix des catégories d'un événement : un clic ajoute ou retire (la première choisie sert de catégorie principale)
+export default function ChoixCategories({ categories, choisies, onChange, max = MAX_CATEGORIES, children }) {
   const plein = choisies.length >= max;
 
   const basculer = (slug) => {
@@ -17,8 +17,7 @@ export default function ChoixCategories({ categories, choisies, onChange, max = 
     <>
       <div className={styles.grille}>
         {categories.map((cat) => {
-          const rang = choisies.indexOf(cat.slug);
-          const active = rang !== -1;
+          const active = choisies.includes(cat.slug);
           return (
             <button
               key={cat.slug}
@@ -32,14 +31,13 @@ export default function ChoixCategories({ categories, choisies, onChange, max = 
                 <CategoryIcon name={cat.icone} size={16} />
               </span>
               <span className={styles.nom}>{cat.nom}</span>
-              {rang === 0 && !principaleAilleurs && <span className={styles.principale}>principale</span>}
             </button>
           );
         })}
         {children}
       </div>
       <p className={styles.aide}>
-        Jusqu'à {MAX_CATEGORIES} catégories. La première choisie est la catégorie principale.
+        Choisissez jusqu'à {MAX_CATEGORIES} catégories.
         {plein && " Retirez-en une pour en choisir une autre."}
       </p>
     </>

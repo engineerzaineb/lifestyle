@@ -369,7 +369,6 @@ function Step1Infos({ form, errors, updateField, tagInput, setTagInput, handleTa
             choisies={form.categories_choisies}
             onChange={(liste) => updateField("categories_choisies", liste)}
             max={showNouvelleCat ? MAX_CATEGORIES - 1 : MAX_CATEGORIES}
-            principaleAilleurs={showNouvelleCat}
           >
             <button
               type="button"
@@ -405,7 +404,7 @@ function Step1Infos({ form, errors, updateField, tagInput, setTagInput, handleTa
                 }}
               />
               <p style={{ fontSize: 11, color: "var(--color-text-subtle)", marginTop: 4 }}>
-                Elle sera la catégorie principale et soumise à la validation d'un administrateur.
+                Elle sera soumise à la validation d'un administrateur.
               </p>
             </div>
           )}
