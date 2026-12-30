@@ -5,7 +5,7 @@ import { fetchPacks, fetchMonAbonnement } from "../../services/packService";
 import { payerPack, fetchMesPaiements } from "../../services/paiementService";
 import { formatDateHeure } from "../../utils/tracabilite";
 import { useSync } from "../../context/useSync";
-import { useToastContext } from "../../components/iu/Toast/ToastProvider";
+import { useToastContext } from "../../components/iu/Toast/toastContext";
 import styles from "./OrganizerAbonnement.module.css";
 
 // Page « Mon abonnement » de l'organisateur

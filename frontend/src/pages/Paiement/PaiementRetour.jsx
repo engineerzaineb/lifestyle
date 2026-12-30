@@ -4,7 +4,7 @@ import { CheckCircle2, XCircle, Loader2, Download, Ticket, Package } from "lucid
 import { verifierPaiement, annulerPaiement } from "../../services/paiementService";
 import { downloadTickets } from "../../services/reservationService";
 import { useSync } from "../../context/useSync";
-import { useToastContext } from "../../components/iu/Toast/ToastProvider";
+import { useToastContext } from "../../components/iu/Toast/toastContext";
 import styles from "./PaiementRetour.module.css";
 
 const ATTENTE_MAX_MS = 20000;

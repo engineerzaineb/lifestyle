@@ -7,7 +7,7 @@ import {
   fetchUsers, toggleUserActive, toggleUserOrganisateur, supprimerUser,
   fetchPacks, assignerPack, retirerPack, fetchJournal,
 } from "../../services/adminService";
-import { useToastContext } from "../../components/iu/Toast/ToastProvider";
+import { useToastContext } from "../../components/iu/Toast/toastContext";
 import { useAuth } from "../../context/useAuth";
 import { useSync } from "../../context/useSync";
 import { useDebounce } from "../../hooks/useDebounce";
@@ -27,7 +27,6 @@ export default function AdminUsers() {
   const { user: currentUser } = useAuth();
 
   const [users, setUsers] = useState([]);
-  const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState("");
   const [activeFilter, setActiveFilter] = useState("all");
   const [selected, setSelected] = useState(null);
@@ -37,13 +36,16 @@ export default function AdminUsers() {
   const [historique, setHistorique] = useState(null);
 
   const debouncedQuery = useDebounce(query, 300);
+  // Recherche déjà affichée : on charge tant que ce n'est pas celle demandée
+  const [cleChargee, setCleChargee] = useState(null);
+  const loading = cleChargee !== `${activeFilter}|${debouncedQuery}`;
 
   const toastRef = useRef(toast);
   useEffect(() => { toastRef.current = toast; }, [toast]);
 useEffect(() => {
     let cancelled = false;
     const filtre = FILTRES.find((f) => f.key === activeFilter) || FILTRES[0];
-    setLoading(true);
+    const cle = `${activeFilter}|${debouncedQuery}`;
 
     fetchUsers({ q: debouncedQuery, ...filtre.params })
       .then((data) => { if (!cancelled) setUsers(data); })
@@ -52,7 +54,7 @@ useEffect(() => {
         console.error("Erreur chargement utilisateurs:", err);
         toastRef.current.error("Impossible de charger les utilisateurs");
       })
-      .finally(() => { if (!cancelled) setLoading(false); });
+      .finally(() => { if (!cancelled) setCleChargee(cle); });
 
     return () => { cancelled = true; };
   }, [debouncedQuery, activeFilter]);

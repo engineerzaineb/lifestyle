@@ -15,7 +15,7 @@ import {
   mettreEnAvant,
 } from "../../services/organizerService";
 import { useDebounce } from "../../hooks/useDebounce";
-import { useToastContext } from "../../components/iu/Toast/ToastProvider";
+import { useToastContext } from "../../components/iu/Toast/toastContext";
 
 import OrganizerHeader from "../../components/Organizer/OrganizerHeader/OrganizerHeader";
 import OrganizerTabs from "../../components/Organizer/OrganizerTabs/OrganizerTabs";

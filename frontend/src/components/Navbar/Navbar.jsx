@@ -22,10 +22,13 @@ export default function Navbar({ user = null, onLogout }) {
     return () => window.removeEventListener("scroll", handle);
   }, []);
 
-  useEffect(() => {
+  // Nouvelle page : on ferme les menus (détecté pendant l'affichage, sans effet)
+  const [pageVue, setPageVue] = useState(location.key);
+  if (pageVue !== location.key) {
+    setPageVue(location.key);
     setMobileMenuOpen(false);
     setUserMenuOpen(false);
-  }, [location]);
+  }
 
   return (
     <>

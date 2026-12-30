@@ -8,7 +8,7 @@ import { fetchEvent, updateEvent } from "../../services/eventService";
 import { deleteMyEvent, getStatusDisplay } from "../../services/organizerService";
 import { VILLES_TUNISIE } from "../../utils/constants";
 import { useCategories } from "../../hooks/useCategories";
-import { useToastContext } from "../../components/iu/Toast/ToastProvider";
+import { useToastContext } from "../../components/iu/Toast/toastContext";
 
 import Input from "../../components/iu/Input/Input";
 import Textarea from "../../components/iu/Textarea/Textarea";

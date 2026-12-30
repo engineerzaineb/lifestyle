@@ -7,7 +7,7 @@ import {
 import { fetchEvent } from "../../services/eventService";
 import { createReservation } from "../../services/bookingService";
 import { useAuth } from "../../context/useAuth";
-import { useToastContext } from "../../components/iu/Toast/ToastProvider";
+import { useToastContext } from "../../components/iu/Toast/toastContext";
 import { formatDate } from "../../utils/formatters";
 import { fetchMonPalier } from "../../services/fideliteService";
 
@@ -21,7 +21,7 @@ export default function Booking() {
   const { user } = useAuth();
   const toast = useToastContext();
 
-  const initialSelection = location.state?.selection || {};
+  const initialSelection = useMemo(() => location.state?.selection || {}, [location.state]);
 
   const [event, setEvent] = useState(null);
   const [loading, setLoading] = useState(true);

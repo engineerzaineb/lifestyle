@@ -6,7 +6,7 @@ import {
 import {
   fetchDemandes, fetchDemandeDetail, validerDemande, refuserDemande,
 } from "../../services/adminService";
-import { useToastContext } from "../../components/iu/Toast/ToastProvider";
+import { useToastContext } from "../../components/iu/Toast/toastContext";
 import { useSync } from "../../context/useSync";
 import styles from "./AdminDemandes.module.css";
 
@@ -35,8 +35,7 @@ export default function AdminDemandes() {
   const [processing, setProcessing] = useState(false);
 
   // Charge les demandes de l'onglet
-  const loadDemandes = (silencieux = false) => {
-    if (!silencieux) setLoading(true);
+  const loadDemandes = () => {
     fetchDemandes(activeTab)
       .then((data) => setDemandes(data))
       .catch((err) => {
@@ -55,7 +54,7 @@ export default function AdminDemandes() {
   useEffect(() => {
     if (version === versionVue.current) return;
     versionVue.current = version;
-    loadDemandes(true);
+    loadDemandes();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [version]);
 
@@ -129,7 +128,11 @@ export default function AdminDemandes() {
           return (
             <button
               key={tab.value}
-              onClick={() => setActiveTab(tab.value)}
+              onClick={() => {
+                if (tab.value === activeTab) return;
+                setLoading(true);
+                setActiveTab(tab.value);
+              }}
               className={`${styles.tab} ${activeTab === tab.value ? styles.tabActive : ""}`}
             >
               <Icon size={15} />

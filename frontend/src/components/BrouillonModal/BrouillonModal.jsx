@@ -1,8 +1,8 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { X, Save, Type, MapPin, Calendar } from "lucide-react";
 import { CATEGORIES, VILLES_TUNISIE } from "../../utils/constants";
 import { createBrouillon, updateBrouillon } from "../../services/eventService";
-import { useToastContext } from "../iu/Toast/ToastProvider";
+import { useToastContext } from "../iu/Toast/toastContext";
 import styles from "./BrouillonModal.module.css";
 
 // Fenêtre de création ou de modification d'un brouillon
@@ -10,40 +10,10 @@ export default function BrouillonModal({ brouillon, onClose, onSaved }) {
   const toast = useToastContext();
   const isEdit = !!brouillon;
 
-  const [form, setForm] = useState({
-    titre: "",
-    description: "",
-    categorie_slug: "",
-    date_evenement: "",
-    heure_evenement: "",
-    lieu: "",
-    ville: "Tunis",
-    capacite_totale: "",
-  });
+  const [form, setForm] = useState(() => formulaireDepuis(brouillon));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
-  useEffect(() => {
-    if (brouillon) {
-      let date = "";
-      let heure = "";
-      if (brouillon.date_evenement) {
-        const dt = new Date(brouillon.date_evenement);
-        date = dt.toISOString().split("T")[0];
-        heure = dt.toTimeString().slice(0, 5);
-      }
-      setForm({
-        titre: brouillon.titre || "",
-        description: brouillon.description || "",
-        categorie_slug: brouillon.categorie?.slug || "",
-        date_evenement: date,
-        heure_evenement: heure,
-        lieu: brouillon.lieu || "",
-        ville: brouillon.ville || "Tunis",
-        capacite_totale: brouillon.capacite?.toString() || "",
-      });
-    }
-  }, [brouillon]);
 
   const updateField = (field, value) => {
     setForm((prev) => ({ ...prev, [field]: value }));
@@ -228,4 +198,25 @@ export default function BrouillonModal({ brouillon, onClose, onSaved }) {
       </div>
     </div>
   );
+}
+
+// Valeurs de départ du formulaire (brouillon existant ou nouveau)
+function formulaireDepuis(brouillon) {
+  let date = "";
+  let heure = "";
+  if (brouillon?.date_evenement) {
+    const dt = new Date(brouillon.date_evenement);
+    date = dt.toISOString().split("T")[0];
+    heure = dt.toTimeString().slice(0, 5);
+  }
+  return {
+    titre: brouillon?.titre || "",
+    description: brouillon?.description || "",
+    categorie_slug: brouillon?.categorie?.slug || "",
+    date_evenement: date,
+    heure_evenement: heure,
+    lieu: brouillon?.lieu || "",
+    ville: brouillon?.ville || "Tunis",
+    capacite_totale: brouillon?.capacite?.toString() || "",
+  };
 }

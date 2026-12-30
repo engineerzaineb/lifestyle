@@ -4,6 +4,8 @@ import { Search } from "lucide-react";
 import { fetchSuggestions } from "../../services/eventService";
 import styles from "./NavSearch.module.css";
 
+const SANS_SUGGESTION = { events: [], categories: [] };
+
 // Barre de recherche de la navigation, avec suggestions
 export default function NavSearch() {
   const navigate = useNavigate();
@@ -13,10 +15,7 @@ export default function NavSearch() {
   const ref = useRef(null);
 
   useEffect(() => {
-    if (q.trim().length < 2) {
-      setSugg({ events: [], categories: [] });
-      return;
-    }
+    if (q.trim().length < 2) return;
     const t = setTimeout(() => {
       fetchSuggestions(q)
         .then((data) => {
@@ -35,6 +34,9 @@ export default function NavSearch() {
     document.addEventListener("mousedown", onClickOutside);
     return () => document.removeEventListener("mousedown", onClickOutside);
   }, []);
+
+  // Moins de 2 lettres : aucune suggestion
+  const suggestions = q.trim().length < 2 ? SANS_SUGGESTION : sugg;
 
   const lancerRecherche = () => {
     const terme = q.trim();
@@ -61,7 +63,7 @@ export default function NavSearch() {
     navigate(`/discover?categorie=${encodeURIComponent(slug)}`);
   };
 
-  const aDesSuggestions = sugg.events.length > 0 || sugg.categories.length > 0;
+  const aDesSuggestions = suggestions.events.length > 0 || suggestions.categories.length > 0;
 
   return (
     <div className={styles.wrapper} ref={ref}>
@@ -87,20 +89,20 @@ export default function NavSearch() {
 
       {open && aDesSuggestions && (
         <div className={styles.panel}>
-          {sugg.categories.length > 0 && (
+          {suggestions.categories.length > 0 && (
             <div className={styles.group}>
               <p className={styles.groupTitle}>Catégories</p>
-              {sugg.categories.map((c) => (
+              {suggestions.categories.map((c) => (
                 <button key={`c-${c.id}`} className={styles.item} onClick={() => allerCategorie(c.slug)}>
                   {c.nom}
                 </button>
               ))}
             </div>
           )}
-          {sugg.events.length > 0 && (
+          {suggestions.events.length > 0 && (
             <div className={styles.group}>
               <p className={styles.groupTitle}>Événements</p>
-              {sugg.events.map((ev) => (
+              {suggestions.events.map((ev) => (
                 <button key={`e-${ev.id}`} className={styles.item} onClick={() => allerEvent(ev.id)}>
                   {ev.titre}
                 </button>

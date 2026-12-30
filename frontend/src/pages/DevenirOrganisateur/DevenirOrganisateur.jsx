@@ -13,7 +13,7 @@ import {
 } from "../../services/authService";
 import { fetchCategories, fetchMyBrouillons, deleteEvent } from "../../services/eventService";
 import { useAuth } from "../../context/useAuth";
-import { useToastContext } from "../../components/iu/Toast/ToastProvider";
+import { useToastContext } from "../../components/iu/Toast/toastContext";
 import BrouillonModal from "../../components/BrouillonModal/BrouillonModal";
 import styles from "./DevenirOrganisateur.module.css";
 import { useSync } from "../../context/useSync";

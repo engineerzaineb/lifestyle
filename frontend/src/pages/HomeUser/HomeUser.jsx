@@ -15,7 +15,7 @@ import CategoriesGrid from "../../components/CategoriesGrid/CategoriesGrid";
 import CTAFinal from "../../components/CTAFinal/CTAFinal";
 import VilleSelector from "../../components/VilleSelector/VilleSelector";
 import { useChangerVille } from "../../hooks/useChangerVille";
-import { useToastContext } from "../../components/iu/Toast/ToastProvider";
+import { useToastContext } from "../../components/iu/Toast/toastContext";
 import styles from "./HomeUser.module.css";
 
 // Accueil de l'utilisateur : recommandations et événements proches

@@ -9,7 +9,7 @@ import {
 } from "../../services/bookingService";
 
 import { useAuth } from "../../context/useAuth";
-import { useToastContext } from "../../components/iu/Toast/ToastProvider";
+import { useToastContext } from "../../components/iu/Toast/toastContext";
 import { toggleFavori } from "../../services/favoriService";
 
 import EventHero from "../../components/event-detail/EventHero/EventHero";

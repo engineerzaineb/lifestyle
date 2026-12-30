@@ -8,7 +8,7 @@ import {
   cancelReservation,
   downloadTickets,
 } from "../../services/reservationService";
-import { useToastContext } from "../../components/iu/Toast/ToastProvider";
+import { useToastContext } from "../../components/iu/Toast/toastContext";
 
 import ReservationsHeader from "../../components/Reservations/ReservationsHeader/ReservationsHeader";
 import ReservationsTabs from "../../components/Reservations/ReservationsTabs/ReservationsTabs";

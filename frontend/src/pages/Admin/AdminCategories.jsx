@@ -7,7 +7,7 @@ import {
   fetchCategories, createCategorie, updateCategorie,
   deleteCategorie, validerCategorie, refuserCategorie,
 } from "../../services/adminService";
-import { useToastContext } from "../../components/iu/Toast/ToastProvider";
+import { useToastContext } from "../../components/iu/Toast/toastContext";
 import { useSync } from "../../context/useSync";
 import CategoryIcon from "../../components/CategoryIcon/CategoryIcon";
 import { ICONES_CATEGORIES } from "../../components/CategoryIcon/iconesCategories";

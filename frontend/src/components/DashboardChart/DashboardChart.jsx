@@ -1,13 +1,15 @@
 import { useMemo, useState } from "react";
 import styles from "./DashboardChart.module.css";
 
+// Taille du graphique et marges
+const W = 720;
+const H = 240;
+const PAD = { top: 20, right: 20, bottom: 30, left: 40 };
+
 // Graphique de l'évolution des réservations
 export default function DashboardChart({ serie = [] }) {
   const [hover, setHover] = useState(null);
 
-  const W = 720;
-  const H = 240;
-  const PAD = { top: 20, right: 20, bottom: 30, left: 40 };
   const innerW = W - PAD.left - PAD.right;
   const innerH = H - PAD.top - PAD.bottom;
 

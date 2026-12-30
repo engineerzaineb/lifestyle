@@ -1,8 +1,8 @@
-import { createContext, useContext, useState, useCallback } from "react";
+import { useState, useCallback } from "react";
 import { CheckCircle2, XCircle, AlertCircle, Info, X } from "lucide-react";
 import styles from "./Toast.module.css";
+import { ToastContext } from "./toastContext";
 
-const ToastContext = createContext(null);
 
 // Fournit les messages (toasts) à toute l'application
 export function ToastProvider({ children }) {
@@ -58,11 +58,4 @@ function ToastItem({ toast, onClose }) {
       </button>
     </div>
   );
-}
-
-// Accès aux messages depuis un composant
-export function useToastContext() {
-  const ctx = useContext(ToastContext);
-  if (!ctx) throw new Error("useToastContext doit être utilisé dans ToastProvider");
-  return ctx;
 }

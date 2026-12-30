@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Heart } from "lucide-react";
 import { fetchFavoris } from "../../services/favoriService";
-import { useToastContext } from "../../components/iu/Toast/ToastProvider";
+import { useToastContext } from "../../components/iu/Toast/toastContext";
 import EventsGrid from "../../components/EventsGrid/EventsGrid";
 import styles from "./Favoris.module.css";
 

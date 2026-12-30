@@ -6,7 +6,7 @@ import {
 import {
   fetchEventsAModerer, validerEvent, refuserEvent, supprimerEvent,
 } from "../../services/adminService";
-import { useToastContext } from "../../components/iu/Toast/ToastProvider";
+import { useToastContext } from "../../components/iu/Toast/toastContext";
 import { useSync } from "../../context/useSync";
 import EventTimeline from "../../components/EventTimeline/EventTimeline";
 import { resumeStatut } from "../../utils/tracabilite";
@@ -31,8 +31,7 @@ export default function AdminEvents() {
   const [processing, setProcessing] = useState(false);
 
   // Charge les événements de l'onglet
-  const loadEvents = (silencieux = false) => {
-    if (!silencieux) setLoading(true);
+  const loadEvents = () => {
     fetchEventsAModerer(activeTab)
       .then((data) => setEvents(data))
       .catch((err) => {
@@ -51,7 +50,7 @@ export default function AdminEvents() {
   useEffect(() => {
     if (version === versionVue.current) return;
     versionVue.current = version;
-    loadEvents(true);
+    loadEvents();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [version]);
 
@@ -140,7 +139,11 @@ export default function AdminEvents() {
           return (
             <button
               key={tab.value}
-              onClick={() => setActiveTab(tab.value)}
+              onClick={() => {
+                if (tab.value === activeTab) return;
+                setLoading(true);
+                setActiveTab(tab.value);
+              }}
               className={`${styles.tab} ${activeTab === tab.value ? styles.tabActive : ""}`}
             >
               <Icon size={15} />

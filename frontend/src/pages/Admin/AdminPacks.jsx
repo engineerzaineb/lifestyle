@@ -6,7 +6,7 @@ import {
 import {
   fetchAdminPacks, updatePack, deletePack,
 } from "../../services/packService";
-import { useToastContext } from "../../components/iu/Toast/ToastProvider";
+import { useToastContext } from "../../components/iu/Toast/toastContext";
 import PackCard from "../../components/PackCard/PackCard";
 import styles from "./AdminPacks.module.css";
 

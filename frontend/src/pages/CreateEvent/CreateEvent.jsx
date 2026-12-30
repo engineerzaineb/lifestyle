@@ -17,7 +17,7 @@ import {
   validateTickets,
   formatTicketsForAPI,
 } from "../../services/ticketService";
-import { useToastContext } from "../../components/iu/Toast/ToastProvider";
+import { useToastContext } from "../../components/iu/Toast/toastContext";
 import styles from "./CreateEvent.module.css";
 
 // Création d'un événement en 3 étapes

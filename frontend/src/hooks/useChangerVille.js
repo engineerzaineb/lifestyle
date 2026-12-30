@@ -1,6 +1,6 @@
 import { useState, useCallback } from "react";
 import { useAuth } from "../context/useAuth";
-import { useToastContext } from "../components/iu/Toast/ToastProvider";
+import { useToastContext } from "../components/iu/Toast/toastContext";
 import { updateProfile, updateLocation } from "../services/authService";
 
 // Change la ville de l'utilisateur

@@ -6,7 +6,7 @@ import {
   duplicateEvent,
   publishDraft,
 } from "../../services/organizerService";
-import { useToastContext } from "../../components/iu/Toast/ToastProvider";
+import { useToastContext } from "../../components/iu/Toast/toastContext";
 
 import DraftHeader from "../../components/Organizer/DraftHeader/DraftHeader";
 import DraftCard from "../../components/Organizer/DraftCard/DraftCard";

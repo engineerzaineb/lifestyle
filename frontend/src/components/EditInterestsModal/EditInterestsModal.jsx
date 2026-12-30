@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { X, Save } from "lucide-react";
 import { updateMyInterets } from "../../services/interetService";
 import InterestsPicker from "../InterestsPicker/InterestsPicker";
@@ -6,17 +6,13 @@ import styles from "./EditInterestsModal.module.css";
 
 // Fenêtre de modification des centres d'intérêt
 export default function EditInterestsModal({ currentInterets = [], onClose, onSaved }) {
-  const [selectedIds, setSelectedIds] = useState([]);
-  const [customInterets, setCustomInterets] = useState([]);
+  // Valeurs de départ : les centres d'intérêt actuels
+  const [selectedIds, setSelectedIds] = useState(
+    () => currentInterets.filter((i) => i.is_official).map((i) => i.id));
+  const [customInterets, setCustomInterets] = useState(
+    () => currentInterets.filter((i) => !i.is_official).map((i) => i.nom));
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState(null);
-
-  useEffect(() => {
-    const officialIds = currentInterets.filter((i) => i.is_official).map((i) => i.id);
-    const customs = currentInterets.filter((i) => !i.is_official).map((i) => i.nom);
-    setSelectedIds(officialIds);
-    setCustomInterets(customs);
-  }, [currentInterets]);
 
   // Met à jour les centres d'intérêt choisis
   const handleChange = ({ selectedIds: ids, customInterets: customs }) => {

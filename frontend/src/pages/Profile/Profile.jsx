@@ -11,7 +11,7 @@ import {
   getCurrentUser, getMyDemandeOrganisateur,
   updateProfile, changePassword, supprimerCompte,
 } from "../../services/authService";
-import { useToastContext } from "../../components/iu/Toast/ToastProvider";
+import { useToastContext } from "../../components/iu/Toast/toastContext";
 import { VILLES_TUNISIE } from "../../utils/constants";
 import EditInterestsModal from "../../components/EditInterestsModal/EditInterestsModal";
 import styles from "./Profile.module.css";

@@ -4,7 +4,7 @@ import {
   History, Search, X, Calendar, Tag, Package, CreditCard, Star, User, ChevronDown, Wallet,
 } from "lucide-react";
 import { fetchJournal } from "../../services/adminService";
-import { useToastContext } from "../../components/iu/Toast/ToastProvider";
+import { useToastContext } from "../../components/iu/Toast/toastContext";
 import { useDebounce } from "../../hooks/useDebounce";
 import styles from "./AdminJournal.module.css";
 
