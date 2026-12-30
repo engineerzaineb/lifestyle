@@ -54,9 +54,9 @@ export default function Register() {
 
   // Met à jour un champ du formulaire
   const handleFieldChange = (field, value) => {
-    setFormData({ ...formData, [field]: value });
+    setFormData((prev) => ({ ...prev, [field]: value }));
     if (errors[field]) {
-      setErrors({ ...errors, [field]: undefined });
+      setErrors((prev) => ({ ...prev, [field]: undefined }));
     }
   };
 

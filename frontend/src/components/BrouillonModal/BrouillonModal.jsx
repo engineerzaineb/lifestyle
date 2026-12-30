@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { X, Save, Type, MapPin, Calendar, Users } from "lucide-react";
+import { X, Save, Type, MapPin, Calendar } from "lucide-react";
 import { CATEGORIES, VILLES_TUNISIE } from "../../utils/constants";
 import { createBrouillon, updateBrouillon } from "../../services/eventService";
 import { useToastContext } from "../iu/Toast/ToastProvider";
@@ -46,7 +46,7 @@ export default function BrouillonModal({ brouillon, onClose, onSaved }) {
   }, [brouillon]);
 
   const updateField = (field, value) => {
-    setForm({ ...form, [field]: value });
+    setForm((prev) => ({ ...prev, [field]: value }));
     if (error) setError("");
   };
 

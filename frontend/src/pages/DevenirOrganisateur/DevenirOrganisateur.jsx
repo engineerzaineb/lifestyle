@@ -71,19 +71,18 @@ export default function DevenirOrganisateur() {
     });
   }, [version]);
 
-  useEffect(() => {
-    if (demande && demande.statut === "en_attente") {
-      loadBrouillons();
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [demande]);
-
   // Charge les brouillons de l'utilisateur
   const loadBrouillons = () => {
     fetchMyBrouillons()
       .then((data) => setBrouillons(data || []))
       .catch((err) => console.error("Erreur chargement brouillons :", err));
   };
+
+  useEffect(() => {
+    if (demande && demande.statut === "en_attente") {
+      loadBrouillons();
+    }
+  }, [demande]);
 
   useEffect(() => {
     if (user?.is_organisateur) {
@@ -102,8 +101,8 @@ export default function DevenirOrganisateur() {
   }, [demande, user, updateUser]);
 
   const updateField = (field, value) => {
-    setForm({ ...form, [field]: value });
-    if (errors[field]) setErrors({ ...errors, [field]: undefined });
+    setForm((prev) => ({ ...prev, [field]: value }));
+    if (errors[field]) setErrors((prev) => ({ ...prev, [field]: undefined }));
   };
 
   // Coche ou décoche une catégorie prévue

@@ -106,17 +106,17 @@ export default function Search() {
       return;
     }
     if (field === "prix") {
-      setFilters({ ...filters, prix_min: 0, prix_max: 500 });
+      setFilters((prev) => ({ ...prev, prix_min: 0, prix_max: 500 }));
       return;
     }
-    setFilters({ ...filters, [field]: field === "bon_plan" ? false : "" });
+    setFilters((prev) => ({ ...prev, [field]: field === "bon_plan" ? false : "" }));
   };
 
   return (
     <div className={styles.page}>
       <SearchHero
         query={filters.q}
-        onQueryChange={(q) => setFilters({ ...filters, q })}
+        onQueryChange={(q) => setFilters((prev) => ({ ...prev, q }))}
         resultsCount={results.length}
       />
 

@@ -363,7 +363,7 @@ export default function AdminCategories() {
                 <input
                   type="text"
                   value={form.nom}
-                  onChange={(e) => setForm({ ...form, nom: e.target.value })}
+                  onChange={(e) => setForm((prev) => ({ ...prev, nom: e.target.value }))}
                   placeholder="Musique, Sport, Gastronomie..."
                   className={styles.input}
                   maxLength={50}
@@ -381,7 +381,7 @@ export default function AdminCategories() {
                     <button
                       key={nom}
                       type="button"
-                      onClick={() => setForm({ ...form, icone: nom })}
+                      onClick={() => setForm((prev) => ({ ...prev, icone: nom }))}
                       className={`${styles.iconChoice} ${
                         form.icone === nom ? styles.iconChoiceActive : ""
                       }`}
@@ -402,7 +402,7 @@ export default function AdminCategories() {
                     <button
                       key={c}
                       type="button"
-                      onClick={() => setForm({ ...form, couleur: c })}
+                      onClick={() => setForm((prev) => ({ ...prev, couleur: c }))}
                       className={`${styles.colorDot} ${
                         form.couleur === c ? styles.colorDotActive : ""
                       }`}

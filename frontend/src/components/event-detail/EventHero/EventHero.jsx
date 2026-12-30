@@ -9,7 +9,6 @@ export default function EventHero({
   event,
   favorite = false,
   onFavorite,
-  onShare,
   backTo = "/",
 }) {
   const categoryInfo = getCategoryInfo(event);

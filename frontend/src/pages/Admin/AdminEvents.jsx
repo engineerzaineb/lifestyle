@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import {
   Clock, CheckCircle, XCircle, Calendar, MapPin, Tag,
-  Users, Banknote, FileText, X, Check, User, Trash2,
+  Users, Banknote, X, Check, User, Trash2,
 } from "lucide-react";
 import {
   fetchEventsAModerer, validerEvent, refuserEvent, supprimerEvent,

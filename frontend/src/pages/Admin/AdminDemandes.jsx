@@ -224,7 +224,7 @@ export default function AdminDemandes() {
 }
 
 // Fenêtre de détail d'une demande
-function DetailModal({ demande, onClose, onValider, onRefuser, processing, formatDate }) {
+function DetailModal({ demande, onClose, onValider, onRefuser, processing }) {
   return (
     <div className={styles.modalOverlay} onClick={onClose}>
       <div className={styles.modal} onClick={(e) => e.stopPropagation()}>

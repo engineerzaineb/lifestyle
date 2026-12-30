@@ -138,13 +138,13 @@ export default function CreateEvent() {
     }
     const reader = new FileReader();
     reader.onload = (event) => {
-      setForm({ ...form, cover: file, coverPreview: event.target.result });
+      setForm((prev) => ({ ...prev, cover: file, coverPreview: event.target.result }));
     };
     reader.readAsDataURL(file);
   };
 
   const removeImage = () => {
-    setForm({ ...form, cover: null, coverPreview: "" });
+    setForm((prev) => ({ ...prev, cover: null, coverPreview: "" }));
   };
 
   // Crée l'événement et le soumet à validation

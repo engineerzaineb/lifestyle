@@ -49,7 +49,7 @@ export default function OrganizerEvents() {
       try {
         const data = await fetchMyEvents();
         if (!cancelled) { setEvents(data); dejaCharge.current = true; }
-      } catch (err) {
+      } catch {
         toast.error("Impossible de charger vos événements");
       } finally {
         if (!cancelled) setLoading(false);
@@ -88,7 +88,7 @@ export default function OrganizerEvents() {
         await deleteMyEvent(event.id);
         setEvents((prev) => prev.filter((e) => e.id !== event.id));
         toast.success("Événement supprimé");
-      } catch (err) {
+      } catch {
         toast.error("Erreur lors de la suppression");
       }
     } else if (action === "duplicate") {
@@ -97,7 +97,7 @@ export default function OrganizerEvents() {
         toast.success(`"${event.titre}" dupliqué en brouillon`);
         const data = await fetchMyEvents();
         setEvents(data);
-      } catch (err) {
+      } catch {
         toast.error("Erreur lors de la duplication");
       }
     } else if (action === "cancel") {
@@ -108,7 +108,7 @@ export default function OrganizerEvents() {
           prev.map((e) => (e.id === event.id ? { ...e, statut: "annule" } : e))
         );
         toast.success("Événement annulé");
-      } catch (err) {
+      } catch {
         toast.error("Erreur lors de l'annulation");
       }
     } else if (action === "highlight") {

@@ -1,8 +1,8 @@
 import { useState, useEffect } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import {
-  Home, Compass, Search, Mail, LogIn, UserPlus, Menu, X,
-  Bell, Plus, Calendar, FileText, User, LogOut, Settings,
+  Home, Compass, Mail, LogIn, UserPlus, Menu, X,
+  Plus, Calendar, FileText, User, LogOut, Settings,
   ShieldCheck, Sparkles, Heart, Package, ScanLine,
 } from "lucide-react";
 import styles from "./Navbar.module.css";
@@ -66,6 +66,10 @@ export default function Navbar({ user = null, onLogout }) {
           </div>
         </div>
       </header>
+
+      {mobileMenuOpen && (
+        <MobileDrawer user={user} onClose={() => setMobileMenuOpen(false)} onLogout={onLogout} />
+      )}
     </>
   );
 }
@@ -98,6 +102,76 @@ function GuestActions() {
         <UserPlus size={13} />
         S'inscrire
       </Link>
+    </div>
+  );
+}
+
+// Menu du téléphone : sur petit écran, les liens de la barre sont cachés
+function MobileDrawer({ user, onClose, onLogout }) {
+  const isAdmin = user?.role === "admin";
+  const peutOrganiser = user && (user.is_organisateur || isAdmin);
+  const classe = ({ isActive }) => `${styles.mobileLink} ${isActive ? styles.mobileLinkActive : ""}`;
+  const liens = [
+    { to: "/", icon: Home, label: "Home" },
+    { to: "/discover", icon: Compass, label: "Découvrir" },
+    { to: "/contact", icon: Mail, label: "Contact" },
+  ];
+
+  return (
+    <div className={styles.mobileOverlay} onClick={onClose}>
+      <aside className={styles.mobileDrawer} onClick={(e) => e.stopPropagation()}>
+        <div className={styles.mobileHeader}>
+          <span className={styles.mobileTitle}>Menu</span>
+          <button type="button" onClick={onClose} className={styles.mobileClose} aria-label="Fermer le menu">
+            <X size={16} />
+          </button>
+        </div>
+
+        {liens.map(({ to, icon: Icon, label }) => (
+          <NavLink key={to} to={to} end={to === "/"} className={classe} onClick={onClose}>
+            <Icon size={16} /> {label}
+          </NavLink>
+        ))}
+
+        {user && (
+          <>
+            <div className={styles.mobileDivider} />
+            {peutOrganiser && (
+              <NavLink to="/organizer/create" className={classe} onClick={onClose}>
+                <Plus size={16} /> Créer un événement
+              </NavLink>
+            )}
+            {isAdmin && (
+              <NavLink to="/admin" className={classe} onClick={onClose}>
+                <Settings size={16} /> Administration
+              </NavLink>
+            )}
+            <NavLink to="/my-reservations" className={classe} onClick={onClose}>
+              <Calendar size={16} /> Mes réservations
+            </NavLink>
+            <NavLink to="/profile" className={classe} onClick={onClose}>
+              <User size={16} /> Mon profil
+            </NavLink>
+          </>
+        )}
+
+        <div className={styles.mobileFooter}>
+          {user ? (
+            <button type="button" className={styles.mobileLogout} onClick={() => { onClose(); onLogout?.(); }}>
+              <LogOut size={14} /> Déconnexion
+            </button>
+          ) : (
+            <>
+              <Link to="/login" className={styles.mobileLoginBtn} onClick={onClose}>
+                <LogIn size={14} /> Connexion
+              </Link>
+              <Link to="/register" className={styles.mobileSignupBtn} onClick={onClose}>
+                <UserPlus size={14} /> S'inscrire
+              </Link>
+            </>
+          )}
+        </div>
+      </aside>
     </div>
   );
 }

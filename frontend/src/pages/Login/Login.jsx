@@ -125,7 +125,7 @@ export default function Login() {
               <input
                 type="email"
                 value={email}
-                onChange={(e) => { setEmail(e.target.value); setErrors({ ...errors, email: undefined }); }}
+                onChange={(e) => { setEmail(e.target.value); setErrors((prev) => ({ ...prev, email: undefined })); }}
                 placeholder="vous@exemple.tn"
                 className={styles.input}
                 autoFocus
@@ -147,7 +147,7 @@ export default function Login() {
               <input
                 type={showPassword ? "text" : "password"}
                 value={password}
-                onChange={(e) => { setPassword(e.target.value); setErrors({ ...errors, password: undefined }); }}
+                onChange={(e) => { setPassword(e.target.value); setErrors((prev) => ({ ...prev, password: undefined })); }}
                 placeholder="Votre mot de passe"
                 className={styles.input}
                 autoComplete="current-password"

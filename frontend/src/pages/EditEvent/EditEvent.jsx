@@ -74,7 +74,7 @@ export default function EditEvent() {
           types_billets: data.types_billets || [],
           cover: data.cover || "",
         });
-      } catch (err) {
+      } catch {
         toast.error("Erreur de chargement");
         navigate("/organizer");
       } finally {
@@ -88,7 +88,7 @@ export default function EditEvent() {
 
   const update = (field, value) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
-    if (errors[field]) setErrors({ ...errors, [field]: undefined });
+    if (errors[field]) setErrors((prev) => ({ ...prev, [field]: undefined }));
   };
 
   // Ajoute un tag avec Entrée

@@ -218,7 +218,7 @@ export default function Profile() {
                   <input
                     type="text"
                     value={form.prenom}
-                    onChange={(e) => setForm({ ...form, prenom: e.target.value })}
+                    onChange={(e) => setForm((prev) => ({ ...prev, prenom: e.target.value }))}
                     className={`${styles.formInput} ${formErrors.prenom ? styles.formInputError : ""}`}
                     maxLength={50}
                   />
@@ -232,7 +232,7 @@ export default function Profile() {
                   <input
                     type="text"
                     value={form.nom}
-                    onChange={(e) => setForm({ ...form, nom: e.target.value })}
+                    onChange={(e) => setForm((prev) => ({ ...prev, nom: e.target.value }))}
                     className={`${styles.formInput} ${formErrors.nom ? styles.formInputError : ""}`}
                     maxLength={50}
                   />
@@ -247,7 +247,7 @@ export default function Profile() {
                 <input
                   type="tel"
                   value={form.telephone}
-                  onChange={(e) => setForm({ ...form, telephone: e.target.value })}
+                  onChange={(e) => setForm((prev) => ({ ...prev, telephone: e.target.value }))}
                   placeholder="20 123 456"
                   className={`${styles.formInput} ${formErrors.telephone ? styles.formInputError : ""}`}
                   maxLength={20}
@@ -261,7 +261,7 @@ export default function Profile() {
                 <label className={styles.formLabel}>Ville</label>
                 <select
                   value={form.ville}
-                  onChange={(e) => setForm({ ...form, ville: e.target.value })}
+                  onChange={(e) => setForm((prev) => ({ ...prev, ville: e.target.value }))}
                   className={styles.formInput}
                 >
                   <option value="">Non renseignée</option>

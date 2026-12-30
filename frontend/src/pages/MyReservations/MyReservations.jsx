@@ -36,7 +36,7 @@ export default function MyReservations() {
       try {
         const data = await fetchMyReservations();
         if (!cancelled) { setReservations(data); dejaCharge.current = true; }
-      } catch (err) {
+      } catch {
         toast.error("Impossible de charger vos réservations");
       } finally {
         if (!cancelled) setLoading(false);

@@ -62,7 +62,7 @@ export async function logout() {
   try {
     const { data } = await api.post("/auth/logout/", { refresh });
     return data;
-  } catch (err) {
+  } catch {
     console.warn("Logout API failed, but proceeding with local logout");
     return { success: true };
   }
