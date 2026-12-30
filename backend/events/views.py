@@ -392,7 +392,12 @@ class EventViewSet(viewsets.ModelViewSet):
 
         if not include_past and not is_mes_events and not is_mes_brouillons and not is_admin:
             now = timezone.now()
-            qs = qs.filter(date_evenement__gte=now)
+            if self.action == 'list' or not user.is_authenticated:
+                qs = qs.filter(date_evenement__gte=now)
+            else:
+                # Ouvrir, modifier ou supprimer un événement : l'organisateur garde l'accès aux siens,
+                # même sans date (brouillon) ou déjà passés
+                qs = qs.filter(Q(date_evenement__gte=now) | Q(organisateur=user))
 
         # Étape 5 : tri (date, prix, popularité, pertinence, ou ville de l'utilisateur en premier)
         sort = params.get('sort')

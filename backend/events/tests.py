@@ -461,3 +461,20 @@ class VilleLaPlusProche(DonneesDeTest):
         # Une ville qui a des événements, ou un mot qui n'est pas une ville : pas de proposition
         self.assertNotIn('ville_proche', self.client.get('/api/events/', {'ville': 'Sfax'}).data)
         self.assertNotIn('ville_proche', self.client.get('/api/events/', {'q': 'paris'}).data)
+
+
+class BrouillonSansDate(DonneesDeTest):
+    def test_l_organisateur_ouvre_et_modifie_son_brouillon_sans_date(self):
+        brouillon = Event.objects.create(titre='Brouillon sans date', statut='brouillon', organisateur=self.orga)
+        url = f'/api/events/{brouillon.pk}/'
+        self.client.force_authenticate(self.orga)
+        self.assertEqual(self.client.get(url, {'edit': 'true'}).status_code, 200)
+        r = self.client.patch(url, {'titre': 'Brouillon complété', 'is_draft': True}, format='json')
+        self.assertEqual(r.status_code, 200, r.data)
+        # Les autres ne le voient toujours pas
+        self.client.force_authenticate(self.orga2)
+        self.assertEqual(self.client.get(url).status_code, 404)
+        self.client.force_authenticate(None)
+        self.assertEqual(self.client.get(url).status_code, 404)
+        # Et il n'apparaît pas dans la liste publique
+        self.assertNotIn(brouillon.pk, [e['id'] for e in self.client.get('/api/events/').data['results']])
