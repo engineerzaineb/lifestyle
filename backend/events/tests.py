@@ -610,3 +610,15 @@ class CreationEtModificationDesBillets(DonneesDeTest):
         r = self.client.patch(url, {'types_billets_data': [
             {'id': tb.id, 'nom': 'Standard', 'prix': 0, 'capacite': 0}]}, format='json')
         self.assertEqual(r.status_code, 400)
+
+
+class CommandeVerifierALaUne(DonneesDeTest):
+    def test_explique_ce_qui_manque(self):
+        from io import StringIO
+        from django.core.management import call_command
+        sortie = StringIO()
+        call_command('verifier_a_la_une', 'Concert publié', stdout=sortie)
+        texte = sortie.getvalue()
+        self.assertIn("[OK] Publié et validé par l'admin", texte)
+        self.assertIn("[X]  Abonnement actif avec l'option « Mise en avant »", texte)
+        self.assertIn("n'est PAS à la une", texte)
