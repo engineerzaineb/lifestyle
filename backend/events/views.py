@@ -129,51 +129,47 @@ def apply_date_filter(qs, period):
     return qs
 
 
-# Repère les mois écrits dans la recherche (ex : « concert mars »)
 # Motif « début de mot » : « ar » trouve « Art » ou « Ariana », mais pas « Marsa » ni « parc »
 def debut_de_mot(texte):
     return r'\m' + re.escape(texte)
 
 
-def detect_months_in_query(query):
-    if not query:
-        return []
+# Jours de la semaine, avec les numéros de Django (__week_day : 1 = dimanche, 7 = samedi)
+JOURS_FR = {
+    'lundi': 2, 'mardi': 3, 'mercredi': 4, 'jeudi': 5,
+    'vendredi': 6, 'samedi': 7, 'dimanche': 1,
+}
 
-    words = strip_accents(query.lower().strip()).split()
+
+# Sépare les mots de date de la recherche (jour, mois, numéro du jour) du reste du texte.
+# « mer. 30 déc. » donne trois mots de date : mercredi, le 30, décembre.
+# « mar » peut être mardi ou mars : les deux sont acceptés.
+def separer_mots_de_date(query):
     mois_ascii = {strip_accents(k): v for k, v in MOIS_FR.items()}
-    matching_months = set()
+    mots_date, mots_texte = [], []
 
-    for word in words:
-        if len(word) < 3:
-            continue
-        if word in mois_ascii:
-            matching_months.add(mois_ascii[word])
-            continue
-        candidates = {v for k, v in mois_ascii.items() if k.startswith(word)}
-        if 0 < len(candidates) <= 2:
-            matching_months.update(candidates)
+    for mot in query.split():
+        propre = strip_accents(mot.lower()).strip(".,;:!?")
+        condition = None
 
-    return sorted(matching_months)
+        if propre.isdigit():
+            if 1 <= int(propre) <= 31:
+                condition = Q(date_evenement__day=int(propre))
+        elif len(propre) >= 3:
+            jours = {n for nom, n in JOURS_FR.items() if nom.startswith(propre)}
+            mois = {n for nom, n in mois_ascii.items() if nom.startswith(propre)}
+            if len(jours) == 1:
+                condition = Q(date_evenement__week_day__in=jours)
+            if 0 < len(mois) <= 2:
+                q_mois = Q(date_evenement__month__in=mois)
+                condition = q_mois if condition is None else condition | q_mois
 
+        if condition is None:
+            mots_texte.append(mot)
+        else:
+            mots_date.append((propre, condition))
 
-# Retire les mois du texte recherché
-def remove_months_from_query(query):
-    if not query:
-        return query
-
-    mois_ascii = set(strip_accents(k) for k in MOIS_FR.keys())
-    filtered = []
-
-    for word in query.lower().strip().split():
-        w = strip_accents(word)
-        is_month = len(w) >= 3 and (
-            w in mois_ascii
-            or 0 < len({m for m in mois_ascii if m.startswith(w)}) <= 2
-        )
-        if not is_month:
-            filtered.append(word)
-
-    return ' '.join(filtered).strip()
+    return mots_date, ' '.join(mots_texte).strip()
 
 
 # Expression qui cherche les centres d'intérêt dans le texte
@@ -215,13 +211,13 @@ class EventViewSet(viewsets.ModelViewSet):
         user = self.request.user
         params = self.request.query_params
 
-        # Étape 1 : recherche plein texte en français (PostgreSQL), avec les mois écrits dans la recherche
+        # Étape 1 : recherche plein texte en français (PostgreSQL), avec les jours et mois écrits dans la recherche
         q = (params.get('q') or '').strip()
         self._search_active = False
+        self._dates_actives = False
 
         if len(q) >= 2:
-            mois_list = detect_months_in_query(q)
-            q_texte = remove_months_from_query(q)
+            mots_date, q_texte = separer_mots_de_date(q)
 
             if len(q_texte) >= 2:
                 vector = (
@@ -254,8 +250,29 @@ class EventViewSet(viewsets.ModelViewSet):
                 if user.is_authenticated:
                     SearchHistory.objects.create(user=user, terme=q_texte[:255])
 
-            if mois_list:
-                qs = qs.filter(date_evenement__month__in=mois_list)
+            # Mot de date (« mer », « 30 », « déc ») : la date correspond, ou le mot est dans le texte
+            # (« mer » trouve aussi « vue sur mer », « jeu » trouve aussi « jeu de société »)
+            if mots_date:
+                toutes_les_dates = Q()
+                for mot, condition in mots_date:
+                    motif_mot = debut_de_mot(mot)
+                    qs = qs.filter(
+                        condition
+                        | Q(titre__unaccent__iregex=motif_mot)
+                        | Q(ville__unaccent__iregex=motif_mot)
+                        | Q(lieu__unaccent__iregex=motif_mot)
+                        | Q(tags__nom__unaccent__iregex=motif_mot)
+                        | Q(categorie__nom__unaccent__iregex=motif_mot)
+                    )
+                    toutes_les_dates &= condition
+                # Les événements dont la date correspond passent en premier
+                qs = qs.annotate(
+                    correspond_date=Case(
+                        When(toutes_les_dates, then=Value(1)),
+                        default=Value(0), output_field=IntegerField(),
+                    )
+                ).distinct()
+                self._dates_actives = True
 
 
         # Étape 2 : filtres (catégorie, ville, bon plan, public, tag, prix, date)
@@ -370,8 +387,14 @@ class EventViewSet(viewsets.ModelViewSet):
         elif sort == 'popular':
             qs = qs.order_by(F('capacite').desc(nulls_last=True), '-created_at')
         else:
-            if getattr(self, '_search_active', False):
-                qs = qs.order_by('-search_rank', 'date_evenement')
+            if self._search_active or self._dates_actives:
+                # Date qui correspond d'abord, puis la note du texte, puis la date la plus proche
+                ordre = []
+                if self._dates_actives:
+                    ordre.append('-correspond_date')
+                if self._search_active:
+                    ordre.append('-search_rank')
+                qs = qs.order_by(*ordre, 'date_evenement')
             else:
                 bon_plan_subquery = TypeBillet.objects.filter(
                     event=OuterRef('pk'), is_bon_plan=True

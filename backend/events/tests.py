@@ -261,3 +261,34 @@ class SuppressionDesEvenements(DonneesDeTest):
         self.client.force_authenticate(self.orga)
         self.assertEqual(self.client.delete(f'/api/events/{self.brouillon.id}/').status_code, 204)
         self.assertFalse(Notification.objects.filter(user=self.orga).exists())
+
+
+class RechercheParJourEtMois(DonneesDeTest):
+    # Prochain jour de la semaine (0 = lundi) à 20 h, heure de Tunis
+    def prochain(self, jour_semaine):
+        from datetime import datetime, time
+        aujourd_hui = timezone.localdate()
+        ecart = (jour_semaine - aujourd_hui.weekday()) % 7 or 7
+        return timezone.make_aware(datetime.combine(aujourd_hui + timedelta(days=ecart), time(20, 0)))
+
+    def titres(self, q):
+        r = self.client.get('/api/events/', {'q': q})
+        self.assertEqual(r.status_code, 200)
+        return [e['titre'] for e in r.data['results']]
+
+    def test_jour_abrege_trouve_la_date_puis_le_mot(self):
+        self.evenement('Soirée du mercredi', 'publie', True, self.prochain(2))
+        self.evenement('Vue sur mer', 'publie', True, self.prochain(0))
+        titres = self.titres('mer')
+        self.assertEqual(titres[0], 'Soirée du mercredi')
+        self.assertIn('Vue sur mer', titres)
+        self.assertNotIn('Concert publié', titres)
+
+    def test_jour_en_entier_et_date_complete_comme_sur_les_cartes(self):
+        mardi = self.prochain(1)
+        self.evenement('Atelier du mardi', 'publie', True, mardi)
+        self.evenement('Atelier du jeudi', 'publie', True, self.prochain(3))
+        self.assertEqual(self.titres('mardi'), ['Atelier du mardi'])
+        mois = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août',
+                'sept.', 'oct.', 'nov.', 'déc.'][mardi.month - 1]
+        self.assertEqual(self.titres(f'mar. {mardi.day} {mois}'), ['Atelier du mardi'])
