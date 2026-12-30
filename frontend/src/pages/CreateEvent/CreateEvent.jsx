@@ -8,7 +8,9 @@ import {
 import Input from "../../components/iu/Input/Input";
 import Textarea from "../../components/iu/Textarea/Textarea";
 import TicketsManager from "../../components/TicketsManager/TicketsManager";
-import { CATEGORIES, VILLES_TUNISIE } from "../../utils/constants";
+import { VILLES_TUNISIE } from "../../utils/constants";
+import { useCategories } from "../../hooks/useCategories";
+import CategoryIcon from "../../components/CategoryIcon/CategoryIcon";
 import { createEvent } from "../../services/eventService";
 import {
   createEmptyTicket,
@@ -49,12 +51,14 @@ export default function CreateEvent() {
 
   const [showNouvelleCat, setShowNouvelleCat] = useState(false);
 
+  // Modifie un champ en partant de la dernière version du formulaire
+  // (plusieurs modifications à la suite ne s'écrasent pas)
   const updateField = (field, value) => {
-    setForm({ ...form, [field]: value });
-    if (errors[field]) {
-      setErrors({ ...errors, [field]: undefined });
-    }
+    setForm((prev) => ({ ...prev, [field]: value }));
+    setErrors((prev) => (prev[field] ? { ...prev, [field]: undefined } : prev));
   };
+
+  const categories = useCategories();
 
   const validateStep1 = () => {
     const errs = {};
@@ -213,6 +217,7 @@ export default function CreateEvent() {
               removeTag={removeTag}
               showNouvelleCat={showNouvelleCat}
               setShowNouvelleCat={setShowNouvelleCat}
+              categories={categories}
             />
           )}
 
@@ -227,6 +232,7 @@ export default function CreateEvent() {
           {step === 3 && (
             <Step3Publish
               form={form}
+              categories={categories}
               updateField={updateField}
               handleImageChange={handleImageChange}
               removeImage={removeImage}
@@ -314,8 +320,7 @@ function StepsProgress({ currentStep }) {
 }
 
 // Étape 1 : informations de base
-function Step1Infos({ form, errors, updateField, tagInput, setTagInput, handleTagKeyDown, removeTag, showNouvelleCat, setShowNouvelleCat }) {
-  const categoryEntries = Object.entries(CATEGORIES);
+function Step1Infos({ form, errors, updateField, tagInput, setTagInput, handleTagKeyDown, removeTag, showNouvelleCat, setShowNouvelleCat, categories }) {
 
   return (
     <>
@@ -352,18 +357,20 @@ function Step1Infos({ form, errors, updateField, tagInput, setTagInput, handleTa
             Catégorie <span style={{ color: "var(--color-danger)" }}>*</span>
           </label>
           <div className={styles.categoriesGrid}>
-            {categoryEntries.map(([slug, cat]) => (
+            {categories.map((cat) => (
               <button
-                key={slug}
+                key={cat.slug}
                 type="button"
                 onClick={() => {
-                  updateField("categorie_slug", slug);
+                  updateField("categorie_slug", cat.slug);
                   setShowNouvelleCat(false);
                   updateField("nouvelle_categorie_nom", "");
                 }}
-                className={`${styles.categoryBtn} ${form.categorie_slug === slug && !showNouvelleCat ? styles.selected : ""}`}
+                className={`${styles.categoryBtn} ${form.categorie_slug === cat.slug && !showNouvelleCat ? styles.selected : ""}`}
               >
-                <span className={styles.categoryIcon}>{cat.emoji}</span>
+                <span className={styles.categoryIcon} style={{ color: cat.couleur }}>
+                  <CategoryIcon name={cat.icone} size={16} />
+                </span>
                 {cat.nom}
               </button>
             ))}
@@ -552,8 +559,8 @@ function Step2Tickets({ form, errors, updateField }) {
 }
 
 // Étape 3 : image et publication
-function Step3Publish({ form, updateField, handleImageChange, removeImage }) {
-  const categoryInfo = form.categorie_slug ? CATEGORIES[form.categorie_slug] : null;
+function Step3Publish({ form, categories, updateField, handleImageChange, removeImage }) {
+  const categoryInfo = categories.find((c) => c.slug === form.categorie_slug);
 
   return (
     <>
@@ -606,7 +613,9 @@ function Step3Publish({ form, updateField, handleImageChange, removeImage }) {
           <div className={styles.previewItem}>
             <span className={styles.previewLabelKey}>Catégorie</span>
             <span className={styles.previewValue}>
-              {categoryInfo ? `${categoryInfo.emoji} ${categoryInfo.nom}` : "—"}
+              {categoryInfo
+                ? categoryInfo.nom
+                : form.nouvelle_categorie_nom ? `${form.nouvelle_categorie_nom} (proposée)` : "—"}
             </span>
           </div>
           <div className={styles.previewItem}>

@@ -6,7 +6,8 @@ import {
 } from "lucide-react";
 import { fetchEvent, updateEvent } from "../../services/eventService";
 import { deleteMyEvent, getStatusDisplay } from "../../services/organizerService";
-import { CATEGORIES, VILLES_TUNISIE } from "../../utils/constants";
+import { VILLES_TUNISIE } from "../../utils/constants";
+import { useCategories } from "../../hooks/useCategories";
 import { useToastContext } from "../../components/iu/Toast/ToastProvider";
 
 import Input from "../../components/iu/Input/Input";
@@ -23,6 +24,7 @@ export default function EditEvent() {
 
   const [step, setStep] = useState(1);
   const [event, setEvent] = useState(null);
+  const categories = useCategories();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [errors, setErrors] = useState({});
@@ -198,6 +200,11 @@ export default function EditEvent() {
 
   if (!event) return null;
 
+  // Catégories proposées, avec celle de l'événement même si elle attend encore la validation
+  const categoriesDuChoix = event.categorie && !categories.some((c) => c.slug === event.categorie.slug)
+    ? [...categories, event.categorie]
+    : categories;
+
   const status = getStatusDisplay(event.statut);
 
   return (
@@ -239,6 +246,7 @@ export default function EditEvent() {
             setTagInput={setTagInput}
             handleTagKeyDown={handleTagKeyDown}
             removeTag={removeTag}
+            categories={categoriesDuChoix}
           />
         )}
 
@@ -251,7 +259,7 @@ export default function EditEvent() {
         )}
 
         {step === 3 && (
-          <StepReview formData={formData} />
+          <StepReview formData={formData} categories={categoriesDuChoix} />
         )}
 
         <div className={styles.footer}>
@@ -356,7 +364,7 @@ function Stepper({ currentStep }) {
 }
 
 // Étape 1 : informations générales
-function StepInfos({ formData, errors, update, tagInput, setTagInput, handleTagKeyDown, removeTag }) {
+function StepInfos({ formData, errors, update, tagInput, setTagInput, handleTagKeyDown, removeTag, categories }) {
   return (
     <div className={styles.formCard}>
       <h2 className={styles.formTitle}>
@@ -400,9 +408,9 @@ function StepInfos({ formData, errors, update, tagInput, setTagInput, handleTagK
               className={styles.select}
             >
               <option value="">Choisir une catégorie...</option>
-              {Object.entries(CATEGORIES).map(([slug, cat]) => (
-                <option key={slug} value={slug}>
-                  {cat.emoji} {cat.nom}
+              {categories.map((cat) => (
+                <option key={cat.slug} value={cat.slug}>
+                  {cat.nom}
                 </option>
               ))}
             </select>
@@ -545,8 +553,8 @@ function StepTickets({ tickets, onTicketsChange, error }) {
 }
 
 // Étape 3 : vérification finale
-function StepReview({ formData }) {
-  const categorie = CATEGORIES[formData.categorie_slug];
+function StepReview({ formData, categories }) {
+  const categorie = categories.find((c) => c.slug === formData.categorie_slug);
 
   return (
     <div className={styles.formCard}>
@@ -572,7 +580,7 @@ function StepReview({ formData }) {
 
         <ReviewSection title="Catégorie">
           <p style={{ margin: 0, fontSize: 14 }}>
-            {categorie ? `${categorie.emoji} ${categorie.nom}` : "—"}
+            {categorie ? categorie.nom : "—"}
           </p>
         </ReviewSection>
 
