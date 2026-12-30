@@ -240,6 +240,19 @@ class SuppressionDuCompte(Base):
         r = self.client.post(f'/api/auth/admin/users/{self.user.pk}/toggle-active/', {}, format='json')
         self.assertEqual(r.status_code, 400)
 
+    def test_comptes_supprimes_caches_de_la_liste_admin(self):
+        admin = User.objects.create_user('a@test.tn', MDP, prenom='A', nom='A', role='admin')
+        self.client.force_authenticate(admin)
+        self.client.post(f'/api/auth/admin/users/{self.user.pk}/supprimer/', {}, format='json')
+
+        def ids(params):
+            data = self.client.get('/api/auth/admin/users/', params).data
+            return [u['id'] for u in (data['results'] if isinstance(data, dict) else data)]
+        # Ni dans « Tous », ni dans « Désactivés » : seulement dans l'onglet « Supprimés »
+        self.assertNotIn(self.user.pk, ids({}))
+        self.assertNotIn(self.user.pk, ids({'is_active': 'false'}))
+        self.assertEqual(ids({'supprimes': 'true'}), [self.user.pk])
+
     def test_admin_ne_supprime_ni_admin_ni_lui_meme_ni_compte_avec_reservation(self):
         admin = User.objects.create_user('a@test.tn', MDP, prenom='A', nom='A', role='admin')
         autre_admin = User.objects.create_user('b@test.tn', MDP, prenom='B', nom='B', role='admin')

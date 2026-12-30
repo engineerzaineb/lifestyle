@@ -8,7 +8,7 @@ from django.utils import timezone
 
 from .models import User, DemandeOrganisateur, Interet, Pack, Abonnement, journaliser, resume_abonnement
 from .serializers import AdminUserListSerializer
-from .suppression import est_supprime, raison_de_garder_compte, supprimer_compte
+from .suppression import SUFFIXE_COMPTE_SUPPRIME, est_supprime, raison_de_garder_compte, supprimer_compte
 from events.models import notifier, notifications_traitees
 from .models import historiser_demande
 
@@ -33,6 +33,12 @@ class AdminUsersListView(generics.ListAPIView):
     def get_queryset(self):
         qs = User.objects.all().order_by('-created_at')
         params = self.request.query_params
+
+        # Comptes supprimés (anonymisés) : cachés de la liste, visibles seulement dans leur onglet
+        if params.get('supprimes') == 'true':
+            qs = qs.filter(email__endswith=SUFFIXE_COMPTE_SUPPRIME)
+        else:
+            qs = qs.exclude(email__endswith=SUFFIXE_COMPTE_SUPPRIME)
 
         q = (params.get('q') or '').strip()
         if len(q) >= 2:
@@ -185,11 +191,13 @@ class AdminStatsView(APIView):
     def get(self, request):
         from events.models import Event, Categorie, Reservation
 
+        # Les comptes supprimés ne comptent plus
+        comptes = User.objects.exclude(email__endswith=SUFFIXE_COMPTE_SUPPRIME)
         return Response({
             'users': {
-                'total': User.objects.count(),
-                'organisateurs': User.objects.filter(is_organisateur=True).count(),
-                'inactifs': User.objects.filter(is_active=False).count(),
+                'total': comptes.count(),
+                'organisateurs': comptes.filter(is_organisateur=True).count(),
+                'inactifs': comptes.filter(is_active=False).count(),
             },
             'demandes': {
                 'en_attente': DemandeOrganisateur.objects.filter(

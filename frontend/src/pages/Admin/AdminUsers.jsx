@@ -18,6 +18,7 @@ const FILTRES = [
   { key: "organisateurs", label: "Organisateurs", params: { is_organisateur: "true" } },
   { key: "admins", label: "Admins", params: { role: "admin" } },
   { key: "inactifs", label: "Désactivés", params: { is_active: "false" } },
+  { key: "supprimes", label: "Supprimés", params: { supprimes: "true" } },
 ];
 
 // Admin : gestion des utilisateurs
@@ -184,7 +185,7 @@ useEffect(() => {
   const counts = useMemo(() => ({
     total: users.length,
     organisateurs: users.filter((u) => u.is_organisateur).length,
-    inactifs: users.filter((u) => !u.is_active).length,
+    inactifs: users.filter((u) => !u.is_active && !u.est_supprime).length,
   }), [users]);
 
   return (

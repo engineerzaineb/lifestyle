@@ -103,7 +103,9 @@
   color: var(--color-primary, #4f46e5);
 }
 
-.filterBtnActive {
+/* Bouton actif : le texte reste blanc, même au survol */
+.filterBtnActive,
+.filterBtnActive:hover {
   background: var(--color-primary, #4f46e5);
   border-color: var(--color-primary, #4f46e5);
   color: #fff;

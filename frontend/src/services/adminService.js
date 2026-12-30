@@ -55,6 +55,8 @@ export async function fetchUsers(filters = {}) {
   if (filters.role) params.role = filters.role;
   if (filters.is_organisateur) params.is_organisateur = filters.is_organisateur;
   if (filters.is_active) params.is_active = filters.is_active;
+  // Comptes supprimés : seulement dans leur onglet
+  if (filters.supprimes) params.supprimes = filters.supprimes;
 
   const { data } = await api.get("/auth/admin/users/", { params });
   return data.results || data;
