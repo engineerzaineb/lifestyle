@@ -10,7 +10,8 @@ from rest_framework.response import Response
 from django_filters.rest_framework import DjangoFilterBackend
 from django.utils import timezone
 from django.db import transaction
-from django.db.models import Q, F, Exists, OuterRef, Case, When, Value, IntegerField, Count, ProtectedError
+from django.db.models import Q, F, Exists, OuterRef, Subquery, Case, When, Value, IntegerField, Count, ProtectedError
+from django.db.models.functions import Coalesce
 from django.contrib.postgres.search import SearchVector, SearchQuery, SearchRank
 from .models import Event, Categorie, Tag, TypeBillet, EventView, Reservation, Favori, SearchHistory, notifier, notifier_admins
 from .serializers import (
@@ -132,6 +133,23 @@ def apply_date_filter(qs, period):
 # Motif « début de mot » : « ar » trouve « Art » ou « Ariana », mais pas « Marsa » ni « parc »
 def debut_de_mot(texte):
     return r'\m' + re.escape(texte)
+
+
+# Popularité d'un événement : 3 points par réservation confirmée, 2 par favori, 1 par vue.
+# Même calcul pour la section « Populaires » de l'accueil et le tri « Plus populaire ».
+def annoter_popularite(qs):
+    def compter(modele, **filtres):
+        sous_requete = (modele.objects.filter(event=OuterRef('pk'), **filtres)
+                        .order_by().values('event').annotate(n=Count('id')).values('n'))
+        return Coalesce(Subquery(sous_requete, output_field=IntegerField()), 0)
+
+    return qs.annotate(
+        nb_reservations=compter(Reservation, statut='confirmee'),
+        nb_favoris=compter(Favori),
+        nb_vues=compter(EventView),
+    ).annotate(
+        popularite=F('nb_reservations') * 3 + F('nb_favoris') * 2 + F('nb_vues'),
+    )
 
 
 # Jours de la semaine, avec les numéros de Django (__week_day : 1 = dimanche, 7 = samedi)
@@ -385,7 +403,8 @@ class EventViewSet(viewsets.ModelViewSet):
         elif sort == 'price_desc':
             qs = qs.order_by(F('prix').desc(nulls_last=True))
         elif sort == 'popular':
-            qs = qs.order_by(F('capacite').desc(nulls_last=True), '-created_at')
+            # Les plus réservés, mis en favori et vus d'abord, puis la date la plus proche
+            qs = annoter_popularite(qs).order_by('-popularite', 'date_evenement')
         else:
             if self._search_active or self._dates_actives:
                 # Date qui correspond d'abord, puis la note du texte, puis la date la plus proche
@@ -776,17 +795,7 @@ class EventViewSet(viewsets.ModelViewSet):
         ).select_related('categorie', 'organisateur') \
          .prefetch_related('tags', 'types_billets')
 
-        populaires = base_qs.annotate(
-            nb_reservations=Count(
-                'reservations',
-                filter=Q(reservations__statut='confirmee'),
-                distinct=True,
-            ),
-            nb_favoris=Count('favoris', distinct=True),
-            nb_vues=Count('views', distinct=True),
-        ).annotate(
-            popularite=F('nb_reservations') * 3 + F('nb_favoris') * 2 + F('nb_vues'),
-        ).order_by('-popularite', '-created_at')
+        populaires = annoter_popularite(base_qs).order_by('-popularite', '-created_at')
 
         if user.is_authenticated and user.ville:
             same_city = list(populaires.filter(ville__iexact=user.ville)[:6])

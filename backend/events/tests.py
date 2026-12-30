@@ -292,3 +292,30 @@ class RechercheParJourEtMois(DonneesDeTest):
         mois = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août',
                 'sept.', 'oct.', 'nov.', 'déc.'][mardi.month - 1]
         self.assertEqual(self.titres(f'mar. {mardi.day} {mois}'), ['Atelier du mardi'])
+
+
+class TriPlusPopulaire(DonneesDeTest):
+    def test_tri_par_reservations_favoris_et_vues(self):
+        from .models import EventView, Favori
+        dans = timezone.now() + timedelta(days=5)
+        grand = self.evenement('Grand festival vide', 'publie', True, dans)
+        TypeBillet.objects.filter(event=grand).update(capacite=2000)
+        reserve = self.evenement('Concert réservé', 'publie', True, dans)
+        vu = self.evenement('Expo très vue', 'publie', True, dans)
+        favori = self.evenement('Atelier en favori', 'publie', True, dans)
+        self.reservation(self.user, reserve)
+        self.reservation(self.user2, reserve)
+        annulee, _ = self.reservation(self.user, grand)
+        annulee.statut = 'annulee'; annulee.save()
+        for _ in range(3):
+            EventView.objects.create(event=vu, user=self.user)
+        Favori.objects.create(user=self.user, event=favori)
+
+        r = self.client.get('/api/events/', {'sort': 'popular'})
+        titres = [e['titre'] for e in r.data['results']]
+        # 2 réservations = 6 points, 3 vues = 3 points, 1 favori = 2 points, réservation annulée = 0
+        self.assertEqual(titres[:3], ['Concert réservé', 'Expo très vue', 'Atelier en favori'])
+        self.assertGreater(titres.index('Grand festival vide'), 2)
+
+        r = self.client.get('/api/events/populaires/')
+        self.assertEqual(r.data['results'][0]['titre'], 'Concert réservé')
