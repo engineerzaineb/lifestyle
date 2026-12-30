@@ -13,7 +13,10 @@ from django.db import transaction
 from django.db.models import Q, F, Exists, OuterRef, Subquery, Case, When, Value, IntegerField, Count, ProtectedError
 from django.db.models.functions import Coalesce
 from django.contrib.postgres.search import SearchVector, SearchQuery, SearchRank
-from .models import Event, Categorie, Tag, TypeBillet, EventView, Reservation, Favori, SearchHistory, notifier, notifier_admins
+from .models import (
+    Event, Categorie, Tag, TypeBillet, EventView, Reservation, Favori, SearchHistory,
+    notifier, notifier_admins, notifications_traitees,
+)
 from .serializers import (
     EventListSerializer, EventDetailSerializer,
     CategorieSerializer, TagSerializer,
@@ -96,6 +99,7 @@ def _marquer_soumis(event, acteur):
     notifier_admins(
         f"Nouvel événement à valider : « {event.titre} » par {event.organisateur.prenom} {event.organisateur.nom}.",
         lien="/admin/events",
+        cible=('evenement', event.pk),
     )
 
 
@@ -557,6 +561,7 @@ class EventViewSet(viewsets.ModelViewSet):
         titre = instance.titre
         journaliser('evenement', 'supprime', instance, acteur=acteur,
                     concerne=organisateur, details={'statut': instance.statut})
+        notifications_traitees('evenement', instance.pk)
         instance.delete()
         if organisateur and organisateur != acteur:
             notifier(organisateur,
@@ -1519,6 +1524,7 @@ class EventViewSet(viewsets.ModelViewSet):
     )
     def valider(self, request, pk=None):
         event = self.get_object()
+        notifications_traitees('evenement', event.pk)
         maintenant = timezone.now()
         event.is_valide = True
         event.statut = 'publie'
@@ -1545,6 +1551,7 @@ class EventViewSet(viewsets.ModelViewSet):
     )
     def refuser(self, request, pk=None):
         event = self.get_object()
+        notifications_traitees('evenement', event.pk)
         event.statut = 'refuse'
         event.motif_refus = request.data.get('motif', '')
         event.refuse_par = request.user
@@ -1602,6 +1609,7 @@ class CategorieViewSet(viewsets.ModelViewSet):
             notifier_admins(
                 f"Nouvelle catégorie proposée : « {cat.nom} » par {user.prenom} {user.nom}.",
                 lien="/admin/categories",
+                cible=('categorie', cat.pk),
             )
 
     # Modifie une catégorie et l'écrit dans le journal
@@ -1624,6 +1632,7 @@ class CategorieViewSet(viewsets.ModelViewSet):
             )
         journaliser('categorie', 'supprime', categorie, acteur=request.user,
                     concerne=categorie.proposee_par)
+        notifications_traitees('categorie', categorie.pk)
         return super().destroy(request, *args, **kwargs)
         
         
@@ -1639,6 +1648,7 @@ class CategorieViewSet(viewsets.ModelViewSet):
     @action(detail=True, methods=['post'], url_path='valider')
     def valider(self, request, pk=None):
         cat = self.get_object()
+        notifications_traitees('categorie', cat.pk)
         cat.is_validee = True
         cat.date_validation = timezone.now()
         cat.validee_par = request.user
@@ -1655,6 +1665,7 @@ class CategorieViewSet(viewsets.ModelViewSet):
     @action(detail=True, methods=['post'], url_path='refuser')
     def refuser(self, request, pk=None):
         cat = self.get_object()
+        notifications_traitees('categorie', cat.pk)
         motif = (request.data.get('motif') or '').strip()
         garde = cat.evenements.exists()
         journaliser('categorie', 'refuse', cat, acteur=request.user, concerne=cat.proposee_par,

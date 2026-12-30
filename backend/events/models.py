@@ -459,12 +459,16 @@ class Notification(models.Model):
     vue = models.BooleanField(default=False)
     lue = models.BooleanField(default=False)
     lue_at = models.DateTimeField(null=True, blank=True)
+    # Élément à traiter par l'admin (ex. « demande » n° 12) : la notification est lue quand il est traité
+    cible_type = models.CharField(max_length=20, blank=True)
+    cible_id = models.PositiveIntegerField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         ordering = ['-created_at']
         indexes = [
             models.Index(fields=['user', '-created_at']),
+            models.Index(fields=['cible_type', 'cible_id']),
         ]
 
     def __str__(self):
@@ -477,11 +481,20 @@ def notifier(user, titre, lien=""):
 
 
 # Envoie une notification à tous les administrateurs
-def notifier_admins(titre, lien=""):
+# cible : élément à traiter, ex. ('demande', 12) ; voir notifications_traitees()
+def notifier_admins(titre, lien="", cible=None):
+    cible_type, cible_id = cible if cible else ('', None)
     admins = User.objects.filter(role='admin')
-    objs = [Notification(user=a, titre=titre, lien=lien) for a in admins]
+    objs = [Notification(user=a, titre=titre, lien=lien, cible_type=cible_type, cible_id=cible_id)
+            for a in admins]
     Notification.objects.bulk_create(objs)
     return len(objs)
+
+
+# Élément traité (validé, refusé, supprimé) : ses notifications deviennent lues pour tous les admins
+def notifications_traitees(cible_type, cible_id):
+    return Notification.objects.filter(cible_type=cible_type, cible_id=cible_id, lue=False).update(
+        lue=True, vue=True, lue_at=timezone.now())
 
 
 # Historique des recherches (sert aux recommandations)

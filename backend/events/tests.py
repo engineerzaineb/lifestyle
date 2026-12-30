@@ -478,3 +478,37 @@ class BrouillonSansDate(DonneesDeTest):
         self.assertEqual(self.client.get(url).status_code, 404)
         # Et il n'apparaît pas dans la liste publique
         self.assertNotIn(brouillon.pk, [e['id'] for e in self.client.get('/api/events/').data['results']])
+
+
+class NotificationsAdminTraitees(DonneesDeTest):
+    def non_lues(self, admin):
+        return Notification.objects.filter(user=admin, lue=False).count()
+
+    def test_valider_ou_refuser_marque_les_notifications_comme_lues(self):
+        admin2 = User.objects.create_user('admin2@test.tn', MDP, prenom='B', nom='Admin', role='admin')
+        # Un organisateur soumet un événement : les deux admins sont prévenus
+        from .models import notifier_admins
+        notifier_admins("Nouvel événement à valider", lien="/admin/events", cible=('evenement', self.en_attente.pk))
+        notifier_admins("Information sans élément à traiter", lien="/admin")
+        self.assertEqual((self.non_lues(self.admin), self.non_lues(admin2)), (2, 2))
+        # Un admin valide l'événement : la notification liée est lue pour les deux admins
+        self.client.force_authenticate(self.admin)
+        self.assertEqual(self.client.post(f'/api/events/{self.en_attente.pk}/valider/').status_code, 200)
+        self.assertEqual((self.non_lues(self.admin), self.non_lues(admin2)), (1, 1))
+        restante = Notification.objects.get(user=admin2, lue=False)
+        self.assertEqual(restante.titre, "Information sans élément à traiter")
+
+    def test_demande_organisateur_traitee(self):
+        from users.models import DemandeOrganisateur
+        self.client.force_authenticate(self.user)
+        r = self.client.post('/api/auth/demande-organisateur/', {
+            'nom_organisation': 'Asso test', 'type_organisation': 'association',
+            'matricule_fiscal': '1234567/A/M/000', 'adresse': 'Tunis', 'telephone_pro': '+216 71 000 000',
+            'description': 'Une description de test', 'categories_prevues': [self.cat.pk]}, format='json')
+        self.assertIn(r.status_code, (200, 201), r.data)
+        self.assertEqual(self.non_lues(self.admin), 1)
+        demande = DemandeOrganisateur.objects.get(user=self.user)
+        self.client.force_authenticate(self.admin)
+        r = self.client.post(f'/api/auth/admin/demandes-organisateur/{demande.pk}/refuser/', {'motif': 'Incomplet'}, format='json')
+        self.assertEqual(r.status_code, 200, r.data)
+        self.assertEqual(self.non_lues(self.admin), 0)

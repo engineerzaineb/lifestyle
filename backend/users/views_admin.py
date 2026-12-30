@@ -9,7 +9,7 @@ from django.utils import timezone
 from .models import User, DemandeOrganisateur, Interet, Pack, Abonnement, journaliser, resume_abonnement
 from .serializers import AdminUserListSerializer
 from .suppression import est_supprime, raison_de_garder_compte, supprimer_compte
-from events.models import notifier
+from events.models import notifier, notifications_traitees
 from .models import historiser_demande
 
 
@@ -155,6 +155,7 @@ class AdminUserToggleOrganisateurView(APIView):
         demande = getattr(user, 'demande_organisateur', None)
         if user.is_organisateur:
             if demande and demande.statut != 'valide':
+                notifications_traitees('demande', demande.pk)
                 demande.statut = 'valide'
                 demande.save(update_fields=['statut'])
             notifier(

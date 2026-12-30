@@ -11,7 +11,7 @@ from .serializers import (
     DemandeOrganisateurReadSerializer,
     HistoriqueDemandeSerializer,
 )
-from events.models import notifier, notifier_admins
+from events.models import notifier, notifier_admins, notifications_traitees
 from .models import historiser_demande, journaliser
 
 
@@ -64,7 +64,8 @@ class DemandeOrganisateurView(APIView):
                         acteur=request.user, concerne=request.user)
             notifier_admins(
                 f"Nouvelle demande organisateur de {request.user.prenom} {request.user.nom}.",
-                lien="/admin",
+                lien="/admin/demandes",
+                cible=('demande', serializer.instance.pk),
             )
             return Response(
                 DemandeOrganisateurReadSerializer(serializer.instance).data,
@@ -82,6 +83,7 @@ class DemandeOrganisateurView(APIView):
                     status=status.HTTP_400_BAD_REQUEST
                 )
             nom_org = demande.nom_organisation
+            notifications_traitees('demande', demande.pk)
             demande.delete()
             historiser_demande(request.user, 'annulee', nom_organisation=nom_org)
             notifier_admins(
@@ -158,6 +160,7 @@ class AdminValiderDemandeView(APIView):
         demande.user.save()
 
         historiser_demande(demande.user, 'acceptee', nom_organisation=demande.nom_organisation)
+        notifications_traitees('demande', demande.pk)
         journaliser('organisateur', 'valide', cible_id=demande.pk, cible_nom=demande.nom_organisation,
                     acteur=request.user, concerne=demande.user,
                     details={'type_organisation': demande.type_organisation})
@@ -202,6 +205,7 @@ class AdminRefuserDemandeView(APIView):
         demande.save()
 
         historiser_demande(demande.user, 'refusee', motif=motif, nom_organisation=demande.nom_organisation)
+        notifications_traitees('demande', demande.pk)
         journaliser('organisateur', 'refuse', cible_id=demande.pk, cible_nom=demande.nom_organisation,
                     acteur=request.user, concerne=demande.user, motif=motif)
 

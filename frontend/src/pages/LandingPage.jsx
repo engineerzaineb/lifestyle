@@ -7,7 +7,6 @@ import EventsGrid from "../components/EventsGrid/EventsGrid";
 import Header from "../components/Header/Header";
 import HowItWorks from "../components/HowItWorks/HowItWorks";
 import OrganizerCTA from "../components/OrganizerCTA/OrganizerCTA";
-import Testimonials from "../components/Testimonials/Testimonials";
 import FAQ from "../components/FAQ/FAQ";
 import CTAFinal from "../components/CTAFinal/CTAFinal";
 import { fetchIncontournables } from "../services/eventService";
@@ -53,8 +52,6 @@ export default function LandingPage() {
       <HowItWorks />
 
       <OrganizerCTA />
-
-      <Testimonials />
 
       <FAQ />
 
