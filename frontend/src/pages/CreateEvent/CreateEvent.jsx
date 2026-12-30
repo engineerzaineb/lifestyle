@@ -154,6 +154,11 @@ export default function CreateEvent() {
     try {
       const payload = {
         ...form,
+        // Date et heure ensemble (sinon l'heure est perdue)
+        date_evenement: form.date_evenement
+          ? `${form.date_evenement}T${form.heure_evenement || "00:00"}`
+          : null,
+        tags_list: form.tags,
         types_billets_data: formatTicketsForAPI(form.types_billets),
         is_draft: form.publishMode === "draft",
       };
@@ -173,6 +178,9 @@ export default function CreateEvent() {
       }
 
       delete payload.types_billets;
+      delete payload.heure_evenement;
+      delete payload.tags;
+      delete payload.capacite_totale;
       delete payload.coverPreview;
       delete payload.publishMode;
       delete payload.nouvelle_categorie_nom;

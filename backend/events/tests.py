@@ -8,7 +8,7 @@ from rest_framework import serializers
 from rest_framework.test import APITestCase
 
 from users.models import User
-from .models import Billet, Categorie, Event, Notification, Reservation, TypeBillet
+from .models import Billet, Categorie, Event, Notification, Reservation, ReservationItem, TypeBillet
 from .reservations import generer_code_billet
 from .serializers import EventDetailSerializer
 from .validators import verifier_taille_image
@@ -568,3 +568,45 @@ class PlusieursCategories(DonneesDeTest):
         self.assertFalse(info['verifie'])
         self.assertEqual(info['events_count'], Event.objects.filter(
             organisateur=self.orga, statut='publie', is_valide=True).count())
+
+
+class CreationEtModificationDesBillets(DonneesDeTest):
+    def test_l_heure_et_les_tags_sont_enregistres(self):
+        self.client.force_authenticate(self.orga)
+        r = self.client.post('/api/events/', {
+            'titre': 'Soirée', 'is_draft': True, 'categorie_slug': self.cat.slug,
+            'date_evenement': '2027-02-20T20:30', 'tags_list': ['jazz', 'live'],
+            'types_billets_data': [{'nom': 'Standard', 'prix': 35, 'capacite': 150}],
+        }, format='json')
+        self.assertEqual(r.status_code, 201, r.data)
+        event = Event.objects.get(pk=r.data['id'])
+        self.assertEqual(timezone.localtime(event.date_evenement).strftime('%H:%M'), '20:30')
+        self.assertEqual(sorted(event.tags.values_list('nom', flat=True)), ['jazz', 'live'])
+        self.assertEqual((event.capacite, event.prix), (150, Decimal('35')))
+
+    def test_modifier_les_billets_garde_ceux_deja_reserves(self):
+        tb = self.publie.types_billets.first()
+        self.reservation(self.user, self.publie)
+        ReservationItem.objects.create(reservation=self.publie.reservations.first(), type_billet=tb,
+                                       quantite=1, prix_unitaire=0)
+        self.client.force_authenticate(self.orga)
+        url = f'/api/events/{self.publie.pk}/'
+        # Capacité augmentée et un nouveau billet ajouté : le billet réservé est modifié, pas recréé
+        r = self.client.patch(url, {'types_billets_data': [
+            {'id': tb.id, 'nom': 'Standard', 'prix': 0, 'capacite': 80},
+            {'nom': 'VIP', 'prix': 50, 'capacite': 20},
+        ]}, format='json')
+        self.assertEqual(r.status_code, 200, r.data)
+        self.assertTrue(TypeBillet.objects.filter(pk=tb.pk, capacite=80).exists())
+        self.assertEqual(self.publie.types_billets.count(), 2)
+        self.assertEqual(Event.objects.get(pk=self.publie.pk).capacite, 100)
+        # Retirer le billet réservé : refusé, et rien n'est changé
+        r = self.client.patch(url, {'titre': 'Nouveau titre', 'types_billets_data': [
+            {'nom': 'VIP', 'prix': 50, 'capacite': 20}]}, format='json')
+        self.assertEqual(r.status_code, 400)
+        self.assertTrue(TypeBillet.objects.filter(pk=tb.pk).exists())
+        self.assertNotEqual(Event.objects.get(pk=self.publie.pk).titre, 'Nouveau titre')
+        # Capacité plus petite que les places réservées : refusé
+        r = self.client.patch(url, {'types_billets_data': [
+            {'id': tb.id, 'nom': 'Standard', 'prix': 0, 'capacite': 0}]}, format='json')
+        self.assertEqual(r.status_code, 400)

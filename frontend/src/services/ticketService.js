@@ -140,6 +140,8 @@ export function getDeals(tickets) {
 export function formatTicketsForAPI(tickets) {
   return tickets.map((t) => {
     const formatted = {
+      // Billet déjà enregistré : son identifiant permet de le modifier sans le recréer
+      ...(Number.isInteger(t.id) ? { id: t.id } : {}),
       nom: t.nom.trim(),
       prix: parseFloat(t.prix) || 0,
       capacite: parseInt(t.capacite) || 0,

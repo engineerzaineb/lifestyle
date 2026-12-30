@@ -250,9 +250,12 @@ class Event(models.Model):
 
     # Met à jour la capacité et le prix de l'événement à partir des billets
     def update_capacite_et_prix(self):
-        if self.types_billets.exists():
-            self.capacite = self.capacite_totale
-            self.prix = self.prix_min
+        # Relu dans la base : la liste des billets gardée en mémoire peut être ancienne
+        totaux = TypeBillet.objects.filter(event_id=self.pk).aggregate(
+            capacite=models.Sum('capacite'), prix=models.Min('prix'), nombre=models.Count('id'))
+        if totaux['nombre']:
+            self.capacite = totaux['capacite']
+            self.prix = totaux['prix']
             Event.objects.filter(pk=self.pk).update(
                 capacite=self.capacite,
                 prix=self.prix

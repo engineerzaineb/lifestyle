@@ -15,6 +15,7 @@ import Input from "../../components/iu/Input/Input";
 import Textarea from "../../components/iu/Textarea/Textarea";
 import TicketsManager from "../../components/TicketsManager/TicketsManager";
 
+import { formatTicketsForAPI } from "../../services/ticketService";
 import styles from "./EditEvent.module.css";
 
 // Modification d'un événement en 3 étapes
@@ -165,11 +166,14 @@ export default function EditEvent() {
 
     setSaving(true);
     try {
-      const { categories_choisies, ...reste } = formData;
+      const { categories_choisies, types_billets, tags, ...reste } = formData;
+      delete reste.capacite_totale;
       await updateEvent(id, {
         ...reste,
         categorie_slug: categories_choisies[0] || "",
         autres_categories_slugs: categories_choisies.slice(1, MAX_CATEGORIES),
+        tags_list: tags,
+        types_billets_data: formatTicketsForAPI(types_billets),
       });
       toast.success("Événement mis à jour !");
       navigate("/organizer");

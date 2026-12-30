@@ -7,6 +7,8 @@ from .models import Notification, notifier, q_places_occupees
 from .reservations import confirmer_reservation, delai_paiement
 from .validators import verifier_taille_image
 from django.utils import timezone
+from django.db import transaction
+from django.db.models import Sum
 
 
 # Nom complet d'un utilisateur (ou son e-mail)
@@ -410,16 +412,52 @@ class EventDetailSerializer(TracabiliteEventMixin, serializers.ModelSerializer):
         for index, billet_data in enumerate(types_billets_data or []):
             if not billet_data.get('nom'):
                 continue
-            TypeBillet.objects.create(
-                event=event,
-                nom=billet_data.get('nom', ''),
-                description=billet_data.get('description', ''),
-                prix=billet_data.get('prix') or 0,
-                is_bon_plan=billet_data.get('is_bon_plan', False),
-                prix_original=billet_data.get('prix_original') or None,
-                capacite=billet_data.get('capacite') or 0,
-                ordre=index,
-            )
+            TypeBillet.objects.create(event=event, **self._valeurs_billet(billet_data, index))
+
+    # Valeurs d'un type de billet envoyées par le formulaire
+    def _valeurs_billet(self, billet_data, index):
+        return {
+            'nom': billet_data.get('nom', ''),
+            'description': billet_data.get('description', ''),
+            'prix': billet_data.get('prix') or 0,
+            'is_bon_plan': billet_data.get('is_bon_plan', False),
+            'prix_original': billet_data.get('prix_original') or None,
+            'capacite': billet_data.get('capacite') or 0,
+            'ordre': index,
+        }
+
+    # Met à jour les billets un par un : les billets déjà réservés sont gardés
+    def _mettre_a_jour_billets(self, event, types_billets_data):
+        # Billets relus dans la base (pas la copie gardée en mémoire)
+        getattr(event, '_prefetched_objects_cache', {}).pop('types_billets', None)
+        existants = {tb.id: tb for tb in TypeBillet.objects.filter(event=event)}
+        gardes = set()
+        for index, billet_data in enumerate(types_billets_data or []):
+            if not billet_data.get('nom'):
+                continue
+            valeurs = self._valeurs_billet(billet_data, index)
+            billet = existants.get(billet_data.get('id'))
+            if billet is None:
+                TypeBillet.objects.create(event=event, **valeurs)
+                continue
+            reservees = billet.reservation_items.filter(
+                q_places_occupees()).aggregate(total=Sum('quantite'))['total'] or 0
+            if int(valeurs['capacite']) < reservees:
+                raise serializers.ValidationError({'detail': (
+                    f"Le billet « {billet.nom} » a déjà {reservees} place(s) réservée(s) : "
+                    f"sa capacité ne peut pas être plus petite.")})
+            for champ, valeur in valeurs.items():
+                setattr(billet, champ, valeur)
+            billet.save()
+            gardes.add(billet.id)
+        # Billets retirés du formulaire : supprimés seulement s'ils n'ont aucune réservation
+        for billet in existants.values():
+            if billet.id in gardes:
+                continue
+            if billet.reservation_items.exists() or billet.billets.exists():
+                raise serializers.ValidationError({'detail': (
+                    f"Le billet « {billet.nom} » a déjà des réservations : il ne peut pas être supprimé.")})
+            billet.delete()
 
     # Crée un événement (brouillon ou soumis) avec ses billets et ses tags
     def create(self, validated_data):
@@ -446,7 +484,8 @@ class EventDetailSerializer(TracabiliteEventMixin, serializers.ModelSerializer):
 
         return event
 
-    # Modifie un événement, ses billets et ses tags
+    # Modifie un événement, ses billets et ses tags (tout ou rien)
+    @transaction.atomic
     def update(self, instance, validated_data):
         organisateur = self.context['request'].user
         is_draft = validated_data.pop('is_draft', False)
@@ -474,8 +513,7 @@ class EventDetailSerializer(TracabiliteEventMixin, serializers.ModelSerializer):
             instance.tags.set(self._resolve_tags(tags_list))
 
         if types_billets_data is not None:
-            instance.types_billets.all().delete()
-            self._create_types_billets(instance, types_billets_data)
+            self._mettre_a_jour_billets(instance, types_billets_data)
             instance.update_capacite_et_prix()
 
         return instance

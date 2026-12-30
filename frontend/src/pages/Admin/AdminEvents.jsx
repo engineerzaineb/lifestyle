@@ -6,6 +6,7 @@ import {
 import {
   fetchEventsAModerer, validerEvent, refuserEvent, supprimerEvent,
 } from "../../services/adminService";
+import { fetchEvent } from "../../services/eventService";
 import { useToastContext } from "../../components/iu/Toast/toastContext";
 import { useSync } from "../../context/useSync";
 import EventTimeline from "../../components/EventTimeline/EventTimeline";
@@ -112,11 +113,23 @@ export default function AdminEvents() {
     }
   };
 
+  // Ouvre le détail tout de suite, puis complète avec la fiche entière (billets, capacité, prix)
+  const ouvrirDetail = async (event) => {
+    setSelectedEvent(event);
+    try {
+      const complet = await fetchEvent(event.id);
+      setSelectedEvent((prev) => (prev && prev.id === event.id ? { ...prev, ...complet } : prev));
+    } catch (err) {
+      console.error("Erreur chargement du détail :", err);
+    }
+  };
+
   const formatDate = (dateStr) => {
     if (!dateStr) return "Non renseignée";
-    return new Date(dateStr).toLocaleDateString("fr-FR", {
-      day: "numeric", month: "long", year: "numeric",
-    });
+    const d = new Date(dateStr);
+    const jour = d.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+    const heure = d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+    return `${jour} à ${heure}`;
   };
 
   const getOrganisateurNom = (ev) => {
@@ -189,7 +202,7 @@ export default function AdminEvents() {
               </div>
               <div className={styles.cardActions}>
                 <button
-                  onClick={() => setSelectedEvent(event)}
+                  onClick={() => ouvrirDetail(event)}
                   className={styles.btnDetail}
                 >
                   Voir détails
@@ -250,10 +263,13 @@ export default function AdminEvents() {
 // Fenêtre de détail d'un événement
 function DetailModal({ event, onClose, onValider, onRefuser, onSupprimer, processing, formatDate, getOrganisateurNom }) {
   const formatPrix = (prix) => {
-    if (prix === null || prix === undefined) return "Non renseigné";
-    if (prix === 0) return "Gratuit";
-    return `${prix} DT`;
+    if (prix === null || prix === undefined || prix === "") return "Non renseigné";
+    if (Number(prix) === 0) return "Gratuit";
+    return `${Number(prix)} DT`;
   };
+  const billets = event.types_billets || [];
+  const capacite = event.capacite_totale ?? event.capacite;
+  const prix = event.prix_min ?? event.prix;
 
   return (
     <div className={styles.modalOverlay} onClick={onClose}>
@@ -281,9 +297,21 @@ function DetailModal({ event, onClose, onValider, onRefuser, onSupprimer, proces
             <DetailRow icon={MapPin} label="Lieu" value={event.lieu || "Non renseigné"} />
             <DetailRow icon={MapPin} label="Ville" value={event.ville || "Non renseignée"} />
             <DetailRow icon={Tag} label="Catégorie" value={[event.categorie, ...(event.autres_categories || [])].filter(Boolean).map((c) => c.nom).join(", ") || event.categorie_nom || "Non renseignée"} />
-            <DetailRow icon={Users} label="Capacité" value={event.capacite ? `${event.capacite} places` : "Non renseignée"} />
-            <DetailRow icon={Banknote} label="Prix" value={formatPrix(event.prix)} />
+            <DetailRow icon={Users} label="Capacité" value={capacite ? `${capacite} places` : "Non renseignée"} />
+            <DetailRow icon={Banknote} label={billets.length > 1 ? "Prix (à partir de)" : "Prix"} value={formatPrix(prix)} />
           </div>
+
+          {billets.length > 0 && (
+            <div className={styles.detailDescription}>
+              <p className={styles.detailLabel}>Billets ({billets.length})</p>
+              {billets.map((b) => (
+                <p key={b.id} className={styles.detailText}>
+                  <strong>{b.nom}</strong> · {formatPrix(b.prix)} · {b.capacite} places
+                  {b.is_bon_plan && b.prix_original ? ` (bon plan, au lieu de ${Number(b.prix_original)} DT)` : ""}
+                </p>
+              ))}
+            </div>
+          )}
 
           {event.description && (
             <div className={styles.detailDescription}>
