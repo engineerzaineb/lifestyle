@@ -75,51 +75,9 @@
   color: white;
   border-color: var(--color-text);
 }
-.aiBanner {
-  background: linear-gradient(
-    135deg,
-    var(--color-primary-light),
-    var(--color-pink-light)
-  );
-  border: 1px solid rgba(79, 70, 229, 0.2);
-  border-radius: var(--radius-xl);
-  padding: 16px 20px;
-  margin-bottom: 28px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.aiBannerIcon {
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
-  background: linear-gradient(135deg, var(--color-primary), var(--color-pink));
-  color: white;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  animation: pulse 2.5s ease-in-out infinite;
-}
-
-.aiBannerText {
-  flex: 1;
-  font-size: 13px;
-  color: var(--color-text);
-  line-height: 1.5;
-}
-
-.aiBannerText strong {
-  color: var(--color-primary);
-  font-weight: 600;
-}
-
 @media (max-width: 640px) {
   .section { padding: 40px 20px; }
   .sectionHeader { margin-bottom: 20px; }
-  .aiBanner { padding: 12px 14px; }
-  .aiBannerText { font-size: 12px; }
 }
 .villeVide {
   padding: 24px;

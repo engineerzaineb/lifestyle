@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { Sparkles, ArrowRight, Compass, Flame, Clock, MapPin, Zap } from "lucide-react";
+import { ArrowRight, Compass, Flame, Clock, MapPin, Zap } from "lucide-react";
 import { useAuth } from "../../context/useAuth";
 import {
   fetchEvents,
@@ -89,16 +89,6 @@ export default function HomeUser() {
 
       <section className={styles.section}>
         <div className={styles.sectionContainer}>
-          <div className={styles.aiBanner}>
-            <div className={styles.aiBannerIcon}>
-              <Sparkles size={18} />
-            </div>
-            <p className={styles.aiBannerText}>
-              <strong>✨ Sélection personnalisée</strong> — Notre IA a sélectionné
-              ces événements selon vos centres d'intérêt et votre ville.
-            </p>
-          </div>
-
           <div className={styles.sectionHeader}>
             <div className={styles.sectionTitleBlock}>
               <h2 className={styles.sectionTitle}>
