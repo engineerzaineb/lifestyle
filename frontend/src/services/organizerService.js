@@ -155,7 +155,7 @@ export function getStatusDisplay(statut) {
 // Actions possibles selon le statut
 export function getAvailableActions(statut) {
   const actions = {
-    publie: ["view", "edit", "duplicate", "stats", "cancel"],
+    publie: ["view", "edit", "duplicate", "stats", "highlight", "cancel"],
     en_attente: ["view", "edit", "duplicate", "delete"],
     brouillon: ["edit", "duplicate", "publish", "delete"],
     refuse: ["view", "edit", "duplicate", "delete"],
@@ -188,6 +188,19 @@ export async function duplicateEvent(eventId) {
 }
 
 // Annuler un événement
+// Quota de mises en avant du mois et événements à la une
+export async function fetchMisesEnAvant() {
+  if (USE_MOCK) return { quota: { limite: 0, utilisees: 0, restantes: 0 }, actives: [] };
+  const { data } = await api.get("/events/mises-en-avant/");
+  return data;
+}
+
+// Mettre un événement à la une pendant 7 jours
+export async function mettreEnAvant(eventId) {
+  const { data } = await api.post(`/events/${eventId}/mettre-en-avant/`);
+  return data;
+}
+
 export async function cancelEvent(eventId, reason = "") {
   if (USE_MOCK) {
     await new Promise((r) => setTimeout(r, 400));

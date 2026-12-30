@@ -106,3 +106,18 @@
     padding: 20px 16px 48px;
   }
 }
+/* Quota de mises en avant du mois */
+.quotaUne {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  background: var(--color-primary-light, #eef2ff);
+  border-radius: var(--radius-md, 10px);
+  font-size: 13px;
+  color: var(--color-text, #1f2937);
+}
+
+.quotaUne svg { color: var(--color-primary, #4f46e5); }
+.quotaUne strong { color: var(--color-primary, #4f46e5); }

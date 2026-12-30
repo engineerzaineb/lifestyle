@@ -779,8 +779,59 @@ class EventViewSet(viewsets.ModelViewSet):
         return Response({'results': serializer.data, 'count': len(results)})
 
     # Événements les plus populaires
+    # Quota de mises en avant du mois et événements de l'organisateur actuellement à la une
+    @action(detail=False, methods=['get'], url_path='mises-en-avant',
+            permission_classes=[permissions.IsAuthenticated])
+    def mes_mises_en_avant(self, request):
+        from .mises_en_avant import mises_en_avant_actives, quota_mises_en_avant
+
+        actives = mises_en_avant_actives().filter(organisateur=request.user)
+        return Response({
+            'quota': quota_mises_en_avant(request.user),
+            'actives': [{'event_id': m.event_id, 'fin': m.fin} for m in actives],
+        })
+
+    # L'organisateur met son événement à la une pendant 7 jours, dans la limite du quota de son pack
+    @action(detail=True, methods=['post'], url_path='mettre-en-avant',
+            permission_classes=[permissions.IsAuthenticated])
+    def mettre_en_avant(self, request, pk=None):
+        from .mises_en_avant import mises_en_avant_actives, quota_mises_en_avant
+        from .models import MiseEnAvant
+
+        event = self.get_object()
+        if event.organisateur_id != request.user.id:
+            return Response({'detail': "Seul l'organisateur de l'événement peut le mettre à la une."},
+                            status=status.HTTP_403_FORBIDDEN)
+        if event.statut != 'publie' or not event.is_valide or event.date_evenement < timezone.now():
+            return Response({'detail': "Seul un événement publié et à venir peut être mis à la une."},
+                            status=status.HTTP_400_BAD_REQUEST)
+        en_cours = mises_en_avant_actives().filter(event=event).first()
+        if en_cours:
+            return Response(
+                {'detail': f"Cet événement est déjà à la une jusqu'au "
+                           f"{timezone.localtime(en_cours.fin):%d/%m/%Y à %H:%M}."},
+                status=status.HTTP_400_BAD_REQUEST)
+
+        quota = quota_mises_en_avant(request.user)
+        if quota['limite'] == 0:
+            return Response(
+                {'detail': "Votre pack ne comprend pas la mise en avant. "
+                           "Choisissez un pack avec cette option pour mettre vos événements à la une."},
+                status=status.HTTP_403_FORBIDDEN)
+        if quota['restantes'] == 0:
+            return Response(
+                {'detail': f"Vous avez déjà utilisé vos {quota['limite']} mises en avant de ce mois."},
+                status=status.HTTP_400_BAD_REQUEST)
+
+        mise = MiseEnAvant.objects.create(event=event, organisateur=request.user)
+        return Response({
+            'detail': f"« {event.titre} » est à la une pendant {MiseEnAvant.DUREE_JOURS} jours.",
+            'fin': mise.fin,
+            'quota': quota_mises_en_avant(request.user),
+        }, status=status.HTTP_201_CREATED)
+
     # Section « Les événements incontournables » de l'accueil (6 au plus) :
-    # 1) à la une : organisateurs abonnés à un pack avec mise en avant (1 événement par organisateur),
+    # 1) à la une : événements mis en avant par leur organisateur (quota du pack, 1 par organisateur),
     # 2) bons plans, 3) les plus populaires pour compléter
     @action(
         detail=False,
@@ -789,7 +840,7 @@ class EventViewSet(viewsets.ModelViewSet):
         permission_classes=[permissions.AllowAny]
     )
     def incontournables(self, request):
-        from users.models import Abonnement
+        from .mises_en_avant import mises_en_avant_actives, organisateurs_avec_mise_en_avant
 
         now = timezone.now()
         a_venir = annoter_popularite(
@@ -797,10 +848,12 @@ class EventViewSet(viewsets.ModelViewSet):
             .select_related('categorie', 'organisateur').prefetch_related('tags', 'types_billets')
         ).order_by('-popularite', 'date_evenement')
 
-        # Organisateurs dont l'abonnement actif comprend la mise en avant
-        organisateurs_a_la_une = Abonnement.objects.filter(
-            statut='actif', pack__mise_en_avant=True,
-        ).filter(Q(date_fin__isnull=True) | Q(date_fin__gt=now)).values_list('organisateur_id', flat=True)
+        # À la une : mise en avant en cours (7 jours) et abonnement qui comprend encore la mise en avant.
+        # La plus récente passe en premier.
+        actives = mises_en_avant_actives().filter(organisateur_id__in=organisateurs_avec_mise_en_avant())
+        derniere = actives.filter(event=OuterRef('pk')).order_by('-debut').values('debut')[:1]
+        a_la_une = a_venir.filter(pk__in=actives.values('event_id')).annotate(
+            mis_en_avant_le=Subquery(derniere)).order_by('-mis_en_avant_le')
         bon_plan = TypeBillet.objects.filter(event=OuterRef('pk'), is_bon_plan=True)
 
         choisis = []
@@ -817,8 +870,7 @@ class EventViewSet(viewsets.ModelViewSet):
                 organisateurs.add(ev.organisateur_id)
                 choisis.append((ev, raison))
 
-        prendre(a_venir.filter(organisateur_id__in=organisateurs_a_la_une), 'a_la_une', 2,
-                un_par_organisateur=True)
+        prendre(a_la_une, 'a_la_une', 2, un_par_organisateur=True)
         prendre(a_venir.annotate(bp=Exists(bon_plan)).filter(bp=True), 'bon_plan', 2)
         prendre(a_venir, 'populaire', 6 - len(choisis))
 

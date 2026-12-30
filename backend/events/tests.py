@@ -332,6 +332,9 @@ class EvenementsIncontournables(DonneesDeTest):
         une_1 = self.evenement('Pack A', 'publie', True, dans)
         une_2 = self.evenement('Pack B', 'publie', True, dans)
         Event.objects.filter(pk__in=[une_1.pk, une_2.pk]).update(organisateur=self.orga2)
+        from .models import MiseEnAvant
+        for e in (une_1, une_2):
+            MiseEnAvant.objects.create(event=e, organisateur=self.orga2)
         promo = self.evenement('Promo', 'publie', True, dans)
         TypeBillet.objects.create(event=promo, nom='Promo', prix=Decimal('10'),
                                   prix_original=Decimal('20'), is_bon_plan=True, capacite=5)
@@ -354,8 +357,58 @@ class EvenementsIncontournables(DonneesDeTest):
 
     def test_abonnement_expire_ne_met_pas_a_la_une(self):
         from users.models import Abonnement, Pack
+        from .models import MiseEnAvant
         pack = Pack.objects.create(nom='Pro', prix=Decimal('50'), mise_en_avant=True)
         Abonnement.objects.create(organisateur=self.orga, pack=pack, statut='actif',
                                   date_fin=timezone.now() - timedelta(days=1))
+        MiseEnAvant.objects.create(event=self.publie, organisateur=self.orga)
+        r = self.client.get('/api/events/incontournables/')
+        self.assertNotIn('a_la_une', [e['raison'] for e in r.data['results']])
+
+
+class QuotaMisesEnAvant(DonneesDeTest):
+    URL = '/api/events/{}/mettre-en-avant/'
+
+    def abonner(self, quota, mise_en_avant=True):
+        from users.models import Abonnement, Pack
+        pack = Pack.objects.create(nom=f'Pack {quota}', prix=Decimal('99'),
+                                   mise_en_avant=mise_en_avant, mises_en_avant_mois=quota)
+        Abonnement.objects.update_or_create(organisateur=self.orga, defaults={
+            'pack': pack, 'statut': 'actif', 'date_fin': timezone.now() + timedelta(days=30)})
+
+    def test_quota_du_mois_respecte(self):
+        self.abonner(2)
+        autres = [self.evenement(f'Concert {i}', 'publie', True, timezone.now() + timedelta(days=4 + i))
+                  for i in range(2)]
+        self.client.force_authenticate(self.orga)
+        r = self.client.post(self.URL.format(self.publie.pk))
+        self.assertEqual(r.status_code, 201, r.data)
+        self.assertEqual(r.data['quota']['restantes'], 1)
+        # Déjà à la une : refusé, sans consommer le quota
+        self.assertEqual(self.client.post(self.URL.format(self.publie.pk)).status_code, 400)
+        self.assertEqual(self.client.post(self.URL.format(autres[0].pk)).status_code, 201)
+        r = self.client.post(self.URL.format(autres[1].pk))
+        self.assertEqual(r.status_code, 400)
+        self.assertIn('2 mises en avant', r.data['detail'])
+        r = self.client.get('/api/events/mises-en-avant/')
+        self.assertEqual((r.data['quota']['utilisees'], len(r.data['actives'])), (2, 2))
+
+    def test_pack_sans_mise_en_avant_refuse(self):
+        self.abonner(2, mise_en_avant=False)
+        self.client.force_authenticate(self.orga)
+        self.assertEqual(self.client.post(self.URL.format(self.publie.pk)).status_code, 403)
+
+    def test_seul_l_organisateur_et_un_evenement_publie(self):
+        self.abonner(10)
+        self.client.force_authenticate(self.orga2)
+        self.assertEqual(self.client.post(self.URL.format(self.publie.pk)).status_code, 403)
+        self.client.force_authenticate(self.orga)
+        self.assertEqual(self.client.post(self.URL.format(self.brouillon.pk)).status_code, 400)
+
+    def test_mise_en_avant_finie_apres_7_jours(self):
+        from .models import MiseEnAvant
+        self.abonner(10)
+        il_y_a_8_jours = timezone.now() - timedelta(days=8)
+        MiseEnAvant.objects.create(event=self.publie, organisateur=self.orga, debut=il_y_a_8_jours)
         r = self.client.get('/api/events/incontournables/')
         self.assertNotIn('a_la_une', [e['raison'] for e in r.data['results']])

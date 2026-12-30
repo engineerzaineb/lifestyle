@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 
 import {
   Eye, Edit3, MoreVertical, Calendar, MapPin, Users,
-  Banknote, BarChart3, Copy, Trash2, XCircle, Send, Share2,
+  Banknote, BarChart3, Copy, Trash2, XCircle, Send, Share2, Star,
 } from "lucide-react";
 import {
   getStatusDisplay,
@@ -44,6 +44,12 @@ function GridVariant({ event, onAction }) {
           <span className={styles.statusDot} />
           {status.label}
         </div>
+        {event.a_la_une_jusqu_au && (
+          <div className={styles.uneBadge}>
+            <Star size={10} fill="currentColor" />
+            À la une jusqu'au {formatDate(event.a_la_une_jusqu_au)}
+          </div>
+        )}
       </div>
 
       <div className={styles.body}>
@@ -240,6 +246,13 @@ function ActionMenu({ actions, event, onAction }) {
             <button type="button" onClick={() => handleAction("publish")} className={styles.menuItem}>
               <Send size={13} />
               Publier
+            </button>
+          )}
+          {actions.includes("highlight") && !event.a_la_une_jusqu_au
+            && new Date(event.date_evenement) > new Date() && (
+            <button type="button" onClick={() => handleAction("highlight")} className={styles.menuItem}>
+              <Star size={13} />
+              Mettre à la une
             </button>
           )}
           {actions.includes("stats") && (

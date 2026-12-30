@@ -1,4 +1,7 @@
+from datetime import timedelta
+
 from django.db import models
+from django.utils import timezone
 from django.utils.text import slugify
 from users.models import User
 
@@ -497,3 +500,26 @@ class SearchHistory(models.Model):
 
     def __str__(self):
         return f"{self.user.email} a cherché « {self.terme} »"
+
+
+# Mise en avant d'un événement par son organisateur (avantage du pack) : « À la une » pendant 7 jours
+class MiseEnAvant(models.Model):
+    DUREE_JOURS = 7
+
+    event = models.ForeignKey(Event, on_delete=models.CASCADE, related_name='mises_en_avant')
+    organisateur = models.ForeignKey(User, on_delete=models.CASCADE, related_name='mises_en_avant')
+    debut = models.DateTimeField(default=timezone.now)
+    fin = models.DateTimeField()
+
+    class Meta:
+        ordering = ['-debut']
+        indexes = [models.Index(fields=['organisateur', 'debut'])]
+
+    # Calcule la fin (début + 7 jours) si elle n'est pas donnée
+    def save(self, *args, **kwargs):
+        if not self.fin:
+            self.fin = self.debut + timedelta(days=self.DUREE_JOURS)
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return f"{self.event.titre} à la une jusqu'au {self.fin:%d/%m/%Y}"

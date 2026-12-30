@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo, useRef } from "react";
 import { useSearchParams, Link } from "react-router-dom";
-import { Calendar, Plus } from "lucide-react";
+import { Calendar, Plus, Star } from "lucide-react";
 import {
   fetchMyEvents,
   filterByStatusTab,
@@ -11,6 +11,8 @@ import {
   deleteMyEvent,
   duplicateEvent,
   cancelEvent,
+  fetchMisesEnAvant,
+  mettreEnAvant,
 } from "../../services/organizerService";
 import { useDebounce } from "../../hooks/useDebounce";
 import { useToastContext } from "../../components/iu/Toast/ToastProvider";
@@ -36,6 +38,7 @@ export default function OrganizerEvents() {
   const [view, setView] = useState("grid");
 
   const debouncedQuery = useDebounce(query, 300);
+  const [misesEnAvant, setMisesEnAvant] = useState({ quota: null, actives: [] });
 
   const { version } = useSync();
   const dejaCharge = useRef(false);
@@ -53,6 +56,9 @@ export default function OrganizerEvents() {
       }
     }
     load();
+    fetchMisesEnAvant()
+      .then((data) => { if (!cancelled) setMisesEnAvant(data); })
+      .catch(() => {});
     return () => { cancelled = true; };
   }, [toast, version]);
 
@@ -66,8 +72,10 @@ export default function OrganizerEvents() {
     let result = filterByStatusTab(events, tab);
     result = searchEvents(result, debouncedQuery);
     result = sortOrganizerEvents(result, sort);
-    return result;
-  }, [events, tab, debouncedQuery, sort]);
+    // Ajoute la date de fin de la mise en avant aux événements à la une
+    const fins = Object.fromEntries(misesEnAvant.actives.map((m) => [m.event_id, m.fin]));
+    return result.map((e) => (fins[e.id] ? { ...e, a_la_une_jusqu_au: fins[e.id] } : e));
+  }, [events, tab, debouncedQuery, sort, misesEnAvant]);
 
   const stats = useMemo(() => calculateGlobalStats(events), [events]);
   const counts = useMemo(() => countByStatus(events), [events]);
@@ -103,6 +111,22 @@ export default function OrganizerEvents() {
       } catch (err) {
         toast.error("Erreur lors de l'annulation");
       }
+    } else if (action === "highlight") {
+      const quota = misesEnAvant.quota;
+      if (quota && quota.limite > 0 && !confirm(
+        `Mettre "${event.titre}" à la une pendant 7 jours ?\n` +
+        `Il vous reste ${quota.restantes} mise(s) en avant sur ${quota.limite} ce mois-ci.`
+      )) return;
+      try {
+        const data = await mettreEnAvant(event.id);
+        setMisesEnAvant((prev) => ({
+          quota: data.quota,
+          actives: [...prev.actives, { event_id: event.id, fin: data.fin }],
+        }));
+        toast.success(data.detail);
+      } catch (err) {
+        toast.error(err.response?.data?.detail || "Mise en avant impossible");
+      }
     } else if (action === "publish") {
       toast.info("Fonctionnalité bientôt disponible");
     } else if (action === "stats") {
@@ -115,6 +139,14 @@ export default function OrganizerEvents() {
       <OrganizerHeader stats={stats} />
 
       <div className={styles.main}>
+        {misesEnAvant.quota?.limite > 0 && (
+          <p className={styles.quotaUne}>
+            <Star size={14} />
+            Mises en avant : <strong>{misesEnAvant.quota.restantes}</strong> restante(s) sur{" "}
+            {misesEnAvant.quota.limite} ce mois-ci (pack {misesEnAvant.quota.pack}). Chacune dure 7 jours.
+          </p>
+        )}
+
         <OrganizerTabs currentTab={tab} counts={counts} onChange={setTab} />
 
         <OrganizerEventsToolbar
