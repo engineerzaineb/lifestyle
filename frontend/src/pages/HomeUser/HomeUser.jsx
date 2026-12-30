@@ -210,7 +210,7 @@ export default function HomeUser() {
             <div className={styles.sectionTitleBlock}>
               <h2 className={styles.sectionTitle}>
                 <Zap size={20} style={{ display: "inline", verticalAlign: "middle", marginRight: 8 }} />
-                Bons plans <em className={styles.sectionTitleEm}>de la semaine</em>
+                Bons <em className={styles.sectionTitleEm}>plans</em>
               </h2>
               <p className={styles.sectionSubtitle}>
                 Réductions exclusives à ne pas manquer
