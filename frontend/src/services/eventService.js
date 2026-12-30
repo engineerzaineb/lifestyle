@@ -75,6 +75,13 @@ export async function fetchPopular() {
   return data;
 }
 
+// Section « incontournables » de l'accueil : à la une (pack), bons plans, populaires
+export async function fetchIncontournables() {
+  if (USE_MOCK) return { results: [], count: 0 };
+  const { data } = await api.get("/events/incontournables/");
+  return data;
+}
+
 // Événements des 7 prochains jours
 export async function fetchSoon() {
   if (USE_MOCK) return { results: [], count: 0 };

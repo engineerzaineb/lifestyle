@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import {
   Calendar, MapPin, Users, Heart, Zap, Flame, ArrowRight,
   Music, Utensils, Theater, Trophy, BookOpen, Palette,
-  Sparkles, Award, Drama, Film, Moon
+  Sparkles, Award, Drama, Film, Moon, Star,
 } from "lucide-react";
 import styles from "./EventCard.module.css";
 import { toggleFavori } from "../../services/favoriService";
@@ -48,8 +48,9 @@ export default function EventCard({
       })
     : "Date à venir";
 
-  const isFree = event.prix_min === 0;
-  const priceLabel = isFree ? "Gratuit" : `${event.prix_min} DT`;
+  // L'API envoie le prix en texte (« 0.00 ») : on le convertit en nombre
+  const isFree = event.prix_min != null && Number(event.prix_min) === 0;
+  const priceLabel = isFree ? "Gratuit" : event.prix_min != null ? formatPrix(event.prix_min) : "—";
 
   const { isAuthenticated } = useAuth();
 
@@ -184,19 +185,31 @@ function Cover({ event, CatIcon, catColor, liked, onLike, showLikeButton, isFree
         <CatIcon size={48} className={styles.coverIconFallback} strokeWidth={1.2} />
       )}
 
-      {event.hot && (
+      {event.raison === "a_la_une" && (
+        <div className={`${styles.badgeTopLeft} ${styles.badgeUne}`}>
+          <Star size={10} fill="white" />
+          À la une
+        </div>
+      )}
+      {event.raison === "populaire" && (
+        <div className={`${styles.badgeTopLeft} ${styles.badgeHot}`}>
+          <Flame size={11} fill="white" />
+          Populaire
+        </div>
+      )}
+      {!event.raison && event.hot && (
         <div className={`${styles.badgeTopLeft} ${styles.badgeHot}`}>
           <Flame size={11} fill="white" />
           HOT
         </div>
       )}
-      {!event.hot && event.has_bon_plan && (
+      {(!event.raison || event.raison === "bon_plan") && !event.hot && event.has_bon_plan && (
         <div className={`${styles.badgeTopLeft} ${styles.badgeDeal}`}>
           <Zap size={10} fill="white" />
           -{event.reduction_max}%
         </div>
       )}
-      {!event.hot && !event.has_bon_plan && isFree && (
+      {!event.raison && !event.hot && !event.has_bon_plan && isFree && (
         <div className={`${styles.badgeTopLeft} ${styles.badgeFree}`}>
           GRATUIT
         </div>
@@ -235,12 +248,18 @@ function CategoryBadge({ categorie, CatIcon, catColor }) {
   );
 }
 
-// Affichage du prix (bon plan barré, gratuit)
+// Prix lisible : « 30 DT », « 17.50 DT »
+function formatPrix(valeur) {
+  const n = Number(valeur);
+  return Number.isInteger(n) ? `${n} DT` : `${n.toFixed(2)} DT`;
+}
+
+// Prix affiché sur la carte (avec l'ancien prix barré pour un bon plan)
 function PriceDisplay({ event, priceLabel }) {
   return (
     <div className={styles.price}>
       {event.has_bon_plan && event.prix_original && (
-        <span className={styles.priceOld}>{event.prix_original} DT</span>
+        <span className={styles.priceOld}>{formatPrix(event.prix_original)}</span>
       )}
       <span
         className={`${styles.priceCurrent} ${event.has_bon_plan ? styles.deal : ""}`}

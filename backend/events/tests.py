@@ -319,3 +319,43 @@ class TriPlusPopulaire(DonneesDeTest):
 
         r = self.client.get('/api/events/populaires/')
         self.assertEqual(r.data['results'][0]['titre'], 'Concert réservé')
+
+
+class EvenementsIncontournables(DonneesDeTest):
+    def test_a_la_une_puis_bons_plans_puis_populaires(self):
+        from users.models import Abonnement, Pack
+        from .models import EventView
+        dans = timezone.now() + timedelta(days=5)
+        pack = Pack.objects.create(nom='Pro', prix=Decimal('50'), mise_en_avant=True)
+        Abonnement.objects.create(organisateur=self.orga2, pack=pack, statut='actif',
+                                  date_fin=timezone.now() + timedelta(days=30))
+        une_1 = self.evenement('Pack A', 'publie', True, dans)
+        une_2 = self.evenement('Pack B', 'publie', True, dans)
+        Event.objects.filter(pk__in=[une_1.pk, une_2.pk]).update(organisateur=self.orga2)
+        promo = self.evenement('Promo', 'publie', True, dans)
+        TypeBillet.objects.create(event=promo, nom='Promo', prix=Decimal('10'),
+                                  prix_original=Decimal('20'), is_bon_plan=True, capacite=5)
+        populaire = self.evenement('Très vu', 'publie', True, dans)
+        for _ in range(5):
+            EventView.objects.create(event=populaire, user=self.user)
+
+        r = self.client.get('/api/events/incontournables/')
+        self.assertEqual(r.status_code, 200)
+        res = [(e['titre'], e['raison']) for e in r.data['results']]
+        # Un seul événement par organisateur abonné, puis le bon plan, puis le plus populaire
+        self.assertEqual(res[0][1], 'a_la_une')
+        self.assertEqual([raison for _, raison in res].count('a_la_une'), 1)
+        self.assertIn(('Promo', 'bon_plan'), res)
+        self.assertEqual(res[2], ('Très vu', 'populaire'))
+        self.assertLessEqual(len(res), 6)
+        titres = [t for t, _ in res]
+        self.assertNotIn('Brouillon', titres)
+        self.assertNotIn('En attente', titres)
+
+    def test_abonnement_expire_ne_met_pas_a_la_une(self):
+        from users.models import Abonnement, Pack
+        pack = Pack.objects.create(nom='Pro', prix=Decimal('50'), mise_en_avant=True)
+        Abonnement.objects.create(organisateur=self.orga, pack=pack, statut='actif',
+                                  date_fin=timezone.now() - timedelta(days=1))
+        r = self.client.get('/api/events/incontournables/')
+        self.assertNotIn('a_la_une', [e['raison'] for e in r.data['results']])

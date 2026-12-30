@@ -779,6 +779,55 @@ class EventViewSet(viewsets.ModelViewSet):
         return Response({'results': serializer.data, 'count': len(results)})
 
     # Événements les plus populaires
+    # Section « Les événements incontournables » de l'accueil (6 au plus) :
+    # 1) à la une : organisateurs abonnés à un pack avec mise en avant (1 événement par organisateur),
+    # 2) bons plans, 3) les plus populaires pour compléter
+    @action(
+        detail=False,
+        methods=['get'],
+        url_path='incontournables',
+        permission_classes=[permissions.AllowAny]
+    )
+    def incontournables(self, request):
+        from users.models import Abonnement
+
+        now = timezone.now()
+        a_venir = annoter_popularite(
+            Event.objects.filter(statut='publie', is_valide=True, date_evenement__gte=now)
+            .select_related('categorie', 'organisateur').prefetch_related('tags', 'types_billets')
+        ).order_by('-popularite', 'date_evenement')
+
+        # Organisateurs dont l'abonnement actif comprend la mise en avant
+        organisateurs_a_la_une = Abonnement.objects.filter(
+            statut='actif', pack__mise_en_avant=True,
+        ).filter(Q(date_fin__isnull=True) | Q(date_fin__gt=now)).values_list('organisateur_id', flat=True)
+        bon_plan = TypeBillet.objects.filter(event=OuterRef('pk'), is_bon_plan=True)
+
+        choisis = []
+
+        # Ajoute des événements d'un groupe, sans doublon
+        def prendre(qs, raison, nombre, un_par_organisateur=False):
+            deja = {ev.pk for ev, _ in choisis}
+            organisateurs = set()
+            for ev in qs.exclude(pk__in=deja)[:30]:
+                if len([1 for _, r in choisis if r == raison]) >= nombre:
+                    break
+                if un_par_organisateur and ev.organisateur_id in organisateurs:
+                    continue
+                organisateurs.add(ev.organisateur_id)
+                choisis.append((ev, raison))
+
+        prendre(a_venir.filter(organisateur_id__in=organisateurs_a_la_une), 'a_la_une', 2,
+                un_par_organisateur=True)
+        prendre(a_venir.annotate(bp=Exists(bon_plan)).filter(bp=True), 'bon_plan', 2)
+        prendre(a_venir, 'populaire', 6 - len(choisis))
+
+        donnees = EventListSerializer([ev for ev, _ in choisis], many=True,
+                                      context={'request': request}).data
+        for d, (_, raison) in zip(donnees, choisis):
+            d['raison'] = raison
+        return Response({'results': donnees, 'count': len(donnees)})
+
     @action(
         detail=False,
         methods=['get'],
